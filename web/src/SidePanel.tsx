@@ -186,6 +186,7 @@ function Props({ view, slide, onDeck, onError }: { view: DeckView; slide: Slide;
           <input type="checkbox" checked={!!slide.locked} onChange={(e) => api.lock(slide.id, e.target.checked).then(onDeck, onError)} /> locked（AI の再生成で上書きしない）
         </label>
       </section>
+      {slide.type === "profile" && <ProfileFile view={view} onDeck={onDeck} onError={onError} />}
       <section>
         <h4>つなぎ</h4>
         <input value={transition} placeholder="では / でも / つまり" onChange={(e) => setTransition(e.target.value)} onBlur={() => transition !== (slide.transition ?? "") && save({ transition: transition || undefined })} />
@@ -218,4 +219,24 @@ function Props({ view, slide, onDeck, onError }: { view: DeckView; slide: Slide;
 function body(s: Slide) {
   const { id: _i, outlineRef: _o, locked: _l, variants: _v, proposedSplit: _p, review: _r, source: _s, notes: _n, transition: _t, lintOverride: _lo, ...rest } = s;
   return rest;
+}
+
+function ProfileFile({ view, onDeck, onError }: { view: DeckView; onDeck: (v: DeckView) => void; onError: (e: unknown) => void }) {
+  const [v, setV] = useState(view.deck.meta.profile ?? "");
+  return (
+    <section>
+      <h4>プロフィールファイル（deck.yaml からの相対パス。空なら ~/.config/mzslide/profile.yaml）</h4>
+      <form
+        className="row"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const meta = { ...view.deck.meta, profile: v || undefined };
+          api.putDeck({ ...view.deck, meta }).then(onDeck, onError);
+        }}
+      >
+        <input value={v} placeholder="../profile.yaml" onChange={(e) => setV(e.target.value)} />
+        <button>設定</button>
+      </form>
+    </section>
+  );
 }

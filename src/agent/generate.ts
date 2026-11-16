@@ -193,11 +193,12 @@ function neighbors(o: Outline, ref: string): { prev?: string; next?: string; whe
 }
 
 /**
- * talk.md の変更を Deck に反映する（§11.6 の前段）。
- * - 生成済みスライドは、項目のハッシュで突き合わせて outlineRef を付け直す（項目の挿入で位置の ID がずれても追従する）
+ * talk.md の変更を Deck に反映する（§11.6 の前段）。並びはスケルトン（アウトライン順）に揃える。
+ * - 生成済みスライド（source あり）は、項目のハッシュで突き合わせて outlineRef を付け直す（項目の挿入で位置の ID がずれても追従する）
+ * - 未生成のスライド（source なし・locked でない）はスケルトンの中身なので、新しいスケルトンで置き換える
  * - スライドのない項目には、スケルトンのスライドを入れる
- * - アウトラインから消えた項目のスライドは消す（locked は残して L050 にする）
- * 自動のスライド（タイトル・目次・告知）はここでは作り直さない（docs/DECISIONS.md）
+ * - 自動のスライド（タイトル・自己紹介・目次・告知）はスケルトンから作り直す（locked は残す）
+ * - アウトラインから消えた項目のスライドは消す。locked は末尾に残して L050 にする
  */
 export function syncWithOutline(session: DeckSession): string[] {
   const changes: string[] = [];
@@ -209,27 +210,55 @@ export function syncWithOutline(session: DeckSession): string[] {
     if (h && !byHash.has(h)) byHash.set(h, id);
   }
   const deck = session.deck;
+  const kept: Slide[] = [];
   for (const s of deck.slides) {
-    if (autoTypes.has(s.type) || !s.source) continue;
-    const ref = byHash.get(s.source);
-    if (ref && ref !== s.outlineRef) {
-      changes.push(`${s.id}: ${s.outlineRef} → ${ref}`);
-      s.outlineRef = ref;
+    if (autoTypes.has(s.type)) {
+      kept.push(s);
+      continue;
+    }
+    if (s.source) {
+      const ref = byHash.get(s.source);
+      if (ref && ref !== s.outlineRef) {
+        changes.push(`${s.id}: ${s.outlineRef} → ${ref}`);
+        s.outlineRef = ref;
+      }
+    } else if (!s.locked) continue; // スケルトンは作り直す
+    kept.push(s);
+  }
+
+  const skel = buildSkeleton(o, { ...(deck.meta.profile ? { profile: deck.meta.profile } : {}) });
+  const used = new Set<Slide>();
+  const out: Slide[] = [];
+  for (const sk of skel.slides as Slide[]) {
+    if (autoTypes.has(sk.type)) {
+      const old = kept.find((s) => s.id === sk.id && s.type === sk.type);
+      if (old) used.add(old);
+      out.push(old?.locked ? old : sk);
+      if (!old) changes.push(`${sk.id} を追加`);
+      continue;
+    }
+    const mine = kept.filter((s) => !autoTypes.has(s.type) && s.outlineRef === sk.outlineRef && !used.has(s));
+    if (mine.length) {
+      for (const m of mine) used.add(m);
+      out.push(...mine);
+    } else {
+      const exists = deck.slides.some((s) => s.id === sk.id);
+      out.push(sk);
+      if (!exists) changes.push(`${sk.id} を追加（${sk.outlineRef}）`);
     }
   }
-  deck.slides = deck.slides.filter((s) => {
-    if (idx.has(s.outlineRef) || s.locked) return true;
-    changes.push(`${s.id} を削除（${s.outlineRef} はアウトラインにない）`);
-    return false;
-  });
-  const skel = buildSkeleton(o);
-  for (const sk of skel.slides) {
-    if (autoTypes.has(sk.type)) continue;
-    if (deck.slides.some((s) => s.outlineRef === sk.outlineRef && !autoTypes.has(s.type))) continue;
-    const { id: _id, outlineRef, ...body } = sk as Slide;
-    const added = session.upsert(outlineRef, body as never);
-    changes.push(`${added.id} を追加（${outlineRef}）`);
+  for (const s of kept) {
+    if (used.has(s)) continue;
+    if (s.locked) {
+      out.push(s);
+      changes.push(`${s.id} は locked なので残した（${s.outlineRef} はアウトラインにない）`);
+    } else changes.push(`${s.id} を削除（${s.outlineRef}）`);
   }
+  deck.slides = out;
+  deck.meta.title = o.meta.title;
+  if (o.meta.event) deck.meta.event = o.meta.event;
+  else delete deck.meta.event;
+  deck.meta.author = o.meta.author;
   deck.meta.chapters = o.chapters.map((c) => c.title);
   deck.meta.outlineHash = o.hash;
   return changes;

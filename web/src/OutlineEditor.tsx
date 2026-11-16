@@ -46,7 +46,7 @@ export function OutlineEditor({ text, changedLines, onSave, onDirty, onCursorLin
         doc: text,
         extensions: [
           basicSetup,
-          markdown(),
+          markdown({ addKeymap: false }), // 「- 」の自動継続は、子項目の字下げと衝突するので切る
           marks,
           EditorView.lineWrapping,
           keymap.of([

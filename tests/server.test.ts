@@ -1,0 +1,68 @@
+// GUI のサーバ（AI・ブラウザを使わない部分）
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import YAML from "yaml";
+import { beforeEach, describe, expect, it } from "vitest";
+import { DeckSession } from "../src/agent/session.js";
+import { parseOutline } from "../src/core/outline/parse.js";
+import { buildSkeleton } from "../src/core/outline/skeleton.js";
+import type { Deck } from "../src/core/schema/deck.js";
+import type { Renderer } from "../src/render/png/index.js";
+import { AppState, createApp } from "../src/server/index.js";
+
+const talk = "---\ntitle: T\n---\n# A\n- 主張: 一つ目\n# まとめ\n";
+const H = { host: "127.0.0.1:5174", "content-type": "application/json" };
+const noRenderer: Renderer = { render: async () => ({ pngs: [], overflows: [] }), close: async () => {} };
+
+let app: ReturnType<typeof createApp>;
+let dir: string;
+beforeEach(async () => {
+  dir = await mkdtemp(path.join(os.tmpdir(), "mzslide-server-"));
+  await writeFile(path.join(dir, "talk.md"), talk);
+  await writeFile(path.join(dir, "deck.yaml"), YAML.stringify(buildSkeleton(parseOutline(talk).outline)));
+  const session = await DeckSession.open(dir);
+  app = createApp(new AppState(session, noRenderer, () => {}));
+});
+
+const get = async (p: string) => (await app.request(p, { headers: H })).json() as Promise<any>;
+const send = (method: string, p: string, body?: unknown, headers: Record<string, string> = H) => app.request(p, { method, headers, ...(body ? { body: JSON.stringify(body) } : {}) });
+
+describe("サーバ", () => {
+  it("他のホスト・他のオリジンからの要求は拒否", async () => {
+    expect((await app.request("/api/deck", { headers: { host: "evil.example" } })).status).toBe(403);
+    expect((await send("POST", "/api/undo", undefined, { ...H, origin: "https://evil.example" })).status).toBe(403);
+  });
+  it("変えていない Deck を保存しても locked にならない。変えたスライドだけ locked", async () => {
+    const { deck } = (await get("/api/deck")) as { deck: Deck };
+    let r = await (await send("PUT", "/api/deck", { deck })).json();
+    expect(r.deck.slides.filter((s: { locked?: boolean }) => s.locked)).toEqual([]);
+    const i = deck.slides.findIndex((s) => s.type === "content");
+    (deck.slides[i] as { lead?: string }).lead = "手で直した";
+    r = await (await send("PUT", "/api/deck", { deck })).json();
+    expect(r.deck.slides.filter((s: { locked?: boolean }) => s.locked).map((s: { id: string }) => s.id)).toEqual([deck.slides[i]!.id]);
+  });
+  it("その場編集 → locked、undo で戻る。ファイルにも保存される", async () => {
+    const { deck } = (await get("/api/deck")) as { deck: Deck };
+    const s = deck.slides.find((x) => x.type === "content")!;
+    let r = await (await send("PATCH", `/api/slides/${s.id}/field`, { elementId: `${s.id}_lead`, value: "新しい主張" })).json();
+    expect(r.deck.slides.find((x: { id: string }) => x.id === s.id)).toMatchObject({ lead: "新しい主張", locked: true });
+    expect(await readFile(path.join(dir, "deck.yaml"), "utf8")).toContain("新しい主張");
+    r = await (await send("POST", "/api/undo")).json();
+    expect(r.deck.slides.find((x: { id: string }) => x.id === s.id).locked).toBeUndefined();
+    expect(r.canRedo).toBe(true);
+  });
+  it("スキーマ違反は 400", async () => {
+    const res = await send("PUT", "/api/deck", { deck: { meta: {}, slides: [] } });
+    expect(res.status).toBe(400);
+  });
+  it("文法エラーのアウトラインは 400、正しければ Deck に反映", async () => {
+    expect((await send("PUT", "/api/outline", { text: "  - 親のない子\n" })).status).toBe(400);
+    const r = await (await send("PUT", "/api/outline", { text: talk.replace("title: T", "title: 新題") })).json();
+    expect(r.deck.meta.title).toBe("新題");
+  });
+  it("画像は Deck・プロフィールの下だけ", async () => {
+    expect((await app.request(`/api/asset?p=${encodeURIComponent("/etc/passwd")}`, { headers: H })).status).toBe(404);
+    expect((await app.request(`/api/asset?p=${encodeURIComponent(path.join(dir, "talk.md"))}`, { headers: H })).status).toBe(200);
+  });
+});

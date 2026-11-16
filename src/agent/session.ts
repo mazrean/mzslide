@@ -36,6 +36,13 @@ export class DeckSession {
     this.loaded.deck = Deck.parse(d);
   }
 
+  /** meta.profile を変えたら、プロフィールを読み直す（保存してから呼ぶ） */
+  async reloadProfile() {
+    const l = await loadDeck(this.loaded.file);
+    this.loaded.profile = l.profile;
+    this.loaded.profileDir = l.profileDir;
+  }
+
   /** talk.md を読み直す */
   async reloadOutline() {
     this.outline = parseOutline(await readFile(this.outlineFile, "utf8")).outline;

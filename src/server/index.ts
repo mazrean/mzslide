@@ -15,7 +15,7 @@ import { formatDiagnostic } from "../check/index.js";
 import { fieldOf, getField, setField } from "../core/deck/edit.js";
 import { hasErrors } from "../core/lint/index.js";
 import { outlineIndex, OutlineError, parseOutline } from "../core/outline/parse.js";
-import { Deck, type Slide } from "../core/schema/deck.js";
+import { Deck, Slide } from "../core/schema/deck.js";
 import { openRenderer, type Renderer } from "../render/png/index.js";
 import { emojiFontFile, fontFile, previewHtml } from "./preview.js";
 
@@ -25,7 +25,18 @@ type Event = { type: "deck"; version: number } | { type: "log"; text: string } |
 
 /** 手で編集したかの比較から外す項目（AI・ツールが書く管理用の項目） */
 const meta = new Set(["review", "source", "locked", "variants", "proposedSplit"]);
-const bodyKey = (s: Slide) => JSON.stringify(Object.entries(s).filter(([k]) => !meta.has(k)));
+/** キーの順序に依らない比較（zod の parse でキーの順序が変わるため） */
+const stable = (v: unknown): string =>
+  Array.isArray(v)
+    ? `[${v.map(stable).join(",")}]`
+    : v && typeof v === "object"
+      ? `{${Object.keys(v)
+          .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
+          .sort()
+          .map((k) => `${JSON.stringify(k)}:${stable((v as Record<string, unknown>)[k])}`)
+          .join(",")}}`
+      : JSON.stringify(v);
+export const bodyKey = (s: Slide) => stable(Object.fromEntries(Object.entries(Slide.parse(s)).filter(([k]) => !meta.has(k))));
 
 export class AppState {
   version = 0;
@@ -163,8 +174,10 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     const before = new Map(s.deck.slides.map((x) => [x.id, bodyKey(x)]));
     for (const x of r.data.slides) if (before.has(x.id) && before.get(x.id) !== bodyKey(x) && !autoTypes.has(x.type)) x.locked = true;
     state.snapshot();
+    const profileChanged = r.data.meta.profile !== s.deck.meta.profile;
     s.replaceDeck(r.data);
     await state.changed();
+    if (profileChanged) await s.reloadProfile();
     return c.json(await deckView());
   });
 

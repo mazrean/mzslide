@@ -110,6 +110,16 @@ describe("syncWithOutline", () => {
     expect(changes.join("\n")).toMatch(/追加（c0.i1）/);
     expect(s2.deck.slides.filter((x) => x.outlineRef === "c0.i1")).toHaveLength(1);
   });
+  it("章を足すと目次が増え、タイトルも追従する。並びはアウトライン順", async () => {
+    const { session: s, dir } = await setup();
+    await writeFile(path.join(dir, "talk.md"), talk.replace("title: T", "title: 新しい題").replace("# まとめ", "# C\n- 主張: 四つ目\n# まとめ"));
+    const s2 = await DeckSession.open(dir);
+    syncWithOutline(s2);
+    expect(s2.deck.meta.title).toBe("新しい題");
+    expect(s2.deck.slides.filter((x) => x.type === "agenda").map((x) => x.id)).toEqual(["agenda_1", "agenda_2", "agenda_3", "agenda_4"]);
+    expect(s2.deck.slides.map((x) => x.outlineRef)).toEqual(["meta", "meta", "c0", "c0.i0", "c0.i1", "c1", "c1.i0", "c2", "c2.i0", "c3", "c3"]);
+    void s;
+  });
   it("消えた項目のスライドは消す（locked は残す）", async () => {
     const { session: s, dir } = await setup();
     s.deck.slides.find((x) => x.outlineRef === "c1.i0")!.locked = true;
