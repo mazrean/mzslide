@@ -41,7 +41,7 @@
 - [x] 段階表示: node / edge / group / callout
 - [x] アイコン: Iconify の検索（許可したライセンスのみ）、素材集（`~/.config/mzslide/icons/`）への取り込み、色を塗り直した PNG（resvg）。lint L060（ライセンス未記録）・L061（素材集にない、error）
 - [x] コード: shiki（github-light）で色付け、注釈ラベルをコードの左に、余裕があれば 18pt まで拡大
-- [x] AI: `search_icons` ツール。使うアイコンは保存の前に取り込む（ライセンスがだめなら保存しない）
+- [x] AI: `search_icons` ツール。使うアイコンは保存の前に取り込む（ライセンスがだめなら保存しない）。実際に 2 項目を生成して確かめた（`search_icons` を 2 回呼び、`style: code`・`kind: block`・グループを使った図ができた。lint・3 秒テストとも 2/2 合格、推定 $1.09、`evals/gen-m4/`）
 - [x] MCP サーバ（`mzslide mcp <dir>`、Claude Code 用）。ツールは generate と共有し、`sync_outline` を足した
 - [x] GUI: プロパティでアイコンの差し替え（M3 の残り）
 - [x] 既知の問題の修正: 小さい図は拡大して縦も中央に。線のラベルがノードに重ならないよう、ノードの間隔を広げる
