@@ -26,7 +26,8 @@ pnpm test
 
 1. [Google Cloud Console](https://console.cloud.google.com/) でプロジェクトを作り、**Google Slides API** と **Google Drive API** を有効にする。
 2. OAuth 同意画面を作る。スコープは `https://www.googleapis.com/auth/presentations` と `https://www.googleapis.com/auth/drive.file`。
-   - **公開ステータスを「本番環境」にしておく。** テストモードのままだと、更新トークンが 7 日で失効する。
+   - **公開ステータスを「本番環境」にしておく。** テストモードのままだと、更新トークンが 7 日で失効する。テストモードで、自分のアカウントを「テストユーザー」に入れていないと「アクセスをブロック: … は Google の審査プロセスを完了していません」になる。
+   - 本番環境にしても審査は不要（自分だけで使う）。認可のときに「このアプリは Google で確認されていません」と出るので、「詳細」→「mzslide（安全ではないページ）に移動」で進む。
 3. 「認証情報」→「OAuth クライアント ID」→ 種類は **デスクトップ アプリ**。JSON をダウンロードして次に置く。
 
    ```sh
