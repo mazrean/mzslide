@@ -212,6 +212,8 @@ function stepTargetError(s: Slide, t: string): string | undefined {
     }
     case "group":
       return dg?.groups.some((g) => g.id === rest) ? undefined : `段階表示の対象 ${t} がない`;
+    case "callout":
+      return dg && Number(rest) < dg.callouts.length ? undefined : `段階表示の対象 ${t} がない`;
     case "bullet": {
       const [i, j] = rest.split(".").map(Number);
       const b = "bullets" in s ? s.bullets?.[i!] : undefined;

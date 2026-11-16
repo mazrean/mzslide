@@ -97,7 +97,7 @@ export const Visual = z.union([
 // ---- 段階表示（§6.3） ----
 export const StepTarget = z
   .string()
-  .regex(/^(node:[^\s]+|edge:[^\s]+->[^\s]+|group:[^\s]+|bullet:\d+(\.\d+)?|annot:\d+|line:\d+)$/);
+  .regex(/^(node:[^\s]+|edge:[^\s]+->[^\s]+|group:[^\s]+|callout:\d+|bullet:\d+(\.\d+)?|annot:\d+|line:\d+)$/);
 export const Step = z.object({
   reveal: z.array(StepTarget).optional(),
   hide: z.array(StepTarget).optional(),

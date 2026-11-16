@@ -721,7 +721,7 @@
     },
     "__schema4": {
       "type": "string",
-      "pattern": "^(node:[^\\s]+|edge:[^\\s]+->[^\\s]+|group:[^\\s]+|bullet:\\d+(\\.\\d+)?|annot:\\d+|line:\\d+)$"
+      "pattern": "^(node:[^\\s]+|edge:[^\\s]+->[^\\s]+|group:[^\\s]+|callout:\\d+|bullet:\\d+(\\.\\d+)?|annot:\\d+|line:\\d+)$"
     },
     "__schema5": {
       "type": "string",

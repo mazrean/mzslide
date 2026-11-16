@@ -92,3 +92,32 @@ describe("アイコンの素材集", () => {
     expect((await ensureIcon("mdi:ccby", { fetchImpl: fakeFetch("CC-BY-4.0") })).attribution).toMatch(/CC-BY-4.0/);
   });
 });
+
+describe("段階表示（図）", () => {
+  it("node・group・callout を後から出せる", async () => {
+    const { lintDeck } = await import("../src/core/lint/index.js");
+    const { layoutDeck } = await import("../src/core/layout/index.js");
+    const { Deck } = await import("../src/core/schema/deck.js");
+    const deck = Deck.parse({
+      meta: { title: "t", chapters: ["c"] },
+      slides: [
+        {
+          id: "d",
+          type: "diagram",
+          outlineRef: "c0.i0",
+          title: "図",
+          diagram: { nodes: [{ id: "a" }, { id: "b" }], edges: [{ from: "a", to: "b" }], groups: [{ id: "g", children: ["b"] }], callouts: [{ target: "a", text: "注" }] },
+          steps: [{}, { reveal: ["group:g", "node:b", "edge:a->b"] }, { reveal: ["callout:0"] }],
+        },
+      ],
+    });
+    expect(lintDeck(deck, {}).filter((x) => x.ruleId.startsWith("L05"))).toEqual([]);
+    const { ir } = await layoutDeck(deck, { baseDir: ".", icons: () => undefined });
+    const ids = (i: number) => ir.slides[i]!.elements.map((e) => e.id);
+    expect(ir.slides).toHaveLength(3);
+    expect(ids(0).some((x) => x.includes("_cb0"))).toBe(false);
+    expect(ids(0).some((x) => x.includes("_n_b"))).toBe(false);
+    expect(ids(1).some((x) => x.includes("_n_b"))).toBe(true);
+    expect(ids(2).some((x) => x.includes("_cb0"))).toBe(true);
+  });
+});
