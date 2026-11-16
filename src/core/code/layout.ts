@@ -52,13 +52,22 @@ async function tokenize(src: string, lang: string): Promise<{ text: string; colo
 export async function layoutCode(c: Code, area: Rect, idPrefix: string): Promise<Element[]> {
   const lines = c.src.replace(/\n$/, "").split("\n");
   const toks = await tokenize(c.src, c.lang);
-  const cw = T.size * T.charWidthEm;
   const maxCols = Math.max(...lines.map((l) => zenkakuLength(l) * 2));
-  // 左に置くラベルの幅だけ、コードを右にずらして、全体を中央に置く
+  // 領域に収まる範囲で、T.size〜T.maxSize の大きさにする（行送り・注釈も同じ比率）
   const left = c.annotate.filter((a) => a.label && a.labelAt === "left");
-  const leftW = left.length ? Math.max(...left.map((a) => estimateWidth(a.label!, T.annotLabelSize))) + T.annotLabelGap : 0;
+  const labelW = (k: number) => (left.length ? Math.max(...left.map((a) => estimateWidth(a.label!, T.annotLabelSize * k))) + T.annotLabelGap : 0);
+  const fits = (k: number) =>
+    maxCols * T.size * k * T.charWidthEm + T.padX * 2 + labelW(k) <= area.w && lines.length * T.lineBox * k + T.padY * 2 <= area.h;
+  let k = 1;
+  for (let t = T.maxSize / T.size; t > 1; t -= 0.05) if (fits(t)) { k = t; break; }
+  const size = T.size * k;
+  const lineBox = T.lineBox * k;
+  const labelSize = T.annotLabelSize * k;
+  const cw = size * T.charWidthEm;
+  // 左に置くラベルの幅だけ、コードを右にずらして、全体を中央に置く
+  const leftW = labelW(k);
   const w = Math.min(area.w - leftW, maxCols * cw + T.padX * 2);
-  const h = Math.min(area.h, lines.length * T.lineBox + T.padY * 2);
+  const h = Math.min(area.h, lines.length * lineBox + T.padY * 2);
   const x0 = area.x + leftW + (area.w - leftW - w) / 2;
   const y0 = area.y;
   const els: Element[] = [
@@ -68,24 +77,24 @@ export async function layoutCode(c: Code, area: Rect, idPrefix: string): Promise
   lines.forEach((l, i) => {
     const dim = focus.size > 0 && !focus.has(i + 1);
     const parts = toks[i]?.length ? toks[i]! : [{ text: l, color: color.text }];
-    const runs: Run[] = parts.filter((p) => p.text).map((p) => ({ text: p.text, font: "mono", size: T.size, color: dim ? color.gray : p.color }));
+    const runs: Run[] = parts.filter((p) => p.text).map((p) => ({ text: p.text, font: "mono", size, color: dim ? color.gray : p.color }));
     els.push({
       kind: "text",
       id: `${idPrefix}_l${i}`,
       target: `line:${i + 1}`,
       x: x0 + T.padX,
-      y: y0 + T.padY + i * T.lineBox,
+      y: y0 + T.padY + i * lineBox,
       w: w - T.padX * 2,
-      h: T.lineBox,
+      h: lineBox,
       valign: "middle",
       singleLine: true,
-      paragraphs: [{ align: "left", lineHeight: T.lineBox, runs: runs.length ? runs : [{ text: " ", font: "mono", size: T.size, color: color.text }] }],
+      paragraphs: [{ align: "left", lineHeight: lineBox, runs: runs.length ? runs : [{ text: " ", font: "mono", size, color: color.text }] }],
     });
   });
   c.annotate.forEach((a, i) => {
     const { pos } = findMatch(c.src, a.match, a.nth);
     if (!pos) return;
-    const r = { x: x0 + T.padX + pos.col * cw - T.annotPad, y: y0 + T.padY + pos.line * T.lineBox, w: pos.len * cw + T.annotPad * 2, h: T.lineBox };
+    const r = { x: x0 + T.padX + pos.col * cw - T.annotPad, y: y0 + T.padY + pos.line * lineBox, w: pos.len * cw + T.annotPad * 2, h: lineBox };
     els.push({ kind: "shape", id: `${idPrefix}_a${i}`, target: `annot:${i}`, shape: "rect", ...r, stroke: { color: color[a.color], width: T.annotStroke } });
     if (a.label) {
       const atLeft = a.labelAt === "left";
@@ -97,10 +106,10 @@ export async function layoutCode(c: Code, area: Rect, idPrefix: string): Promise
         x: atLeft ? x0 - leftW : r.x,
         y: atLeft ? r.y : r.y + r.h,
         w: lw,
-        h: T.lineBox,
+        h: lineBox,
         valign: atLeft ? "middle" : "top",
         singleLine: true,
-        paragraphs: [{ align: atLeft ? "right" : "left", lineHeight: T.lineBox, runs: [{ text: a.label, font: "sans", size: T.annotLabelSize, color: color[a.color] }] }],
+        paragraphs: [{ align: atLeft ? "right" : "left", lineHeight: lineBox, runs: [{ text: a.label, font: "sans", size: labelSize, color: color[a.color] }] }],
       });
     }
   });

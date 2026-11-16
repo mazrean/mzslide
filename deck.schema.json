@@ -1260,6 +1260,9 @@
               "color": {
                 "$ref": "#/$defs/__schema30"
               },
+              "labelColor": {
+                "$ref": "#/$defs/__schema30"
+              },
               "arrow": {
                 "default": true,
                 "type": "boolean"

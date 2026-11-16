@@ -159,8 +159,9 @@ function lintSlide(s: Slide, p: string, opts: LintOptions): Diagnostic[] {
   if (dg) {
     if (dg.nodes.length > L.diagram.nodes) d("L030", `${dp}.nodes`, `図のノードが ${dg.nodes.length} 個（${L.diagram.nodes} まで）`, "図を分割するか、段階表示にする");
     const ids = new Set(dg.nodes.map((n) => n.id));
+    const ends = new Set([...ids, ...dg.groups.map((g) => g.id)]);
     dg.edges.forEach((e, i) => {
-      for (const end of [e.from, e.to]) if (!ids.has(end)) d("L001", `${dp}.edges[${i}]`, `線の端 ${end} がノードにない`, "nodes の id を指定する");
+      for (const end of [e.from, e.to]) if (!ends.has(end)) d("L001", `${dp}.edges[${i}]`, `線の端 ${end} がノードにもグループにもない`, "nodes か groups の id を指定する");
     });
     dg.groups.forEach((g, i) => g.children.forEach((c) => !ids.has(c) && d("L001", `${dp}.groups[${i}]`, `グループの要素 ${c} がノードにない`, "nodes の id を指定する")));
     dg.callouts.forEach((c, i) => !ids.has(c.target) && d("L001", `${dp}.callouts[${i}]`, `吹き出しの対象 ${c.target} がノードにない`, "nodes の id を指定する"));

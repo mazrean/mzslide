@@ -160,7 +160,7 @@ export const diagram = {
   roundRatio: 0.16,
   group: { pad: 10, labelInset: 4, stroke: 1.5 },
   /** ノードの中のアイコン（ノードの高さ比）と、文字との間隔。plain のアイコンノードはアイコンを上、文字を下に置く */
-  icon: { inBox: 0.72, gap: 5, plainSize: 40, plainLabelSize: 11, plainLabelGap: 2 },
+  icon: { inBox: 0.72, gap: 5, plainSize: 48, plainLabelSize: 11, plainLabelGap: 2 },
   /** style: code（コマンドなどを等幅で見せる枠）。他のノードと幅をそろえない */
   codeNode: { stroke: "navy" as ColorName, strokeWidth: 1.5 },
   /** 太い矢印（edge kind: block）。幅は両端のノードの狭い方に対する比 */
@@ -179,11 +179,13 @@ export const arrow = { lenPerWidth: 4.5, minLen: 6, halfRatio: 0.45 } as const;
 export const code = {
   size: 13,
   lineBox: 17,
+  /** 領域に余裕があれば、この大きさまで拡大する（元資料のコードは 18pt 前後）。縮小はしない */
+  maxSize: 18,
   padX: 10,
   padY: 8,
   annotStroke: 2,
   annotPad: 2,
-  annotLabelSize: 12,
+  annotLabelSize: 13,
   annotLabelW: 200,
   bgStroke: 0.75,
   /** 等幅フォント 1 文字の送り幅（em）。Roboto Mono は 0.6em */

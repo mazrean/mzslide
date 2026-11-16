@@ -285,7 +285,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
       ...(e.arrow ? { arrowEnd: true } : {}),
     };
     edgeEls.push(line);
-    if (e.label) edgeEls.push(edgeLabel(`${idPrefix}_el${i}`, e.label, points, labelSide, scale, target));
+    if (e.label) edgeEls.push(edgeLabel(`${idPrefix}_el${i}`, e.label, points, labelSide, scale, target, e.labelColor));
   }
   elements.push(...edgeEls);
 
@@ -340,7 +340,8 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
           label,
           { size: labelSize, color: st.textColor, emphasisColor: st.textColor === "white" ? "white" : "navy" },
           // 枠より広い見えない箱にして、Slides 側で字幅が広くても折り返さないようにする
-          n.icon ? { x: textBox.x, cy: r.y + r.h / 2, w: textBox.w + slack, lineBox: r.h } : { x: r.x - slack, cy: r.y + r.h / 2, w: r.w + slack * 2, lineBox: r.h },
+          // 等幅の字は行の高さが大きいので、code の箱は枠より高くする（はみ出し検出の誤検知を避ける）
+          n.icon ? { x: textBox.x, cy: r.y + r.h / 2, w: textBox.w + slack, lineBox: r.h } : { x: r.x - slack, cy: r.y + r.h / 2, w: r.w + slack * 2, lineBox: n.style === "code" ? Math.max(r.h, labelSize * 1.6) : r.h },
           n.icon ? "left" : "center",
           `node:${n.id}`,
         ),
@@ -382,7 +383,7 @@ function iconEl(id: string, src: string | undefined, box: Rect, target: string):
 }
 
 /** 線のラベル。横の線は上（往復の下側の線は下）、縦の線は右、斜めの線は元の真下 */
-function edgeLabel(id: string, text: string, pts: { x: number; y: number }[], side: "above" | "below" | "right", scale: number, target: string): TextEl {
+function edgeLabel(id: string, text: string, pts: { x: number; y: number }[], side: "above" | "below" | "right", scale: number, target: string, labelColor?: ColorName): TextEl {
   const size = T.edgeLabelSize * scale;
   const lb = size * T.lineBoxRatio;
   const w = estimateWidth(text, size) + size * T.labelBoxSlack;
@@ -392,7 +393,7 @@ function edgeLabel(id: string, text: string, pts: { x: number; y: number }[], si
   const [a, b] = pts.length === 4 ? [pts[1]!, pts[2]!] : [p1, p2];
   const horizontal = Math.abs(a.y - b.y) < 0.5;
   const vertical = Math.abs(a.x - b.x) < 0.5;
-  const st = { size, color: T.edgeLabelColor };
+  const st = { size, color: labelColor ?? T.edgeLabelColor };
   if (horizontal) {
     const cy = a.y + (side === "below" ? lb / 2 + 1 : -lb / 2 - 1);
     return textLine(id, text, st, { x: (a.x + b.x) / 2 - w / 2, cy, w, lineBox: lb }, "center", target);

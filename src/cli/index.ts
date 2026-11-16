@@ -24,6 +24,8 @@ const usage = `usage:
   mzslide review <dir|deck.yaml> [--only <slideId,...>] [--write]
                                                      3 秒テスト（結果は evals/ に保存。--write で deck.yaml にも）
   mzslide gui <dir> [--port 5174]                   GUI を開く（http://127.0.0.1:5174。空のディレクトリなら雛形を作る）
+  mzslide icons search <keyword...>                  アイコンを探す（素材集 → Iconify。許可したライセンスのみ）
+  mzslide icons fetch <dir|deck.yaml>                Deck で使うアイコンを素材集（~/.config/mzslide/icons/）に取り込む
   mzslide auth                                       Google OAuth（ブラウザでログイン）
   mzslide export <dir|deck.yaml> [--new] [--thumbnails]
                                                      Google スライドへ書き出し（error があれば書き出さない）
@@ -110,6 +112,23 @@ async function main() {
       const { url } = await startServer({ dir, port });
       console.log(`GUI: ${url}`);
       return;
+    }
+    case "icons": {
+      const store = await import("../icons/store.js");
+      const [sub, ...rest] = positionals;
+      if (sub === "search") {
+        for (const h of await store.searchIcons(rest, { limit: 20 })) console.log(`${h.id}\t${h.source}\t${h.license}${h.attribution ? `\t${h.attribution}` : ""}`);
+        return;
+      }
+      if (sub === "fetch") {
+        const loaded = await loadDeck(rest[0] ?? die("dir が必要"));
+        const errors = await store.ensureDeckIcons(loaded.deck);
+        for (const e of errors) console.error(`${e.id}: ${e.error}`);
+        if (errors.length) process.exitCode = 1;
+        else console.log(`アイコン ${store.iconsInDeck(loaded.deck).length} 個がそろった`);
+        return;
+      }
+      die("icons search | icons fetch");
     }
     case "auth": {
       const { authorize } = await import("../export/auth/index.js");

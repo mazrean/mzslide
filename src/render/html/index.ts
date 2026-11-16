@@ -29,7 +29,9 @@ function text(e: TextEl): string {
         .join("");
       const size = Math.max(...p.runs.map((r) => r.size), 1);
       // p のフォントサイズを run と揃えないと、strut と run のベースライン合わせで行ボックスが膨らむ
-      return `<p style="margin:0;font-size:${n(size)};line-height:${n(p.lineHeight)};text-align:${p.align}">${runs}</p>`;
+      // フォントの種類も揃える（等幅だけの段落で、strut が sans のままだと行が高くなる）
+      const mono = p.runs.length > 0 && p.runs.every((r) => r.font === "mono");
+      return `<p style="margin:0;font-size:${n(size)};line-height:${n(p.lineHeight)};text-align:${p.align}${mono ? `;font-family:${esc(font.cssMono)}` : ""}">${runs}</p>`;
     })
     .join("");
   return `<div class="t${e.singleLine ? " one" : ""}" data-id="${esc(e.id)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)};justify-content:${just}">${ps}</div>`;
