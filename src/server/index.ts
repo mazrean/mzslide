@@ -13,6 +13,8 @@ import { reviewable, threeSecondTest } from "../agent/review.js";
 import { autoTypes, DeckSession } from "../agent/session.js";
 import { formatDiagnostic } from "../check/index.js";
 import { fieldOf, getField, setField } from "../core/deck/edit.js";
+import { iconsDir } from "../icons/library.js";
+import { ensureIcon, searchIcons } from "../icons/store.js";
 import { hasErrors } from "../core/lint/index.js";
 import { outlineIndex, OutlineError, parseOutline } from "../core/outline/parse.js";
 import { Deck, Slide } from "../core/schema/deck.js";
@@ -187,6 +189,14 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     const { elementId, value } = await body<{ elementId: string; value: string }>(c);
     const f = fieldOf(x.id, elementId);
     if (!f || getField(x, f) === undefined) throw new HttpError(400, `${elementId} は編集できない`);
+    // アイコンは素材集に取り込んでから（ライセンスを確かめる。だめなら 400）
+    if (f.kind === "icon") {
+      try {
+        await ensureIcon(value, { countUse: true });
+      } catch (e) {
+        throw new HttpError(400, (e as Error).message);
+      }
+    }
     state.snapshot();
     const next = setField(x, f, value);
     if (!autoTypes.has(next.type)) next.locked = true;
@@ -333,10 +343,17 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     return c.body(new Uint8Array(await state.thumb(x.id)), 200, { "content-type": "image/png", "cache-control": "no-store" });
   });
 
-  /** 画像。Deck とプロフィールのディレクトリの下だけ */
+  /** アイコンを探す（素材集 → Iconify） */
+  app.get("/api/icons/search", async (c) => {
+    const q = (c.req.query("q") ?? "").split(/[,\s]+/).filter(Boolean);
+    if (!q.length) throw new HttpError(400, "q が必要");
+    return c.json({ hits: await searchIcons(q, { limit: 24 }) });
+  });
+
+  /** 画像。Deck・プロフィール・アイコンの素材集のディレクトリの下だけ */
   app.get("/api/asset", async (c) => {
     const p = path.resolve(c.req.query("p") ?? "");
-    const roots = [s.loaded.dir, s.loaded.profileDir].filter(Boolean).map((r) => path.resolve(r!) + path.sep);
+    const roots = [s.loaded.dir, s.loaded.profileDir, iconsDir()].filter(Boolean).map((r) => path.resolve(r!) + path.sep);
     if (!roots.some((r) => p.startsWith(r)) || !existsSync(p)) throw new HttpError(404, "画像がない");
     return c.body(new Uint8Array(await readFile(p)), 200, { "content-type": mime(p) });
   });

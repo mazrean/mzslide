@@ -8,7 +8,9 @@ export type FieldPath =
   | { kind: "line"; i: number }
   | { kind: "bullet"; i: number; child?: number }
   | { kind: "node"; id: string }
-  | { kind: "edge"; i: number };
+  | { kind: "edge"; i: number }
+  /** 図のノードのアイコン（visual.icons は i<k> のノードとして描く） */
+  | { kind: "icon"; id: string };
 
 /** 要素 ID（例: s06_lead、s06_b1_0、s14_d_nl_permanent）から、編集できる項目を返す */
 export function fieldOf(slideId: string, elementId: string): FieldPath | undefined {
@@ -22,10 +24,20 @@ export function fieldOf(slideId: string, elementId: string): FieldPath | undefin
   if ((m = r.match(/^b(\d+)(?:_(\d+))?$/))) return { kind: "bullet", i: Number(m[1]), ...(m[2] !== undefined ? { child: Number(m[2]) } : {}) };
   if ((m = r.match(/^d_nl_(.+)$/))) return { kind: "node", id: m[1]! };
   if ((m = r.match(/^d_el(\d+)$/))) return { kind: "edge", i: Number(m[1]) };
+  if ((m = r.match(/^d_ni_(.+)$/))) return { kind: "icon", id: m[1]! };
   return undefined;
 }
 
 const bulletText = (b: BulletItem) => (typeof b === "string" ? b : b.text);
+
+/** 図（diagram 型の diagram、content の visual.diagram） */
+const diagramOf = (a: Record<string, any>) => a.diagram ?? a.visual?.diagram;
+/** visual.icons の k 番目（描画では i<k> のノード） */
+const iconItem = (a: Record<string, any>, id: string) => {
+  const m = id.match(/^i(\d+)$/);
+  return m && a.visual?.icons ? a.visual.icons[Number(m[1])] : undefined;
+};
+const nodeOf = (a: Record<string, any>, id: string) => diagramOf(a)?.nodes.find((n: { id: string }) => n.id === id);
 
 export function getField(s: Slide, f: FieldPath): string | undefined {
   const a = s as Record<string, any>;
@@ -43,9 +55,11 @@ export function getField(s: Slide, f: FieldPath): string | undefined {
       return typeof b === "string" ? undefined : b.children?.[f.child];
     }
     case "node":
-      return a.diagram?.nodes.find((n: { id: string }) => n.id === f.id)?.label;
+      return nodeOf(a, f.id)?.label;
     case "edge":
-      return a.diagram?.edges[f.i]?.label;
+      return diagramOf(a)?.edges[f.i]?.label;
+    case "icon":
+      return (iconItem(a, f.id) ?? nodeOf(a, f.id))?.icon;
   }
 }
 
@@ -68,13 +82,18 @@ export function setField<T extends Slide>(s: T, f: FieldPath, value: string): T 
       break;
     }
     case "node": {
-      const n = a.diagram.nodes.find((x: { id: string }) => x.id === f.id);
+      const n = nodeOf(a, f.id);
       if (n) n.label = value;
       break;
     }
     case "edge":
-      a.diagram.edges[f.i].label = value;
+      diagramOf(a).edges[f.i].label = value;
       break;
+    case "icon": {
+      const n = iconItem(a, f.id) ?? nodeOf(a, f.id);
+      if (n) n.icon = value;
+      break;
+    }
   }
   return a as T;
 }

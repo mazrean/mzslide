@@ -187,6 +187,7 @@ function Props({ view, slide, onDeck, onError }: { view: DeckView; slide: Slide;
         </label>
       </section>
       {slide.type === "profile" && <ProfileFile view={view} onDeck={onDeck} onError={onError} />}
+      <Icons slide={slide} onDeck={onDeck} onError={onError} />
       <section>
         <h4>つなぎ</h4>
         <input value={transition} placeholder="では / でも / つまり" onChange={(e) => setTransition(e.target.value)} onBlur={() => transition !== (slide.transition ?? "") && save({ transition: transition || undefined })} />
@@ -237,6 +238,71 @@ function ProfileFile({ view, onDeck, onError }: { view: DeckView; onDeck: (v: De
         <input value={v} placeholder="../profile.yaml" onChange={(e) => setV(e.target.value)} />
         <button>設定</button>
       </form>
+    </section>
+  );
+}
+
+/** スライドの中のアイコン（図のノード・visual.icons）と、要素 ID（その場編集と同じ命名） */
+function iconFields(s: Slide): { elementId: string; label: string; icon: string }[] {
+  const a = s as unknown as { diagram?: Dg; visual?: { diagram?: Dg; icons?: { icon: string; label?: string }[] } };
+  type Dg = { nodes: { id: string; label?: string; icon?: string }[] };
+  const dg = a.diagram ?? a.visual?.diagram;
+  const out = (dg?.nodes ?? []).filter((n) => n.icon).map((n) => ({ elementId: `${s.id}_d_ni_${n.id}`, label: n.label ?? n.id, icon: n.icon! }));
+  (a.visual?.icons ?? []).forEach((ic, k) => out.push({ elementId: `${s.id}_d_ni_i${k}`, label: ic.label ?? `アイコン ${k + 1}`, icon: ic.icon }));
+  return out;
+}
+
+function Icons({ slide, onDeck, onError }: { slide: Slide; onDeck: (v: DeckView) => void; onError: (e: unknown) => void }) {
+  const fields = iconFields(slide);
+  const [target, setTarget] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+  const [hits, setHits] = useState<{ id: string; source: string; license: string }[]>([]);
+  if (!fields.length) return null;
+  return (
+    <section>
+      <h4>アイコン</h4>
+      <ul className="mini">
+        {fields.map((f) => (
+          <li key={f.elementId}>
+            {f.label}: <code>{f.icon}</code>{" "}
+            <button className="ghost" onClick={() => setTarget(target === f.elementId ? null : f.elementId)}>
+              差し替え
+            </button>
+          </li>
+        ))}
+      </ul>
+      {target && (
+        <>
+          <form
+            className="row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              api.searchIcons(q).then((r) => setHits(r.hits), onError);
+            }}
+          >
+            <input value={q} placeholder="英語のキーワード（例: server database）" onChange={(e) => setQ(e.target.value)} />
+            <button>検索</button>
+          </form>
+          <div className="icon-hits">
+            {hits.map((h) => (
+              <button
+                key={h.id}
+                className="ghost"
+                title={`${h.id}（${h.source === "local" ? "素材集" : "Iconify"}、${h.license}）`}
+                onClick={() =>
+                  api.setField(slide.id, target, h.id).then((v) => {
+                    setTarget(null);
+                    setHits([]);
+                    onDeck(v);
+                  }, onError)
+                }
+              >
+                <img src={`https://api.iconify.design/${h.id.replace(":", "/")}.svg`} alt={h.id} width={24} height={24} />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </section>
   );
 }

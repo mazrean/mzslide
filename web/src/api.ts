@@ -43,6 +43,7 @@ export const api = {
   generate: (opts: { only?: string[]; force?: boolean } = {}) => call<{ started: boolean }>("POST", "/api/generate", opts),
   chat: (slideId: string, message: string, history: { role: "user" | "assistant"; text: string }[]) =>
     call<DeckView & { text: string }>("POST", `/api/slides/${slideId}/chat`, { message, history }),
+  searchIcons: (q: string) => call<{ hits: { id: string; source: "local" | "iconify"; license: string; attribution?: string }[] }>("GET", `/api/icons/search?q=${encodeURIComponent(q)}`),
   review: (slideId: string) => call<DeckView>("POST", `/api/slides/${slideId}/review`),
   exportDeck: () => call<{ url: string }>("POST", "/api/export"),
 };

@@ -34,3 +34,23 @@ describe("プレビューの要素 → deck.yaml の項目", async () => {
     expect(fieldOf("a", "b_lead")).toBeUndefined();
   });
 });
+
+describe("アイコンの差し替え（M4）", () => {
+  it("図のノード・visual.icons のアイコンを要素 ID から書き換える", async () => {
+    const { fieldOf, getField, setField } = await import("../src/core/deck/edit.js");
+    const s = {
+      id: "s",
+      type: "content",
+      outlineRef: "c0.i0",
+      title: "t",
+      visual: { icons: [{ icon: "mdi:a" }, { icon: "mdi:b", label: "B" }] },
+    } as never;
+    const f = fieldOf("s", "s_d_ni_i1")!;
+    expect(f).toEqual({ kind: "icon", id: "i1" });
+    expect(getField(s, f)).toBe("mdi:b");
+    expect((setField(s, f, "mdi:c") as { visual: { icons: { icon: string }[] } }).visual.icons[1]!.icon).toBe("mdi:c");
+    const d = { id: "d", type: "content", outlineRef: "c0.i0", title: "t", visual: { diagram: { nodes: [{ id: "n", label: "N", icon: "mdi:x" }] } } } as never;
+    expect(getField(d, fieldOf("d", "d_d_ni_n")!)).toBe("mdi:x");
+    expect(getField(d, fieldOf("d", "d_d_nl_n")!)).toBe("N");
+  });
+});

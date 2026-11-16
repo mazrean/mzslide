@@ -92,3 +92,5 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260p
 .msg.user { align-self: flex-end; background: var(--navy); color: #fff; }
 .msg.assistant { align-self: flex-start; background: var(--bg); }
 .quick { display: flex; gap: 4px; margin-bottom: 6px; }
+.icon-hits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.icon-hits button { padding: 4px; line-height: 0; }
