@@ -83,11 +83,15 @@ describe("ツール", () => {
     expect(ok.text).toMatch(/保存した/);
     expect(tools.map((t) => t.name).filter((n) => /move|reorder|position|insert|delete/.test(n))).toEqual([]);
   });
-  it("アイコンはまだ使えない", async () => {
+  it("取り込めないアイコン（許可していないライセンス）を使うスライドは保存しない", async () => {
+    process.env.MZSLIDE_CONFIG_DIR = await mkdtemp(path.join(os.tmpdir(), "mzslide-cfg-"));
     const { session } = await setup();
-    const upsert = deckTools(session).find((t) => t.name === "upsert_slide")!;
+    const fetchImpl = (async () => new Response(JSON.stringify({ mdi: { name: "M", license: { spdx: "GPL-3.0" } } }))) as unknown as typeof fetch;
+    const upsert = deckTools(session, { fetchImpl }).find((t) => t.name === "upsert_slide")!;
     const r = await upsert.run({ outlineRef: "c0.i0", slide: { ...body, visual: { icons: [{ icon: "mdi:account" }] } } });
     expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/許可していない/);
+    expect((session.deck.slides.find((x) => x.outlineRef === "c0.i0") as { lead?: string }).lead).not.toBe(body.lead);
   });
   it("lint の結果を返す", async () => {
     const { session } = await setup();

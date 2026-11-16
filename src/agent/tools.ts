@@ -4,6 +4,7 @@ import { z } from "zod";
 import { formatDiagnostic } from "../check/index.js";
 import type { Diagnostic } from "../core/lint/index.js";
 import { CodeBody, ContentBody, DiagramBody, InverseBody, ScreenshotBody, SectionBody, SummaryBody } from "../core/schema/deck.js";
+import { ensureIcon, iconsInDeck, searchIcons } from "../icons/store.js";
 import type { DeckSession } from "./session.js";
 
 /** AI が書けるスライド（タイトル・自己紹介・目次・告知は自動で作るので含めない） */
@@ -25,6 +26,8 @@ export type ToolScope = {
   outlineRefs?: string[];
   /** 変更のたびに deck.yaml を保存する */
   autosave?: boolean;
+  /** Iconify への要求（テスト用に差し替える） */
+  fetchImpl?: typeof fetch;
 };
 
 export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[] {
@@ -35,6 +38,10 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
     if (scope.autosave) await session.save();
     const ds = await session.check(slideId);
     return { text: `${head}\n${lintText(ds)}` };
+  };
+  // 使うアイコンを素材集に取り込む（ライセンスを確かめる）。取り込めないものがあれば保存しない
+  const icons = async (slide: z.infer<typeof AiSlideBody>) => {
+    for (const id of iconsInDeck({ slides: [slide] })) await ensureIcon(id, { countUse: true, ...(scope.fetchImpl ? { fetchImpl: scope.fetchImpl } : {}) });
   };
   const guard = (f: (a: any) => Promise<ToolOutput>) => async (a: any) => {
     try {
@@ -70,7 +77,7 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
       input: { outlineRef: z.string(), slide: AiSlideBody },
       run: async ({ outlineRef, slide }) => {
         allowed(outlineRef);
-        noIcons(slide);
+        await icons(slide);
         const s = session.upsert(outlineRef, slide);
         return after(s.id, `スライド ${s.id} を保存した`);
       },
@@ -81,7 +88,7 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
       input: { slideId: z.string(), slide: AiSlideBody },
       run: async ({ slideId, slide }) => {
         allowed(session.slide(slideId).outlineRef);
-        noIcons(slide);
+        await icons(slide);
         const n = session.addVariant(slideId, slide);
         if (scope.autosave) await session.save();
         return { text: `別案 ${n} を追加した` };
@@ -107,6 +114,17 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
         session.setNotes(slideId, notes, transition);
         if (scope.autosave) await session.save();
         return { text: "ノートを設定した" };
+      },
+    }),
+    def({
+      name: "search_icons",
+      description:
+        "アイコンを英語のキーワードで探す（例: [\"server\", \"database\"]）。素材集（よく使うもの）→ Iconify の順。返った id を図のノードの icon や visual.icons に書く。許可したライセンスのものだけ返る",
+      input: { keywords: z.array(z.string()).min(1).max(5) },
+      run: async ({ keywords }) => {
+        const hits = await searchIcons(keywords, { limit: 10, ...(scope.fetchImpl ? { fetchImpl: scope.fetchImpl } : {}) });
+        if (!hits.length) return { text: "見つからない。別のキーワードで探すか、アイコンなしで表す" };
+        return { text: hits.map((h) => `${h.id}（${h.source === "local" ? "素材集" : "Iconify"}、${h.license}）`).join("\n") };
       },
     }),
     def({
@@ -137,9 +155,4 @@ function outlineText(session: DeckSession): string {
   if (o.preamble.length) lines.push("", "（前置き）", ...o.preamble.map(item));
   for (const c of o.chapters) lines.push("", `# [${c.id}] ${c.title}`, ...c.items.map(item));
   return lines.join("\n");
-}
-
-/** アイコンの描画は M4 で入る。それまでは使わせない（描かれないアイコンを置かせない。docs/DECISIONS.md） */
-function noIcons(slide: z.infer<typeof AiSlideBody>) {
-  if (slide.type === "content" && slide.visual && "icons" in slide.visual) throw new Error("visual.icons はまだ使えない（図・画像・コード・箇条書きで表す）");
 }
