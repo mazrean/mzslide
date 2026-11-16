@@ -192,7 +192,7 @@ function flowBlocks(els: ReturnType<typeof flatten>): Map<string, { first: TextE
   for (const e of els) {
     if (e.kind !== "text" || !e.flow) continue;
     let b = out.get(e.flow.block);
-    if (!b) out.set(e.flow.block, (b = { first: e, block: { paras: [], right: e.x + e.w } }));
+    if (!b) out.set(e.flow.block, (b = { first: e, block: { paras: [], left: e.flow.left, right: e.x + e.w } }));
     const m = e.flow.marker ? markers.get(e.flow.marker) : undefined;
     const p = e.paragraphs[0];
     if (!p) continue;

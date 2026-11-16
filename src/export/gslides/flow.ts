@@ -21,7 +21,8 @@ export type FlowPara = {
   marker?: FlowMarker;
 };
 
-export type FlowBlock = { paras: FlowPara[]; right: number };
+/** left は字下げの基準（箱の内側の左端）、right は右端 */
+export type FlowBlock = { paras: FlowPara[]; left: number; right: number };
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 const pt = (v: number) => ({ magnitude: r3(v), unit: "PT" });
@@ -64,8 +65,7 @@ export function flowReqs(pageId: string, id: string, b: FlowBlock): Req[] {
   if (ps.length === 0) return [];
   const ix = G.textInset.x;
   const iy = G.textInset.y;
-  // 記号は字下げ位置の左側に描かれるので、箱の左端は記号の左端までとる
-  const contentX = Math.min(...ps.map((p) => Math.min(p.x, p.marker?.x ?? p.x)));
+  const contentX = b.left;
   const hs = ps.map(slidesLineHeight);
   const top = ps[0]!.cy - hs[0]! / 2 + G.flow.dy;
   const bottom = ps.at(-1)!.cy - hs.at(-1)! / 2 + slidesLineAdvance(ps.at(-1)!) + G.flow.dy;
@@ -96,7 +96,8 @@ export function flowReqs(pageId: string, id: string, b: FlowBlock): Req[] {
       const len = tabs(p.level).length + paraText(p).length + 1; // 改行込み（ダミーがあるので最後の段落にも改行がある）
       if (p.level && p.marker) {
         if (firstItem < 0) firstItem = i;
-        reqs.push(textStyle(id, i, i + len, { font: "sans", size: markerFontSize(p.marker), color: p.marker.color }));
+        // 記号の大きさは本文と同じ文字サイズ（手作業のスライドと同じ）。色だけ変える
+        reqs.push(textStyle(id, i, i + len, { font: "sans", size: maxSize(p), color: p.marker.color }));
       } else if (p.level && firstItem < 0) firstItem = i;
       i += len;
     }
@@ -126,7 +127,8 @@ export function flowReqs(pageId: string, id: string, b: FlowBlock): Req[] {
         style: {
           alignment: "START",
           lineSpacing: G.flow.lineSpacing,
-          spaceAbove: pt(Math.max(0, spaceAbove)),
+          // 0.1pt 単位に丸める（トークンの丸めで出る 0.003 などを消し、エディタで見たときに 0 / 12 になるように）
+          spaceAbove: pt(Math.max(0, Math.round(spaceAbove * 10) / 10)),
           spaceBelow: pt(0),
           indentStart: pt(indentStart),
           indentFirstLine: pt(indentFirst),
@@ -145,11 +147,6 @@ export function flowReqs(pageId: string, id: string, b: FlowBlock): Req[] {
     },
   });
   return reqs;
-}
-
-/** 記号の文字サイズ。■ / ● は文字サイズより小さく描かれるので、見た目の一辺から逆算する */
-export function markerFontSize(m: FlowMarker): number {
-  return m.size / (m.shape === "ellipse" ? G.bullet.discRatio : G.bullet.squareRatio);
 }
 
 /**

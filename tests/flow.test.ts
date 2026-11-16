@@ -5,7 +5,8 @@ import { flowReqs, splitRuns, type FlowPara } from "../src/export/gslides/flow.j
 import { gslides as G } from "../src/export/gslides/tokens.js";
 
 const run = (text: string, extra: Partial<Run> = {}): Run => ({ text, size: 24, color: "#5F5F5F", font: "sans", ...extra });
-const mk = { x: 112.6, size: 10.5, color: "#111F4D", shape: "rect" as const };
+// 本文の左端 107.1 + 18 − gap 1.4 − 一辺 11.28（core の tokens と同じ置き方）
+const mk = { x: 112.42, size: 11.28, color: "#111F4D", shape: "rect" as const };
 
 type Req = slides_v1.Schema$Request;
 const of = <K extends keyof Req>(reqs: Req[], k: K) => reqs.filter((r) => r[k]).map((r) => r[k]!);
@@ -31,9 +32,9 @@ describe("flowReqs", () => {
   const paras: FlowPara[] = [
     { runs: [run("リード文")], x: 107.1, cy: 76.75 },
     { runs: [run("新"), run("太字", { bold: true, color: "#111F4D" }), run("😀です")], x: 143.1, cy: 123.65, level: 1, marker: mk },
-    { runs: [run("二段目", { size: 18 })], x: 179.1, cy: 154.4, level: 2, marker: { x: 151.9, size: 7.4, color: "#111F4D", shape: "ellipse" } },
+    { runs: [run("二段目", { size: 18 })], x: 179.1, cy: 154.4, level: 2, marker: { x: 151.78, size: 7.92, color: "#111F4D", shape: "ellipse" } },
   ];
-  const reqs = flowReqs("page_1", "box_1", { paras, right: 690 });
+  const reqs = flowReqs("page_1", "box_1", { paras, left: 107.1, right: 690 });
 
   it("タブで階層を指定し、末尾にダミー段落を入れる", () => {
     const [ins] = of(reqs, "insertText");
@@ -51,6 +52,8 @@ describe("flowReqs", () => {
     const before = reqs.slice(0, idx).filter((r) => r.updateTextStyle).map((r) => r.updateTextStyle!.textRange);
     const p1 = "リード文\n".length;
     const p2 = p1 + "\t\t新太字😀です\n".length;
+    // 記号は本文と同じ文字サイズ
+    expect(reqs.slice(0, idx).filter((r) => r.updateTextStyle).map((r) => r.updateTextStyle!.style!.fontSize!.magnitude)).toEqual([24, 18]);
     expect(before).toEqual([
       { type: "FIXED_RANGE", startIndex: p1, endIndex: p2 },
       { type: "FIXED_RANGE", startIndex: p2, endIndex: p2 + "\t\t\t二段目\n".length },
@@ -82,19 +85,23 @@ describe("flowReqs", () => {
     const adv = (s: number) => s * G.flow.advanceRatio + G.flow.advancePad;
     expect(ps[0]!.spaceAbove!.magnitude).toBe(0);
     // リード文 → 1 段目: 上端の差 − リード文の行送り
-    expect(ps[1]!.spaceAbove!.magnitude).toBeCloseTo(123.65 - h(24) / 2 - (76.75 - h(24) / 2) - adv(24), 2);
+    // 0.1pt 単位に丸める
+    expect(ps[1]!.spaceAbove!.magnitude).toBeCloseTo(Math.round((123.65 - h(24) / 2 - (76.75 - h(24) / 2) - adv(24)) * 10) / 10, 5);
     // 1 段目 → 2 段目は行送りのほうが大きく、負になるので 0
     expect(154.4 - h(18) / 2 - (123.65 - h(24) / 2) - adv(24)).toBeLessThan(0);
     expect(ps[2]!.spaceAbove!.magnitude).toBe(0);
     expect(ps.every((s) => s.lineSpacing === G.flow.lineSpacing)).toBe(true);
     expect(ps.every((s) => s.spacingMode === "NEVER_COLLAPSE")).toBe(true);
     // 字下げ: 記号の右端 + gap、本文は x
-    expect(ps[1]!.indentFirstLine!.magnitude).toBeCloseTo(112.6 + 10.5 + G.bullet.gap - 107.1, 2);
-    expect(ps[1]!.indentStart!.magnitude).toBeCloseTo(143.1 - 107.1, 2);
+    // 字下げ: 手作業のスライドと同じ（1 段目 18 / 36、2 段目 54 / 72）
+    expect(ps[1]!.indentFirstLine!.magnitude).toBeCloseTo(18, 2);
+    expect(ps[1]!.indentStart!.magnitude).toBeCloseTo(36, 2);
+    expect(ps[2]!.indentFirstLine!.magnitude).toBeCloseTo(54, 2);
+    expect(ps[2]!.indentStart!.magnitude).toBeCloseTo(72, 2);
   });
 
   it("リード文がないときも、ダミーで階層が絶対値になる", () => {
-    const r = flowReqs("page_1", "box_2", { paras: [paras[1]!], right: 690 });
+    const r = flowReqs("page_1", "box_2", { paras: [paras[1]!], left: 107.1, right: 690 });
     expect(of(r, "createParagraphBullets")[0]!.textRange!.startIndex).toBe(0);
     expect(simulate(r)).toBe("新太字😀です");
   });

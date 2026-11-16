@@ -32,9 +32,6 @@ export const gslides = {
     tabs: { 1: 2, 2: 3 },
     /** 記号は字下げ位置（indentFirstLine）に右端をそろえて描かれる。その右端と字下げ位置の差（pt, 実測） */
     gap: 1.4,
-    /** 記号の見た目の一辺 ÷ 文字サイズ（実測: ■ 0.47、● 0.44） */
-    squareRatio: 0.47,
-    discRatio: 0.44,
     /** 階層を絶対値にするための仮の段落（作った後に消す） */
     dummyText: "X",
   },

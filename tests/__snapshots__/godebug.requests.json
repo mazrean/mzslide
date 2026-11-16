@@ -708,18 +708,18 @@
      "pageObjectId": "p__s02",
      "size": {
       "width": {
-       "magnitude": 420.57,
+       "magnitude": 426.07,
        "unit": "PT"
       },
       "height": {
-       "magnitude": 138.128,
+       "magnitude": 136.998,
        "unit": "PT"
       }
      },
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 276.63,
+      "translateX": 271.13,
       "translateY": 54.646,
       "unit": "PT"
      }
@@ -744,7 +744,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -772,7 +772,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -800,7 +800,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -828,7 +828,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -941,11 +941,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 30.5,
+      "magnitude": 36,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 11.9,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -1029,11 +1029,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 66.5,
+      "magnitude": 72,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 48.1,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -1109,7 +1109,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 1.163,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -1117,11 +1117,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 30.5,
+      "magnitude": 36,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 11.9,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -1197,7 +1197,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -1205,11 +1205,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 30.5,
+      "magnitude": 36,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 11.9,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -3435,7 +3435,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 210.837,
+       "magnitude": 209.737,
        "unit": "PT"
       }
      },
@@ -3467,7 +3467,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -3495,7 +3495,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -3523,7 +3523,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -3551,7 +3551,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -3579,7 +3579,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -3800,7 +3800,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -3812,7 +3812,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -3916,7 +3916,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -3928,7 +3928,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -4004,7 +4004,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -4016,7 +4016,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -4104,7 +4104,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -4180,7 +4180,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -4192,7 +4192,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -4930,7 +4930,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 229.137,
+       "magnitude": 227.677,
        "unit": "PT"
       }
      },
@@ -4962,7 +4962,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -4990,7 +4990,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -5018,7 +5018,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -5046,7 +5046,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -5074,7 +5074,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -5102,7 +5102,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -5407,7 +5407,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -5419,7 +5419,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -5507,7 +5507,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -5583,7 +5583,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -5595,7 +5595,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -5671,7 +5671,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -5683,7 +5683,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -5759,7 +5759,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 1.163,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -5771,7 +5771,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -5859,7 +5859,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -6225,7 +6225,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 202.537,
+       "magnitude": 201.447,
        "unit": "PT"
       }
      },
@@ -6257,7 +6257,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -6285,7 +6285,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -6313,7 +6313,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -6341,7 +6341,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -6369,7 +6369,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -6590,7 +6590,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -6602,7 +6602,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -6690,7 +6690,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -6766,7 +6766,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -6778,7 +6778,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -6854,7 +6854,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 1.163,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -6866,7 +6866,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -6954,7 +6954,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -8678,7 +8678,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 175.937,
+       "magnitude": 175.217,
        "unit": "PT"
       }
      },
@@ -8710,7 +8710,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -8738,7 +8738,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -8766,7 +8766,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -8794,7 +8794,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -9071,7 +9071,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -9083,7 +9083,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -9171,7 +9171,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -9247,7 +9247,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 1.163,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -9259,7 +9259,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -9347,7 +9347,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -9375,19 +9375,19 @@
      "pageObjectId": "p__s12",
      "size": {
       "width": {
-       "magnitude": 130.98,
+       "magnitude": 129.618,
        "unit": "PT"
       },
       "height": {
-       "magnitude": 130.8,
+       "magnitude": 129.44,
        "unit": "PT"
       }
      },
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 294.51,
-      "translateY": 241.2,
+      "translateX": 295.191,
+      "translateY": 242.56,
       "unit": "PT"
      }
     }
@@ -9947,7 +9947,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 123.528,
+       "magnitude": 122.768,
        "unit": "PT"
       }
      },
@@ -9979,7 +9979,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -10007,7 +10007,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -10284,7 +10284,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -10296,7 +10296,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -10372,7 +10372,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -10384,7 +10384,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -10424,7 +10424,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -10475,7 +10475,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -10526,7 +10526,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 486.8,
-      "translateY": 219.7,
+      "translateY": 221.8,
       "unit": "PT"
      }
     }
@@ -10630,7 +10630,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 279.6,
+      "translateY": 281.7,
       "unit": "PT"
      }
     }
@@ -10681,7 +10681,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -10732,7 +10732,7 @@
       "scaleX": -1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -10783,7 +10783,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 279.6,
+      "translateY": 281.7,
       "unit": "PT"
      }
     }
@@ -10834,7 +10834,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 118.45,
-      "translateY": 293.975,
+      "translateY": 296.075,
       "unit": "PT"
      }
     }
@@ -10938,7 +10938,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 63.3,
-      "translateY": 184.4,
+      "translateY": 186.5,
       "unit": "PT"
      }
     }
@@ -11042,7 +11042,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 188,
+      "translateY": 190.1,
       "unit": "PT"
      }
     }
@@ -11097,7 +11097,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 184.4,
+      "translateY": 186.5,
       "unit": "PT"
      }
     }
@@ -11201,7 +11201,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 142.5,
-      "translateY": 250.5,
+      "translateY": 252.6,
       "unit": "PT"
      }
     }
@@ -11256,7 +11256,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 63.3,
-      "translateY": 246.9,
+      "translateY": 249,
       "unit": "PT"
      }
     }
@@ -11360,7 +11360,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 250.5,
+      "translateY": 252.6,
       "unit": "PT"
      }
     }
@@ -11415,7 +11415,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 246.9,
+      "translateY": 249,
       "unit": "PT"
      }
     }
@@ -11519,7 +11519,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 313,
+      "translateY": 315.1,
       "unit": "PT"
      }
     }
@@ -11574,7 +11574,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 309.4,
+      "translateY": 311.5,
       "unit": "PT"
      }
     }
@@ -12004,7 +12004,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 123.528,
+       "magnitude": 122.768,
        "unit": "PT"
       }
      },
@@ -12036,7 +12036,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -12064,7 +12064,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -12341,7 +12341,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -12353,7 +12353,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -12429,7 +12429,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -12441,7 +12441,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -12481,7 +12481,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -12532,7 +12532,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -12583,7 +12583,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 486.8,
-      "translateY": 219.7,
+      "translateY": 221.8,
       "unit": "PT"
      }
     }
@@ -12687,7 +12687,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 279.6,
+      "translateY": 281.7,
       "unit": "PT"
      }
     }
@@ -12738,7 +12738,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -12789,7 +12789,7 @@
       "scaleX": -1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -12840,7 +12840,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 279.6,
+      "translateY": 281.7,
       "unit": "PT"
      }
     }
@@ -12891,7 +12891,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 118.45,
-      "translateY": 293.975,
+      "translateY": 296.075,
       "unit": "PT"
      }
     }
@@ -12995,7 +12995,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 63.3,
-      "translateY": 184.4,
+      "translateY": 186.5,
       "unit": "PT"
      }
     }
@@ -13099,7 +13099,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 188,
+      "translateY": 190.1,
       "unit": "PT"
      }
     }
@@ -13154,7 +13154,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 184.4,
+      "translateY": 186.5,
       "unit": "PT"
      }
     }
@@ -13258,7 +13258,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 142.5,
-      "translateY": 250.5,
+      "translateY": 252.6,
       "unit": "PT"
      }
     }
@@ -13313,7 +13313,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 63.3,
-      "translateY": 246.9,
+      "translateY": 249,
       "unit": "PT"
      }
     }
@@ -13417,7 +13417,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 250.5,
+      "translateY": 252.6,
       "unit": "PT"
      }
     }
@@ -13472,7 +13472,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 246.9,
+      "translateY": 249,
       "unit": "PT"
      }
     }
@@ -13576,7 +13576,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 313,
+      "translateY": 315.1,
       "unit": "PT"
      }
     }
@@ -13631,7 +13631,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 309.4,
+      "translateY": 311.5,
       "unit": "PT"
      }
     }
@@ -14061,7 +14061,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 123.528,
+       "magnitude": 122.768,
        "unit": "PT"
       }
      },
@@ -14093,7 +14093,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -14121,7 +14121,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -14398,7 +14398,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -14410,7 +14410,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -14486,7 +14486,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -14498,7 +14498,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -14538,7 +14538,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -14589,7 +14589,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -14640,7 +14640,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 486.8,
-      "translateY": 219.7,
+      "translateY": 221.8,
       "unit": "PT"
      }
     }
@@ -14744,7 +14744,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 279.6,
+      "translateY": 281.7,
       "unit": "PT"
      }
     }
@@ -14795,7 +14795,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -14846,7 +14846,7 @@
       "scaleX": -1,
       "scaleY": 1,
       "translateX": 488,
-      "translateY": 217.1,
+      "translateY": 219.2,
       "unit": "PT"
      }
     }
@@ -14897,7 +14897,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 232,
-      "translateY": 279.6,
+      "translateY": 281.7,
       "unit": "PT"
      }
     }
@@ -14948,7 +14948,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 118.45,
-      "translateY": 293.975,
+      "translateY": 296.075,
       "unit": "PT"
      }
     }
@@ -15052,7 +15052,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 63.3,
-      "translateY": 184.4,
+      "translateY": 186.5,
       "unit": "PT"
      }
     }
@@ -15156,7 +15156,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 188,
+      "translateY": 190.1,
       "unit": "PT"
      }
     }
@@ -15211,7 +15211,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 184.4,
+      "translateY": 186.5,
       "unit": "PT"
      }
     }
@@ -15315,7 +15315,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 142.5,
-      "translateY": 250.5,
+      "translateY": 252.6,
       "unit": "PT"
      }
     }
@@ -15370,7 +15370,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 63.3,
-      "translateY": 246.9,
+      "translateY": 249,
       "unit": "PT"
      }
     }
@@ -15474,7 +15474,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 250.5,
+      "translateY": 252.6,
       "unit": "PT"
      }
     }
@@ -15529,7 +15529,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 246.9,
+      "translateY": 249,
       "unit": "PT"
      }
     }
@@ -15633,7 +15633,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 398.5,
-      "translateY": 313,
+      "translateY": 315.1,
       "unit": "PT"
      }
     }
@@ -15688,7 +15688,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 319.3,
-      "translateY": 309.4,
+      "translateY": 311.5,
       "unit": "PT"
      }
     }
@@ -16118,7 +16118,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 150.128,
+       "magnitude": 148.998,
        "unit": "PT"
       }
      },
@@ -16150,7 +16150,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -16178,7 +16178,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -16206,7 +16206,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -16483,7 +16483,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -16495,7 +16495,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -16611,7 +16611,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -16687,7 +16687,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 1.163,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -16699,7 +16699,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -18423,7 +18423,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 308.937,
+       "magnitude": 306.367,
        "unit": "PT"
       }
      },
@@ -18455,7 +18455,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -18483,7 +18483,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -18511,7 +18511,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -18539,7 +18539,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -18567,7 +18567,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -18595,7 +18595,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -18623,7 +18623,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -18651,7 +18651,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -18679,7 +18679,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -18844,7 +18844,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -18856,7 +18856,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -18932,7 +18932,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -18944,7 +18944,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -19032,7 +19032,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -19108,7 +19108,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -19120,7 +19120,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -19196,7 +19196,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -19208,7 +19208,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -19284,7 +19284,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -19296,7 +19296,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -19372,7 +19372,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -19384,7 +19384,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -19460,7 +19460,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -19472,7 +19472,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -19548,7 +19548,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -19560,7 +19560,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -19926,7 +19926,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 210.837,
+       "magnitude": 209.737,
        "unit": "PT"
       }
      },
@@ -19958,7 +19958,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -19986,7 +19986,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -20014,7 +20014,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -20042,7 +20042,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -20070,7 +20070,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -20235,7 +20235,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -20247,7 +20247,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -20351,7 +20351,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -20363,7 +20363,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -20451,7 +20451,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -20527,7 +20527,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 1.163,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -20539,7 +20539,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -20627,7 +20627,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 53.6,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -22347,18 +22347,18 @@
      "pageObjectId": "p__s24",
      "size": {
       "width": {
-       "magnitude": 591.8,
+       "magnitude": 597.3,
        "unit": "PT"
       },
       "height": {
-       "magnitude": 252.037,
+       "magnitude": 250.197,
        "unit": "PT"
       }
      },
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 105.4,
+      "translateX": 99.9,
       "translateY": 54.646,
       "unit": "PT"
      }
@@ -22383,7 +22383,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -22411,7 +22411,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -22439,7 +22439,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -22467,7 +22467,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -22495,7 +22495,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -22523,7 +22523,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -22551,7 +22551,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -22579,7 +22579,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 16.818,
+      "magnitude": 18,
       "unit": "PT"
      },
      "bold": false,
@@ -22748,11 +22748,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 30.5,
+      "magnitude": 36,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 11.9,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -22856,7 +22856,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -22864,11 +22864,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 30.5,
+      "magnitude": 36,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 11.9,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -22952,11 +22952,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 66.5,
+      "magnitude": 72,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 48.1,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -23032,7 +23032,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.364,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -23040,11 +23040,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 66.5,
+      "magnitude": 72,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 48.1,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -23120,7 +23120,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 1.163,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -23128,11 +23128,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 30.5,
+      "magnitude": 36,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 11.9,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -23244,11 +23244,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 66.5,
+      "magnitude": 72,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 48.1,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -23436,7 +23436,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 1.163,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -23444,11 +23444,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 30.5,
+      "magnitude": 36,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 11.9,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -23560,11 +23560,11 @@
       "unit": "PT"
      },
      "indentStart": {
-      "magnitude": 66.5,
+      "magnitude": 72,
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 48.1,
+      "magnitude": 54,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -23930,7 +23930,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 123.528,
+       "magnitude": 122.768,
        "unit": "PT"
       }
      },
@@ -23962,7 +23962,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -23990,7 +23990,7 @@
     "style": {
      "fontFamily": "Arial",
      "fontSize": {
-      "magnitude": 22.34,
+      "magnitude": 24,
       "unit": "PT"
      },
      "bold": false,
@@ -24239,7 +24239,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 12.372,
+      "magnitude": 12,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -24251,7 +24251,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -24327,7 +24327,7 @@
      "alignment": "START",
      "lineSpacing": 120,
      "spaceAbove": {
-      "magnitude": 0.372,
+      "magnitude": 0,
       "unit": "PT"
      },
      "spaceBelow": {
@@ -24339,7 +24339,7 @@
       "unit": "PT"
      },
      "indentFirstLine": {
-      "magnitude": 17.4,
+      "magnitude": 18,
       "unit": "PT"
      },
      "spacingMode": "NEVER_COLLAPSE"
@@ -24379,7 +24379,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 135.9,
-      "translateY": 184.4,
+      "translateY": 186.5,
       "unit": "PT"
      }
     }
