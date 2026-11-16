@@ -3,6 +3,7 @@ import path from "node:path";
 import QRCode from "qrcode";
 import { layoutCode } from "../code/layout.js";
 import { layoutDiagram } from "../diagram/layout.js";
+import { diag, type Diagnostic } from "../lint/index.js";
 import type { BulletItem, Deck, Profile, Slide } from "../schema/deck.js";
 import { expandSteps, type StepState } from "../steps/expand.js";
 import { fitContain, imageSize } from "./image-size.js";
@@ -22,7 +23,7 @@ export type LayoutContext = {
 
 type Ctx = LayoutContext & { deck: Deck; page: number; diagnostics: LayoutDiagnostic[] };
 
-export type LayoutDiagnostic = { slideId: string; ruleId: string; message: string };
+export type LayoutDiagnostic = Diagnostic;
 
 export type LayoutResult = { ir: DeckIR; diagnostics: LayoutDiagnostic[] };
 
@@ -102,7 +103,14 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
     case "screenshot": {
-      const els: Element[] = [imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), T.screenshot.box)];
+      const b = T.screenshot.box;
+      const P = T.screenshot.placeholder;
+      const els: Element[] = s.image
+        ? [imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), b)]
+        : [
+            { kind: "shape", id: `${s.id}_ph`, shape: "rect", ...b, stroke: { color: C[P.color], width: P.stroke, dashed: true } },
+            textLine(`${s.id}_phl`, s.caption ?? P.text, { size: P.size, color: P.color }, { x: b.x, cy: b.y + b.h / 2, w: b.w, lineBox: P.lineBox }, "center"),
+          ];
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
   }
@@ -175,7 +183,7 @@ function visualArea(bodyBottom: number) {
 async function diagramEls(id: string, d: Parameters<typeof layoutDiagram>[0], area: ReturnType<typeof visualArea>, ctx: Ctx) {
   const r = await layoutDiagram(d, area, `${id}_d`);
   if (r.labelSize < T.diagram.minLabelSize) {
-    ctx.diagnostics.push({ slideId: id, ruleId: "L031", message: `図の文字が ${r.labelSize.toFixed(1)}pt まで縮小された。図を分割する` });
+    ctx.diagnostics.push(diag("L031", id, "diagram", `図の文字が ${r.labelSize.toFixed(1)}pt まで縮小される（${T.diagram.minLabelSize}pt まで）`, "図を分割するか、段階表示にする"));
   }
   return r.elements;
 }
@@ -245,7 +253,7 @@ async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
   const p = ctx.profile;
   const P = T.profile;
   if (!p) {
-    ctx.diagnostics.push({ slideId: id, ruleId: "L001", message: "profile.yaml が見つからない" });
+    ctx.diagnostics.push(diag("L001", id, "", "profile.yaml が見つからない", "~/.config/mzslide/profile.yaml を作るか、meta.profile で指定する"));
     return header(id, "(profile 未設定)");
   }
   const els: Element[] = [...header(id, p.name)];

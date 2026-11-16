@@ -1,6 +1,6 @@
 // HTML → PNG（Playwright / Chromium）。フォントは @fontsource を同梱して、マシンに依存しない描画にする。
 import { existsSync } from "node:fs";
-import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -51,8 +51,18 @@ export type Overflow = { slide: string; id: string; width: number; need: number;
 
 export type RenderResult = { files: string[]; overflows: Overflow[] };
 
+/** 画像を保存せずに、はみ出しだけを調べる（書き出しの前の関門、lint の L020） */
+export async function detectOverflows(ir: DeckIR): Promise<Overflow[]> {
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mzslide-"));
+  try {
+    return (await renderPng(ir, dir, { screenshots: false })).overflows;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 /** 1920×1080 で全スライドを PNG にする */
-export async function renderPng(ir: DeckIR, outDir: string, opts: { scale?: number; only?: string[] } = {}): Promise<RenderResult> {
+export async function renderPng(ir: DeckIR, outDir: string, opts: { scale?: number; only?: string[]; screenshots?: boolean } = {}): Promise<RenderResult> {
   await mkdir(outDir, { recursive: true });
   if (!opts.only) {
     // 全体ビルドでは古い PNG を消す（スライドの削除・改名に追従する）
@@ -72,6 +82,7 @@ export async function renderPng(ir: DeckIR, outDir: string, opts: { scale?: numb
     await page.evaluate(() => document.fonts.ready);
     const overflows = (await page.evaluate(overflowScript)) as Overflow[];
     const files: string[] = [];
+    if (opts.screenshots === false) return { files, overflows };
     const sections = await page.$$("section.slide");
     for (const [i, sec] of sections.entries()) {
       const id = await sec.getAttribute("data-slide");

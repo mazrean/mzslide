@@ -6,6 +6,7 @@ import { Readable } from "node:stream";
 import { google, type slides_v1 } from "googleapis";
 import { loadDeck, updateDeckMeta } from "../../core/deck/load.js";
 import { layoutDeck } from "../../core/layout/index.js";
+import { applyOverrides } from "../../core/lint/index.js";
 import type { DeckIR } from "../../core/layout/ir.js";
 import { authorize } from "../auth/index.js";
 import { deckRequests, imageSources, pageObjectId } from "./requests.js";
@@ -22,7 +23,8 @@ export type ExportOptions = {
 export async function exportDeck(deckDir: string, opts: ExportOptions = {}): Promise<string> {
   const loaded = await loadDeck(deckDir);
   const { ir, diagnostics } = await layoutDeck(loaded.deck, { baseDir: loaded.dir, profile: loaded.profile, profileDir: loaded.profileDir });
-  const errors = diagnostics.filter((d) => ["L001", "L031"].includes(d.ruleId));
+  // 静的な lint と描画のはみ出しは呼び出し側（checkDeck）で調べる。ここではレイアウト時の error だけ止める
+  const errors = applyOverrides(loaded.deck, diagnostics).filter((d) => d.severity === "error");
   if (errors.length) throw new Error(`lint エラーがあるので書き出せない:\n${errors.map((d) => `  ${d.ruleId} ${d.slideId}: ${d.message}`).join("\n")}`);
 
   const auth = await authorize();

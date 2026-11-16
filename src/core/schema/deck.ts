@@ -141,7 +141,8 @@ export const CodeSlide = z.object({
 export const ScreenshotSlide = z.object({
   ...Base,
   type: z.literal("screenshot"),
-  image: Image,
+  /** 省略時は「画像を指定」の枠を描く（スケルトン用。lint L070） */
+  image: Image.optional(),
   caption: z.string().optional(),
 });
 export const SummarySlide = z.object({

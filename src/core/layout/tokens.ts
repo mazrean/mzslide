@@ -182,7 +182,11 @@ export const code = {
   border: "gray" as ColorName,
 } as const;
 
-export const screenshot = { box: { x: 36.5, y: 18.56, w: 634.5, h: 360.26 } } as const;
+export const screenshot = {
+  box: { x: 36.5, y: 18.56, w: 634.5, h: 360.26 },
+  /** 画像が未指定のときの枠（スケルトン・GUI でのドロップ待ち） */
+  placeholder: { color: "gray" as ColorName, stroke: 1.5, size: 18, lineBox: 26, text: "画像を指定" },
+} as const;
 
 /** 末尾の告知スライドの URL 行（元資料 #25, #27 の推測） */
 export const promo = { urlSize: 18, urlColor: "link" as ColorName, lineBox: 26 } as const;

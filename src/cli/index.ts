@@ -1,15 +1,27 @@
 // mzslide CLI
+import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseArgs } from "node:util";
+import YAML from "yaml";
+import { checkDeck, formatDiagnostic, overflowDiagnostics } from "../check/index.js";
 import { loadDeck, SchemaError } from "../core/deck/load.js";
 import { layoutDeck } from "../core/layout/index.js";
+import { applyOverrides, hasErrors, type Diagnostic } from "../core/lint/index.js";
+import { OutlineError, parseOutline } from "../core/outline/parse.js";
+import { buildSkeleton } from "../core/outline/skeleton.js";
 import { renderPng } from "../render/png/index.js";
 
 const usage = `usage:
-  mzslide build <deckDir> [--out <dir>] [--only <slideId,...>]   PNG をレンダリング（はみ出し検出つき）
-  mzslide ir <deckDir>                                          LayoutIR を JSON で出力
-  mzslide auth                                                  Google OAuth（ブラウザでログイン）
-  mzslide export <deckDir> [--new] [--thumbnails]               Google スライドへ書き出し（--thumbnails で out/gslides/ に画像保存）
+  mzslide skeleton <dir> [--out <deck.yaml>] [--profile <path>] [--force]
+                                                     talk.md からスケルトン Deck（構造だけ）を作る
+  mzslide lint <dir|deck.yaml> [--render]            lint（--render で描画のはみ出し L020 も調べる）
+  mzslide build <dir|deck.yaml> [--out <dir>] [--only <slideId,...>]
+                                                     PNG をレンダリング（lint とはみ出し検出つき）
+  mzslide ir <dir|deck.yaml>                         LayoutIR を JSON で出力
+  mzslide auth                                       Google OAuth（ブラウザでログイン）
+  mzslide export <dir|deck.yaml> [--new] [--thumbnails]
+                                                     Google スライドへ書き出し（error があれば書き出さない）
 `;
 
 async function main() {
@@ -17,23 +29,48 @@ async function main() {
   const { values, positionals } = parseArgs({
     args: rest,
     allowPositionals: true,
-    options: { out: { type: "string" }, only: { type: "string" }, new: { type: "boolean" }, thumbnails: { type: "boolean" } },
+    options: {
+      out: { type: "string" },
+      only: { type: "string" },
+      profile: { type: "string" },
+      new: { type: "boolean" },
+      thumbnails: { type: "boolean" },
+      render: { type: "boolean" },
+      force: { type: "boolean" },
+    },
   });
   switch (cmd) {
+    case "skeleton": {
+      const dir = positionals[0] ?? die("dir が必要");
+      const talk = dir.endsWith(".md") ? dir : path.join(dir, "talk.md");
+      const { outline, warnings } = parseOutline(await readFile(talk, "utf8"));
+      for (const w of warnings) console.error(`warn ${path.basename(talk)}:${w.line}: ${w.message}`);
+      const out = values.out ?? path.join(path.dirname(talk), "deck.yaml");
+      if (existsSync(out) && !values.force) die(`${out} は既にある（上書きするなら --force）`);
+      const deck = buildSkeleton(outline, { ...(values.profile ? { profile: values.profile } : {}) });
+      await writeFile(out, `# talk.md から生成したスケルトン（mzslide skeleton）\n${YAML.stringify(deck, { lineWidth: 0 })}`);
+      console.log(out);
+      return;
+    }
+    case "lint": {
+      const target = positionals[0] ?? die("dir が必要");
+      const { diagnostics } = await checkDeck(target, { render: !!values.render });
+      report(diagnostics);
+      if (!diagnostics.length) console.log("lint: 問題なし");
+      return;
+    }
     case "build": {
-      const dir = positionals[0] ?? die("deckDir が必要");
-      const loaded = await loadDeck(dir);
-      const { ir, diagnostics } = await layoutDeck(loaded.deck, { baseDir: loaded.dir, profile: loaded.profile, profileDir: loaded.profileDir });
+      const target = positionals[0] ?? die("dir が必要");
+      const { loaded, ir, diagnostics } = await checkDeck(target);
+      if (!loaded || !ir) return report(diagnostics);
       const out = values.out ?? path.join(loaded.dir, "out");
       const { files, overflows } = await renderPng(ir, out, { only: values.only?.split(",") });
       for (const f of files) console.log(f);
-      for (const d of diagnostics) console.error(`${d.ruleId} ${d.slideId}: ${d.message}`);
-      for (const o of overflows) console.error(`L020 ${o.slide}: ${o.id} がはみ出している（幅 ${o.width.toFixed(0)}px に ${o.need.toFixed(0)}px、高さ ${o.height.toFixed(0)}px に ${o.needH.toFixed(0)}px）`);
-      if (diagnostics.length || overflows.length) process.exitCode = 1;
+      report([...diagnostics, ...applyOverrides(loaded.deck, overflowDiagnostics(ir, overflows))]);
       return;
     }
     case "ir": {
-      const loaded = await loadDeck(positionals[0] ?? die("deckDir が必要"));
+      const loaded = await loadDeck(positionals[0] ?? die("dir が必要"));
       const { ir } = await layoutDeck(loaded.deck, { baseDir: loaded.dir, profile: loaded.profile, profileDir: loaded.profileDir });
       console.log(JSON.stringify(ir, (k, v) => (typeof v === "string" && v.startsWith("data:") ? `${v.slice(0, 40)}…` : v), 2));
       return;
@@ -45,8 +82,17 @@ async function main() {
       return;
     }
     case "export": {
+      const target = positionals[0] ?? die("dir が必要");
+      const { diagnostics } = await checkDeck(target, { render: true });
+      if (hasErrors(diagnostics)) {
+        report(diagnostics);
+        console.error("error があるので書き出さない");
+        process.exitCode = 1;
+        return;
+      }
+      report(diagnostics);
       const { exportDeck } = await import("../export/gslides/run.js");
-      const url = await exportDeck(positionals[0] ?? die("deckDir が必要"), { forceNew: !!values.new, thumbnails: !!values.thumbnails });
+      const url = await exportDeck(target, { forceNew: !!values.new, thumbnails: !!values.thumbnails });
       console.log(url);
       return;
     }
@@ -56,6 +102,11 @@ async function main() {
   }
 }
 
+function report(ds: Diagnostic[]) {
+  for (const d of ds) console.error(formatDiagnostic(d));
+  if (hasErrors(ds)) process.exitCode = 1;
+}
+
 function die(msg: string): never {
   console.error(msg);
   process.stdout.write(usage);
@@ -63,7 +114,7 @@ function die(msg: string): never {
 }
 
 main().catch((e) => {
-  if (e instanceof SchemaError) console.error(e.message);
+  if (e instanceof SchemaError || e instanceof OutlineError) console.error(e.message);
   else console.error(e);
   process.exit(1);
 });
