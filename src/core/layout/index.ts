@@ -137,24 +137,28 @@ function pageNum(id: string, ctx: Ctx): Element[] {
 export function layoutBody(id: string, lead: string | undefined, bullets: BulletItem[], dx = 0): { elements: Element[]; bottom: number } {
   const B = T.body;
   const els: Element[] = [];
+  const block = `${id}_body`;
   let y = B.top;
   if (lead) {
-    els.push(textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.lineBox / 2, w: B.right - B.lead.x - dx, lineBox: B.lead.lineBox }));
+    const t = textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.lineBox / 2, w: B.right - B.lead.x - dx, lineBox: B.lead.lineBox });
+    els.push({ ...t, flow: { block } });
     y += B.lead.lineBox + B.lead.gapAfter;
   }
-  const line = (lv: typeof B.l1 | typeof B.l2, text: string, key: string) => {
+  const line = (lv: typeof B.l1 | typeof B.l2, level: 1 | 2, text: string, key: string) => {
     const cy = y + lv.lineBox / 2;
     const m = lv.marker;
     const target = `bullet:${key}`;
-    els.push({ kind: "shape", id: `${id}_bm${key.replace(".", "_")}`, target, shape: m.shape, x: m.x + dx, y: cy - m.size / 2 + m.dy, w: m.size, h: m.size, fill: C[m.color] });
-    els.push(textLine(`${id}_b${key.replace(".", "_")}`, text, { size: lv.size, color: lv.color }, { x: lv.textX + dx, cy, w: B.right - lv.textX - dx, lineBox: lv.lineBox }, "left", target));
+    const mid = `${id}_bm${key.replace(".", "_")}`;
+    els.push({ kind: "shape", id: mid, target, shape: m.shape, x: m.x + dx, y: cy - m.size / 2 + m.dy, w: m.size, h: m.size, fill: C[m.color], flow: { block } });
+    const t = textLine(`${id}_b${key.replace(".", "_")}`, text, { size: lv.size, color: lv.color }, { x: lv.textX + dx, cy, w: B.right - lv.textX - dx, lineBox: lv.lineBox }, "left", target);
+    els.push({ ...t, flow: { block, level, marker: mid } });
     y += lv.lineBox;
   };
   bullets.forEach((b, i) => {
-    if (typeof b === "string") line(B.l1, b, String(i));
+    if (typeof b === "string") line(B.l1, 1, b, String(i));
     else {
-      line(B.l1, b.text, String(i));
-      (b.children ?? []).forEach((c, j) => line(B.l2, c, `${i}.${j}`));
+      line(B.l1, 1, b.text, String(i));
+      (b.children ?? []).forEach((c, j) => line(B.l2, 2, c, `${i}.${j}`));
     }
   });
   return { elements: els, bottom: y };

@@ -27,7 +27,15 @@ export type TextEl = Box & {
   paragraphs: Paragraph[];
   /** 1 行に収めるべきテキスト（折り返したら overflow 扱い） */
   singleLine?: boolean;
+  /** 本文ブロックの 1 行。書き出しでは同じ block の行を 1 つのテキストボックスの段落にまとめる */
+  flow?: FlowInfo;
 };
+
+/**
+ * 本文ブロック（リード文 + 箇条書き）の情報。描画の座標は変えない（プレビューは無視してよい）。
+ * level があれば箇条書きの項目で、marker はその記号の図形の id。
+ */
+export type FlowInfo = { block: string; level?: 1 | 2; marker?: string };
 
 export type ShapeEl = Box & {
   kind: "shape";
@@ -36,6 +44,8 @@ export type ShapeEl = Box & {
   shape: "rect" | "roundRect" | "ellipse";
   fill?: string;
   stroke?: { color: string; width: number; dashed?: boolean };
+  /** 本文ブロックの箇条書きの記号。書き出しではネイティブの箇条書きの記号になる */
+  flow?: { block: string };
 };
 
 export type LineEl = {
