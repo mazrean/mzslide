@@ -9,7 +9,7 @@ const usage = `usage:
   mzslide build <deckDir> [--out <dir>] [--only <slideId,...>]   PNG をレンダリング（はみ出し検出つき）
   mzslide ir <deckDir>                                          LayoutIR を JSON で出力
   mzslide auth                                                  Google OAuth（ブラウザでログイン）
-  mzslide export <deckDir> [--new]                              Google スライドへ書き出し
+  mzslide export <deckDir> [--new] [--thumbnails]               Google スライドへ書き出し（--thumbnails で out/gslides/ に画像保存）
 `;
 
 async function main() {
@@ -17,7 +17,7 @@ async function main() {
   const { values, positionals } = parseArgs({
     args: rest,
     allowPositionals: true,
-    options: { out: { type: "string" }, only: { type: "string" }, new: { type: "boolean" } },
+    options: { out: { type: "string" }, only: { type: "string" }, new: { type: "boolean" }, thumbnails: { type: "boolean" } },
   });
   switch (cmd) {
     case "build": {
@@ -46,7 +46,7 @@ async function main() {
     }
     case "export": {
       const { exportDeck } = await import("../export/gslides/run.js");
-      const url = await exportDeck(positionals[0] ?? die("deckDir が必要"), { forceNew: !!values.new });
+      const url = await exportDeck(positionals[0] ?? die("deckDir が必要"), { forceNew: !!values.new, thumbnails: !!values.thumbnails });
       console.log(url);
       return;
     }
