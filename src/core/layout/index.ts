@@ -201,7 +201,7 @@ function layoutInverse(id: string, lines: string[]): Element[] {
       `${id}_l${i}`,
       l,
       { size: v.size, color: v.color, emphasisColor: "white" },
-      { x: v.margin, cy: v.firstCy + i * v.lineBox, w: T.canvas.w - v.margin * 2, lineBox: v.lineBox },
+      { x: v.margin, cy: v.centerY + (i - (lines.length - 1) / 2) * v.lineBox, w: T.canvas.w - v.margin * 2, lineBox: v.lineBox },
       "center",
       `line:${i + 1}`,
     ),
@@ -240,7 +240,7 @@ async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
   if (p.avatar) els.push(imageEl(`${id}_avatar`, resolve(ctx.profileDir ?? ctx.baseDir, p.avatar), P.avatar));
   els.push(...layoutBody(id, undefined, p.bullets, P.bulletsX).elements);
   if (p.qr) {
-    const png = await QRCode.toBuffer(p.qr.url, { margin: 1, width: 512, errorCorrectionLevel: "M" });
+    const png = await QRCode.toBuffer(p.qr.url, { margin: 4, width: 512, errorCorrectionLevel: "M" });
     els.push({ kind: "image", id: `${id}_qr`, src: `data:image/png;base64,${png.toString("base64")}`, x: P.qr.x, y: P.qr.y, w: P.qr.w, h: P.qr.w });
     els.push(textLine(`${id}_handle`, p.qr.label, { size: P.handle.size, color: P.handle.color }, { x: P.handle.x, cy: P.handle.cy, w: P.handle.w, lineBox: P.handle.size * 1.4 }, "center"));
   }

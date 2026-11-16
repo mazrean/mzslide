@@ -138,7 +138,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string): P
   // 線
   const topTaken = new Set<string>();
   const vertical = d.direction === "down";
-  // 真上（同じ列）からの線が先に上辺中央を取る
+  // 線の入り口: 同じ列（真上）からの線が上辺中央を取る
   const ordered = [...d.edges.entries()].sort(([, a], [, b]) => {
     const sa = byId.get(a.from)!.col === byId.get(a.to)!.col ? 0 : 1;
     const sb = byId.get(b.from)!.col === byId.get(b.to)!.col ? 0 : 1;
@@ -151,9 +151,9 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string): P
     const sameLane = vertical ? byId.get(e.from)!.col === byId.get(e.to)!.col : byId.get(e.from)!.row === byId.get(e.to)!.row;
     const p1 = vertical ? { x: s.x + s.w / 2, y: s.y + s.h } : { x: s.x + s.w, y: s.y + s.h / 2 };
     let p2: { x: number; y: number };
-    if (sameLane || !topTaken.has(e.to)) {
+    // 実線は合流してよい（元資料の「新規/既存 → slated」）。点線は別経路なので、空いていなければ側辺から入れる
+    if (sameLane || !e.dashed || !topTaken.has(e.to)) {
       p2 = vertical ? { x: t.x + t.w / 2, y: t.y } : { x: t.x, y: t.y + t.h / 2 };
-      if (sameLane) topTaken.add(e.to);
     } else if (vertical) {
       p2 = { x: p1.x < t.x ? t.x : t.x + t.w, y: t.y + t.h / 2 };
     } else {
@@ -178,7 +178,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string): P
       const isStraight = Math.abs(p1.x - p2.x) < 1 || Math.abs(p1.y - p2.y) < 1;
       const w = estimateWidth(e.label, size) + 8;
       const lbl: TextEl = isStraight
-        ? textLine(`${idPrefix}_el${i}`, e.label, { size, color: "gray" }, { x: p1.x + 2, cy: (p1.y + p2.y) / 2, w, lineBox: lb }, "left", target)
+        ? textLine(`${idPrefix}_el${i}`, e.label, { size, color: "gray" }, { x: p1.x + 6, cy: (p1.y + p2.y) / 2, w, lineBox: lb }, "left", target)
         : textLine(`${idPrefix}_el${i}`, e.label, { size, color: "gray" }, { x: p1.x - w / 2, cy: (p1.y + p2.y) / 2 + size * 0.3, w, lineBox: lb }, "center", target);
       edgeEls.push(lbl);
     }

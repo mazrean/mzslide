@@ -1,0 +1,10 @@
+# fixture 専用のプロフィール（~/.config/mzslide/profile.yaml の代わり）
+name: mazrean
+ruby: マズリーン
+avatar: ./assets/cat.png
+qr: { url: "https://x.com/mazrean22", label: "@mazrean22", icon: x }
+bullets:
+  - text: Goでツール等を作っている
+    children: [DIツール Kessoku]
+  - Proposalまとめサイト開発
+  - SRE @DeNA

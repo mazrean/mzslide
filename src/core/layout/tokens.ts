@@ -30,7 +30,7 @@ export const font = {
   sans: "Arial",
   mono: "Roboto Mono",
   /** プレビュー／PNG 用。Arial と同じメトリクスの Arimo と、日本語用に Noto Sans JP を同梱 */
-  cssSans: `Arimo, "Noto Sans JP", sans-serif`,
+  cssSans: `Arimo, "Noto Sans JP", "Noto Color Emoji", sans-serif`,
   cssMono: `"Roboto Mono", "Noto Sans JP", monospace`,
 } as const;
 
@@ -85,8 +85,11 @@ export const inverse = {
   size: 35,
   color: "white" as ColorName,
   bg: "navy" as ColorName,
-  /** 1 行目の行ボックス中心。Q → Q+A の段階表示で Q が動かないよう上端基準 */
-  firstCy: 182.4,
+  /**
+   * 行のかたまりの中心 y。段階表示で後から出る行も場所を確保する（元資料の Q → Q+A は
+   * 2 行分の箱の中央揃えで、Q の位置が変わらない）
+   */
+  centerY: 201.4,
   lineBox: 37.9,
   margin: 36,
 } as const;
@@ -106,16 +109,16 @@ export const profile = {
   avatar: { x: 103.5, y: 134.3, w: 171.21, h: 171.21 },
   bulletsX: 274.73 - 103.5,
   qr: { x: 311.07, y: 231.39, w: 116.72 },
-  handle: { x: 305.88, w: 127.13, cy: 356.5, size: 18, color: "text" as ColorName },
+  handle: { x: 305.88, w: 127.13, cy: 367, size: 18, color: "text" as ColorName },
 } as const;
 
 export const diagram = {
   labelSize: 18,
   minLabelSize: 12,
   nodeH: 29.1,
-  nodePadX: 12,
-  boxStroke: 1.5,
-  edgeStroke: 1,
+  nodePadX: 8,
+  boxStroke: 2,
+  edgeStroke: 1.2,
   edgeColor: "gray" as ColorName,
   labelColor: "text" as ColorName,
   edgeLabelSize: 15,

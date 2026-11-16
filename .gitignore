@@ -8,3 +8,4 @@ client_secret*.json
 token*.json
 fixtures/*/*.pptx
 *:Zone.Identifier
+fixtures/*/assets/

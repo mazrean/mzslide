@@ -1,0 +1,132 @@
+// LayoutIR → HTML。GUI のプレビューと PNG 化で共用する。単位は pt のまま CSS に渡す。
+import { pathToFileURL } from "node:url";
+import type { DeckIR, Element, ImageEl, LineEl, ShapeEl, SlideIR, TextEl } from "../../core/layout/ir.js";
+import { font } from "../../core/layout/tokens.js";
+
+export type HtmlOptions = {
+  /** フォント CSS の URL（@fontsource の 400/700） */
+  fontCss: string[];
+  /** 画像 src をブラウザから読める URL に変換する */
+  imageUrl?: (src: string) => string;
+};
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const n = (v: number) => `${Math.round(v * 1000) / 1000}pt`;
+
+function defaultImageUrl(src: string) {
+  return src.startsWith("data:") ? src : pathToFileURL(src).href;
+}
+
+function text(e: TextEl): string {
+  const just = e.valign === "top" ? "flex-start" : e.valign === "bottom" ? "flex-end" : "center";
+  const ps = e.paragraphs
+    .map((p) => {
+      const runs = p.runs
+        .map(
+          (r) =>
+            `<span style="font-size:${n(r.size)};color:${r.color};font-weight:${r.bold ? 700 : 400};font-family:${esc(r.font === "mono" ? font.cssMono : font.cssSans)}">${esc(r.text)}</span>`,
+        )
+        .join("");
+      const size = Math.max(...p.runs.map((r) => r.size), 1);
+      // p のフォントサイズを run と揃えないと、strut と run のベースライン合わせで行ボックスが膨らむ
+      return `<p style="margin:0;font-size:${n(size)};line-height:${n(p.lineHeight)};text-align:${p.align}">${runs}</p>`;
+    })
+    .join("");
+  return `<div class="t${e.singleLine ? " one" : ""}" data-id="${esc(e.id)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)};justify-content:${just}">${ps}</div>`;
+}
+
+function shape(e: ShapeEl): string {
+  const sw = e.stroke?.width ?? 0;
+  const pad = sw;
+  const common = `fill="${e.fill ?? "none"}"${e.stroke ? ` stroke="${e.stroke.color}" stroke-width="${sw}"${e.stroke.dashed ? ` stroke-dasharray="${sw * 3} ${sw * 2}"` : ""}` : ""}`;
+  const inner =
+    e.shape === "ellipse"
+      ? `<ellipse cx="${pad + e.w / 2}" cy="${pad + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" ${common}/>`
+      : `<rect x="${pad}" y="${pad}" width="${e.w}" height="${e.h}"${e.shape === "roundRect" ? ` rx="${Math.min(e.w, e.h) * 0.16}"` : ""} ${common}/>`;
+  return `<svg class="g" data-id="${esc(e.id)}" style="left:${n(e.x - pad)};top:${n(e.y - pad)}" width="${n(e.w + pad * 2)}" height="${n(e.h + pad * 2)}" viewBox="0 0 ${e.w + pad * 2} ${e.h + pad * 2}">${inner}</svg>`;
+}
+
+/** 矢印の先端。Google スライドの FILL_ARROW に近い大きさ（線幅に比例、下限あり） */
+export function arrowSize(width: number) {
+  const len = Math.max(6, width * 4.5);
+  return { len, half: len * 0.45 };
+}
+
+function line(e: LineEl): string {
+  const pts = e.points.map((p) => ({ ...p }));
+  let head = "";
+  if (e.arrowEnd && pts.length >= 2) {
+    const a = pts[pts.length - 2]!;
+    const b = pts[pts.length - 1]!;
+    const L = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    const ux = (b.x - a.x) / L;
+    const uy = (b.y - a.y) / L;
+    const { len, half } = arrowSize(e.width);
+    const bx = b.x - ux * len;
+    const by = b.y - uy * len;
+    head = `<polygon points="${b.x},${b.y} ${bx - uy * half},${by + ux * half} ${bx + uy * half},${by - ux * half}" fill="${e.color}"/>`;
+    // 線は矢じりの根元まで
+    pts[pts.length - 1] = { x: bx + ux * 0.5, y: by + uy * 0.5 };
+  }
+  const d = pts.map((p) => `${p.x},${p.y}`).join(" ");
+  return `<svg class="g full" data-id="${esc(e.id)}" viewBox="0 0 720 405"><polyline points="${d}" fill="none" stroke="${e.color}" stroke-width="${e.width}"${e.dashed ? ` stroke-dasharray="${e.width * 4} ${e.width * 3}"` : ""}/>${head}</svg>`;
+}
+
+function image(e: ImageEl, opt: HtmlOptions): string {
+  const url = (opt.imageUrl ?? defaultImageUrl)(e.src);
+  return `<img class="i" data-id="${esc(e.id)}" src="${esc(url)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}">`;
+}
+
+function element(e: Element, opt: HtmlOptions): string {
+  switch (e.kind) {
+    case "text":
+      return text(e);
+    case "shape":
+      return shape(e);
+    case "line":
+      return line(e);
+    case "image":
+      return image(e, opt);
+    case "group":
+      return e.children.map((c) => element(c, opt)).join("");
+  }
+}
+
+export function slideHtml(s: SlideIR, opt: HtmlOptions): string {
+  return `<section class="slide" data-slide="${esc(s.id)}" style="background:${s.background}">${s.elements.map((e) => element(e, opt)).join("")}</section>`;
+}
+
+export const baseCss = `
+*{box-sizing:border-box}
+body{margin:0;background:#888}
+.slide{position:relative;width:720pt;height:405pt;overflow:hidden;font-family:${font.cssSans};-webkit-font-smoothing:antialiased;font-kerning:normal;font-feature-settings:"palt"}
+.slide>*{position:absolute}
+.slide .t{display:flex;flex-direction:column;white-space:pre-wrap;overflow:visible}
+.slide .t.one{white-space:pre}
+.slide .g{overflow:visible}
+.slide .g.full{left:0;top:0;width:720pt;height:405pt}
+.slide .i{object-fit:fill}
+`;
+
+export function deckHtml(ir: DeckIR, opt: HtmlOptions): string {
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(ir.title)}</title>${opt.fontCss
+    .map((h) => `<link rel="stylesheet" href="${esc(h)}">`)
+    .join("")}<style>${baseCss}</style></head><body>${ir.slides.map((s) => slideHtml(s, opt)).join("")}</body></html>`;
+}
+
+/**
+ * ブラウザ内で実行する、はみ出し検出（L020）。フォントは縮小しない。
+ * 1 行指定のテキストが箱の幅を超える、または複数行テキストが箱の高さを超えるものを返す。
+ */
+export const overflowScript = `(() => {
+  const out = [];
+  for (const sec of document.querySelectorAll('section.slide')) {
+    for (const t of sec.querySelectorAll('.t')) {
+      const box = t.getBoundingClientRect();
+      let w = 0, h = 0;
+      for (const p of t.children) { const r = p.getBoundingClientRect(); h += r.height; for (const s of p.children) { const rr = s.getBoundingClientRect(); w = Math.max(w, rr.right - box.left); } }
+      if (w > box.width + 0.5 || h > box.height + 0.5) out.push({ slide: sec.dataset.slide, id: t.dataset.id, width: box.width, need: w, height: box.height, needH: h });
+    }
+  }
+  return out;
+})()`;
