@@ -109,6 +109,7 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
       input: { slideId: z.string(), slides: z.array(AiSlideBody).min(2).max(3) },
       run: async ({ slideId, slides }) => {
         allowed(session.slide(slideId).outlineRef);
+        for (const x of slides) await icons(x);
         session.proposeSplit(slideId, slides);
         if (scope.autosave) await session.save();
         return { text: `分割案（${slides.length} 枚）を記録した` };

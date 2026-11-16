@@ -21,6 +21,9 @@ pnpm mzslide generate path/to/talk-dir       # AI でスライドを生成（tal
 pnpm mzslide review path/to/talk-dir         # 3 秒テスト（結果は evals/）
 pnpm mzslide build fixtures/godebug              # PNG を fixtures/godebug/out/ に出力（はみ出し検出つき）
 pnpm mzslide ir fixtures/godebug                 # LayoutIR を JSON で出力
+pnpm mzslide icons search server               # アイコンを探す
+pnpm mzslide icons fetch fixtures/m4            # Deck で使うアイコンを素材集に取り込む
+pnpm mzslide mcp path/to/talk-dir               # Claude Code 用の MCP サーバ（登録方法は下）
 pnpm mzslide auth                                # Google の認可（初回のみ）
 pnpm mzslide export fixtures/godebug --thumbnails  # Google スライドへ書き出し。サムネイルを out/gslides/ に保存
 pnpm tsx scripts/compare.ts fixtures/godebug --diff  # 元資料・プレビュー・Google スライドを並べた比較画像

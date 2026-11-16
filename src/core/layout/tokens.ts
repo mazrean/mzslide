@@ -162,9 +162,17 @@ export const diagram = {
   /** ノードの中のアイコン（ノードの高さ比）と、文字との間隔。plain のアイコンノードはアイコンを上、文字を下に置く */
   icon: { inBox: 0.72, gap: 5, plainSize: 48, plainLabelSize: 11, plainLabelGap: 2 },
   /** style: code（コマンドなどを等幅で見せる枠）。他のノードと幅をそろえない */
-  codeNode: { stroke: "navy" as ColorName, strokeWidth: 1.5 },
-  /** 太い矢印（edge kind: block）。幅は両端のノードの狭い方に対する比 */
-  block: { widthRatio: 0.75, maxW: 150, gap: 4, color: "navy" as ColorName, minH: 22 },
+  codeNode: { stroke: "navy" as ColorName, strokeWidth: 1.5, /** 等幅の文字の行ボックス（文字サイズ比） */ lineBoxRatio: 1.6 },
+  /** グループのラベルを、枠の上端から pad の何割下げるか */
+  groupLabelDrop: 0.4,
+  /** 線のラベルの左右に取る余白（edgeLabelGap の倍数） */
+  labelGapMargin: 4,
+  /** 素材集にないアイコンの代わりに描く点線の枠 */
+  missingIcon: { color: "gray" as ColorName, width: 1 },
+  /** 太い矢印（edge kind: block）。幅は両端のノードの狭い方に対する比。右向きの高さはノードの高さ比 */
+  block: { widthRatio: 0.75, maxW: 150, gap: 4, color: "navy" as ColorName, minH: 22, rightHRatio: 1.4 },
+  /** 太い矢印の形（Slides の DOWN_ARROW / RIGHT_ARROW の既定: 軸の太さは 50%、頭の長さは短辺 × 0.5） */
+  blockShape: { shaft: 0.5, head: 0.5 },
   /** 吹き出し（対象の下に、上向きの三角で指す） */
   callout: { size: 13, padX: 10, padY: 5, pointer: 8, gap: 4, fill: "navy" as ColorName, color: "white" as ColorName },
   /**
@@ -182,11 +190,15 @@ export const diagram = {
 /** 線の矢じり（HTML 描画）。Google スライドの FILL_ARROW に近い大きさ */
 export const arrow = { lenPerWidth: 4.5, minLen: 6, halfRatio: 0.45 } as const;
 
+/** アイコンを塗り直して作る PNG の幅（px） */
+export const iconPngPx = 256;
+
 export const code = {
   size: 13,
   lineBox: 17,
-  /** 領域に余裕があれば、この大きさまで拡大する（元資料のコードは 18pt 前後）。縮小はしない */
+  /** 領域に余裕があれば、この大きさまで拡大する（元資料のコードは 18pt 前後）。縮小はしない。sizeStep は試す倍率の刻み */
   maxSize: 18,
+  sizeStep: 0.05,
   padX: 10,
   padY: 8,
   annotStroke: 2,
@@ -194,7 +206,7 @@ export const code = {
   annotLabelSize: 13,
   annotLabelW: 200,
   bgStroke: 0.75,
-  /** 等幅フォント 1 文字の送り幅（em）。Roboto Mono は 0.6em */
+  /** 等幅フォント 1 文字の送り幅（em）。Roboto Mono は 0.6em（全角は 2 文字分） */
   charWidthEm: 0.6,
   bg: "codeBg" as ColorName,
   border: "gray" as ColorName,

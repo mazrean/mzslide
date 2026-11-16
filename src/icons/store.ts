@@ -10,6 +10,7 @@ import { Resvg } from "@resvg/resvg-js";
 import YAML from "yaml";
 import { z } from "zod";
 import { configDir } from "../core/deck/load.js";
+import { iconPngPx } from "../core/layout/tokens.js";
 import { iconsDir, IconEntry, loadIconIndex } from "./library.js";
 
 const API = "https://api.iconify.design";
@@ -135,7 +136,7 @@ export async function ensureDeckIcons(deck: { slides: unknown[] }, opts: { fetch
 }
 
 /** 素材集の SVG を、色を塗り直した PNG にする（キャッシュ）。素材集になければ undefined。レイアウトから同期で呼ぶ */
-export function iconPng(entry: IconEntry, hex: string, px = 256): string | undefined {
+export function iconPng(entry: IconEntry, hex: string, px = iconPngPx): string | undefined {
   const src = path.join(iconsDir(), entry.file);
   if (!existsSync(src)) return undefined;
   const key = createHash("sha1").update(`${entry.file}|${hex}|${px}`).digest("hex").slice(0, 12);

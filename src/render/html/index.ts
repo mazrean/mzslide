@@ -41,12 +41,21 @@ function shape(e: ShapeEl): string {
   const sw = e.stroke?.width ?? 0;
   const pad = sw;
   const common = `fill="${e.fill ?? "none"}"${e.stroke ? ` stroke="${e.stroke.color}" stroke-width="${sw}"${e.stroke.dashed ? ` stroke-dasharray="${sw * 3} ${sw * 2}"` : ""}` : ""}`;
+  const blockShape = diagram.blockShape;
   const W = e.w;
   const H = e.h;
-  // 太い矢印（Slides の DOWN_ARROW / RIGHT_ARROW の既定の比率: 軸の太さ 50%、頭の長さ = 短辺 × 0.5）
+  // 太い矢印（形はトークン diagram.blockShape。Slides の既定に合わせる）
   const poly: Record<string, string> = {
-    downArrow: `${W * 0.25},0 ${W * 0.75},0 ${W * 0.75},${H - Math.min(W, H) * 0.5} ${W},${H - Math.min(W, H) * 0.5} ${W / 2},${H} 0,${H - Math.min(W, H) * 0.5} ${W * 0.25},${H - Math.min(W, H) * 0.5}`,
-    rightArrow: `0,${H * 0.25} ${W - Math.min(W, H) * 0.5},${H * 0.25} ${W - Math.min(W, H) * 0.5},0 ${W},${H / 2} ${W - Math.min(W, H) * 0.5},${H} ${W - Math.min(W, H) * 0.5},${H * 0.75} 0,${H * 0.75}`,
+    downArrow: (() => {
+      const a = (W * (1 - blockShape.shaft)) / 2;
+      const hy = H - Math.min(W, H) * blockShape.head;
+      return `${a},0 ${W - a},0 ${W - a},${hy} ${W},${hy} ${W / 2},${H} 0,${hy} ${a},${hy}`;
+    })(),
+    rightArrow: (() => {
+      const a = (H * (1 - blockShape.shaft)) / 2;
+      const hx = W - Math.min(W, H) * blockShape.head;
+      return `0,${a} ${hx},${a} ${hx},0 ${W},${H / 2} ${hx},${H} ${hx},${H - a} 0,${H - a}`;
+    })(),
     triangle: `${W / 2},0 ${W},${H} 0,${H}`,
   };
   const inner = poly[e.shape]

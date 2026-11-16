@@ -66,7 +66,7 @@ export async function layoutCode(c: Code, area: Rect, idPrefix: string): Promise
   const fits = (k: number) =>
     maxCols * T.size * k * T.charWidthEm + T.padX * 2 + labelW(k) <= area.w && lines.length * T.lineBox * k + T.padY * 2 <= area.h;
   let k = 1;
-  for (let t = T.maxSize / T.size; t > 1; t -= 0.05) if (fits(t)) { k = t; break; }
+  for (let t = T.maxSize / T.size; t > 1; t -= T.sizeStep) if (fits(t)) { k = t; break; }
   const size = T.size * k;
   const lineBox = T.lineBox * k;
   const labelSize = T.annotLabelSize * k;

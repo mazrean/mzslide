@@ -8,7 +8,7 @@ import type { ElkNode } from "elkjs/lib/elk-api.js";
 import type { Element, LineEl, ShapeEl, TextEl } from "../layout/ir.js";
 import { estimateWidth } from "../layout/measure.js";
 import { textLine } from "../layout/text.js";
-import { color, diagram as T, type ColorName } from "../layout/tokens.js";
+import { code as CT, color, diagram as T, type ColorName } from "../layout/tokens.js";
 import type { Diagram } from "../schema/deck.js";
 
 type Rect = { x: number; y: number; w: number; h: number };
@@ -60,7 +60,7 @@ function nodeSize(d: Diagram): Map<string, { w: number; h: number }> {
 
 /** 横向きの線のラベルが収まる、ノード間の横の間隔（ラベルがノードに重ならないように） */
 function labelGap(d: Diagram, horizontal: (e: Diagram["edges"][number]) => boolean): number {
-  const ws = d.edges.filter((e) => e.label && horizontal(e)).map((e) => estimateWidth(e.label!, T.edgeLabelSize) + T.edgeLabelGap * 4);
+  const ws = d.edges.filter((e) => e.label && horizontal(e)).map((e) => estimateWidth(e.label!, T.edgeLabelSize) + T.edgeLabelGap * T.labelGapMargin);
   return Math.max(0, ...ws);
 }
 
@@ -203,7 +203,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
           `${idPrefix}_gl_${g.id}`,
           g.label,
           { size: labelSize, color: "gray" },
-          { x: b.x + T.group.labelInset, cy: b.y + T.group.pad * scale * 0.4 + (labelSize * T.lineBoxRatio) / 2, w: b.x2 - b.x - T.group.labelInset * 2, lineBox: labelSize * T.lineBoxRatio },
+          { x: b.x + T.group.labelInset, cy: b.y + T.group.pad * scale * T.groupLabelDrop + (labelSize * T.lineBoxRatio) / 2, w: b.x2 - b.x - T.group.labelInset * 2, lineBox: labelSize * T.lineBoxRatio },
           "left",
           `group:${g.id}`,
         ),
@@ -247,7 +247,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
       } else {
         const x1 = (cs.x < ct.x ? s.x + s.w : t.x + t.w) + gap;
         const x2 = (cs.x < ct.x ? t.x : s.x) - gap;
-        const h = Math.min(s.h, t.h) * 1.4;
+        const h = Math.min(s.h, t.h) * T.block.rightHRatio;
         edgeEls.push({ kind: "shape", id: `${idPrefix}_e${i}`, target, shape: "rightArrow", x: x1, y: (cs.y + ct.y) / 2 - h / 2, w: Math.max(T.block.minH * scale, x2 - x1), h, fill: color[e.color ?? T.block.color] });
       }
       continue;
@@ -356,7 +356,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
           { size: labelSize, color: st.textColor, emphasisColor: st.textColor === "white" ? "white" : "navy" },
           // 枠より広い見えない箱にして、Slides 側で字幅が広くても折り返さないようにする
           // 等幅の字は行の高さが大きいので、code の箱は枠より高くする（はみ出し検出の誤検知を避ける）
-          n.icon ? { x: textBox.x, cy: r.y + r.h / 2, w: textBox.w + slack, lineBox: r.h } : { x: r.x - slack, cy: r.y + r.h / 2, w: r.w + slack * 2, lineBox: n.style === "code" ? Math.max(r.h, labelSize * 1.6) : r.h },
+          n.icon ? { x: textBox.x, cy: r.y + r.h / 2, w: textBox.w + slack, lineBox: r.h } : { x: r.x - slack, cy: r.y + r.h / 2, w: r.w + slack * 2, lineBox: n.style === "code" ? Math.max(r.h, labelSize * T.codeNode.lineBoxRatio) : r.h },
           n.icon ? "left" : "center",
           `node:${n.id}`,
         ),
@@ -394,7 +394,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
 function iconEl(id: string, src: string | undefined, box: Rect, target: string): Element {
   if (src) return { kind: "image", id, target, src, ...box };
   // 素材集にない: 灰色の枠（lint L060 で知らせる）
-  return { kind: "shape", id, target, shape: "rect", ...box, stroke: { color: color.gray, width: 1, dashed: true } };
+  return { kind: "shape", id, target, shape: "rect", ...box, stroke: { color: color[T.missingIcon.color], width: T.missingIcon.width, dashed: true } };
 }
 
 /** 線のラベル。横の線は上（往復の下側の線は下）、縦の線は右、斜めの線は元の真下 */
