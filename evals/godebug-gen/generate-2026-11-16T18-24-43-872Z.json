@@ -1,0 +1,61 @@
+{
+  "dir": "fixtures/godebug/out/gen",
+  "config": {
+    "review": "haiku",
+    "judge": "sonnet",
+    "concurrency": 2,
+    "maxTurns": 30
+  },
+  "summary": {
+    "items": 1,
+    "ok": 1,
+    "lintClean": 1,
+    "reviewed": 1,
+    "passed": 1,
+    "costUsd": 0.1450838
+  },
+  "results": [
+    {
+      "slideId": "s_67240638",
+      "outlineRef": "c0.i0",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート**: 項目と子項目の内容を話し言葉にしました。つなぎは「まず」です。",
+      "costUsd": 0.1450838,
+      "toolCalls": [
+        [
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_67240638",
+        "outlineRef": "c0.i0",
+        "metrics": {
+          "chars": 60,
+          "emphasis": 2,
+          "elements": 3
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"Go 1はソースコードレベルで後方互換性を保証しており、新バージョンでもコンパイル・実行できる。\", \"firstLook\": \"左上の大きな見出し「Go 1の後方互換性」\", \"needsReading\": [\"「ソースコードレベル」という限定条件(小見出しの太字部分)\", \"「例外もある」の具体的内容(セキュリティ上の問題・コンパイラバグ)\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"聴衆は「Go 1はソースコードレベルで後方互換性を保証」という主張を受け取っており、意図した主張と中身が一致している。「ソースコードレベル」の限定も主張に含めて受け取られている。例外の具体的内容は補足なので読めなくても問題ない。\"}"
+        },
+        "costUsd": 0.007825,
+        "viewer": {
+          "claim": "Go 1はソースコードレベルで後方互換性を保証しており、新バージョンでもコンパイル・実行できる。",
+          "firstLook": "左上の大きな見出し「Go 1の後方互換性」",
+          "needsReading": [
+            "「ソースコードレベル」という限定条件(小見出しの太字部分)",
+            "「例外もある」の具体的内容(セキュリティ上の問題・コンパイラバグ)"
+          ]
+        },
+        "pass": true,
+        "reason": "聴衆は「Go 1はソースコードレベルで後方互換性を保証」という主張を受け取っており、意図した主張と中身が一致している。「ソースコードレベル」の限定も主張に含めて受け取られている。例外の具体的内容は補足なので読めなくても問題ない。"
+      }
+    }
+  ]
+}

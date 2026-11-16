@@ -50,7 +50,7 @@ export function getField(s: Slide, f: FieldPath): string | undefined {
 }
 
 /** 項目を書き換えた新しいスライドを返す（元は変えない） */
-export function setField(s: Slide, f: FieldPath, value: string): Slide {
+export function setField<T extends Slide>(s: T, f: FieldPath, value: string): T {
   const a = structuredClone(s) as Record<string, any>;
   switch (f.kind) {
     case "title":
@@ -76,5 +76,5 @@ export function setField(s: Slide, f: FieldPath, value: string): Slide {
       a.diagram.edges[f.i].label = value;
       break;
   }
-  return a as Slide;
+  return a as T;
 }

@@ -49,7 +49,6 @@ const MAX_ATTEMPTS = 3;
 
 export async function generateDeck(dir: string, opts: GenerateOptions = {}) {
   const log = opts.log ?? ((s: string) => console.error(s));
-  const cfg = await loadAiConfig();
   const deckFile = path.join(dir, "deck.yaml");
   if (!existsSync(deckFile)) {
     const { outline } = parseOutline(await readFile(path.join(dir, "talk.md"), "utf8"));
@@ -60,38 +59,45 @@ export async function generateDeck(dir: string, opts: GenerateOptions = {}) {
   const renderer = await openRenderer();
   try {
     const session = await DeckSession.open(dir, { renderer });
-    const synced = syncWithOutline(session);
-    if (synced.length) log(`アウトラインとの同期: ${synced.join(", ")}`);
-    await session.save();
-
-    const idx = outlineIndex(session.outline);
-    const sourceOf = (ref: string) => {
-      const at = idx.get(ref);
-      return at?.item?.hash ?? at?.chapter?.hash;
-    };
-    const targets = session.deck.slides.filter((s) => {
-      if (!reviewable(s) || s.locked) return false;
-      if (opts.only) return opts.only.includes(s.outlineRef);
-      return opts.force || s.source !== sourceOf(s.outlineRef);
-    });
-    log(`生成する項目: ${targets.length} 件（${targets.map((s) => s.outlineRef).join(", ")}）`);
-    const skipped = session.deck.slides.filter((s) => s.locked && reviewable(s) && s.source !== sourceOf(s.outlineRef));
-    for (const s of skipped) log(`warn ${s.id}: locked だがアウトラインが変わっている（${s.outlineRef}）`);
-
-    const results = await pool(targets, cfg.concurrency, (s) => generateItem(session, s.id, cfg, opts.review ?? true, log, sourceOf(s.outlineRef)));
-    const summary = {
-      items: results.length,
-      ok: results.filter((r) => r.ok).length,
-      lintClean: results.filter((r) => r.lintErrors === 0).length,
-      reviewed: results.filter((r) => r.verdict).length,
-      passed: results.filter((r) => r.verdict?.pass).length,
-      costUsd: results.reduce((n, r) => n + r.costUsd, 0),
-    };
-    const file = await saveEval(opts.evalName ?? path.basename(path.resolve(dir)), "generate", { dir, config: cfg, summary, results });
-    return { results, summary, file };
+    return await runGeneration(session, { ...opts, evalName: opts.evalName ?? path.basename(path.resolve(dir)) });
   } finally {
     await renderer.close();
   }
+}
+
+/** 開いている Deck に対して生成する（GUI のサーバからも使う。renderer 付きの session を渡すこと） */
+export async function runGeneration(session: DeckSession, opts: GenerateOptions = {}) {
+  const log = opts.log ?? ((s: string) => console.error(s));
+  const cfg = await loadAiConfig();
+  const synced = syncWithOutline(session);
+  if (synced.length) log(`アウトラインとの同期: ${synced.join(", ")}`);
+  await session.save();
+
+  const idx = outlineIndex(session.outline);
+  const sourceOf = (ref: string) => {
+    const at = idx.get(ref);
+    return at?.item?.hash ?? at?.chapter?.hash;
+  };
+  const targets = session.deck.slides.filter((s) => {
+    if (!reviewable(s) || s.locked) return false;
+    if (opts.only) return opts.only.includes(s.outlineRef);
+    return opts.force || s.source !== sourceOf(s.outlineRef);
+  });
+  log(`生成する項目: ${targets.length} 件（${targets.map((s) => s.outlineRef).join(", ")}）`);
+  const skipped = session.deck.slides.filter((s) => s.locked && reviewable(s) && s.source !== sourceOf(s.outlineRef));
+  for (const s of skipped) log(`warn ${s.id}: locked だがアウトラインが変わっている（${s.outlineRef}）`);
+
+  const results = await pool(targets, cfg.concurrency, (s) => generateItem(session, s.id, cfg, opts.review ?? true, log, sourceOf(s.outlineRef)));
+  const summary = {
+    items: results.length,
+    ok: results.filter((r) => r.ok).length,
+    lintClean: results.filter((r) => r.lintErrors === 0).length,
+    reviewed: results.filter((r) => r.verdict).length,
+    passed: results.filter((r) => r.verdict?.pass).length,
+    costUsd: results.reduce((n, r) => n + r.costUsd, 0),
+  };
+  const file = await saveEval(opts.evalName ?? path.basename(session.loaded.dir), "generate", { dir: session.loaded.dir, config: cfg, summary, results });
+  return { results, summary, file };
 }
 
 async function generateItem(session: DeckSession, slideId: string, cfg: AiConfig, review: boolean, log: (s: string) => void, source?: string): Promise<ItemResult> {
@@ -145,7 +151,7 @@ async function generateItem(session: DeckSession, slideId: string, cfg: AiConfig
 }
 
 let cachedSystem: string | undefined;
-async function systemPrompt(): Promise<string> {
+export async function systemPrompt(): Promise<string> {
   if (cachedSystem) return cachedSystem;
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "prompts");
   const [sys, patterns] = await Promise.all([readFile(path.join(dir, "system.md"), "utf8"), readFile(path.join(dir, "patterns.md"), "utf8")]);

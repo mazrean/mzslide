@@ -22,9 +22,24 @@ export const autoTypes = new Set(["title", "profile", "agenda", "promo"]);
 export class DeckSession {
   private constructor(
     readonly loaded: LoadedDeck,
-    readonly outline: Outline,
+    public outline: Outline,
     private renderer?: Renderer,
   ) {}
+
+  /** talk.md の場所 */
+  get outlineFile(): string {
+    return path.join(this.loaded.dir, "talk.md");
+  }
+
+  /** Deck を丸ごと置き換える（GUI の保存・undo/redo）。スキーマで検証する */
+  replaceDeck(d: unknown) {
+    this.loaded.deck = Deck.parse(d);
+  }
+
+  /** talk.md を読み直す */
+  async reloadOutline() {
+    this.outline = parseOutline(await readFile(this.outlineFile, "utf8")).outline;
+  }
 
   static async open(dirOrFile: string, opts: { renderer?: Renderer; outlineFile?: string } = {}) {
     const loaded = await loadDeck(dirOrFile);

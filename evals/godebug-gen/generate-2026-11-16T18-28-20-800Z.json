@@ -1,0 +1,552 @@
+{
+  "dir": "fixtures/godebug/out/gen",
+  "config": {
+    "review": "haiku",
+    "judge": "sonnet",
+    "concurrency": 2,
+    "maxTurns": 30
+  },
+  "summary": {
+    "items": 12,
+    "ok": 12,
+    "lintClean": 12,
+    "reviewed": 12,
+    "passed": 12,
+    "costUsd": 1.8008479999999998
+  },
+  "results": [
+    {
+      "slideId": "s_91ae0da6",
+      "outlineRef": "p.i0",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "主張は「GODEBUG を知っているか、聴衆に問いかける」です。",
+      "costUsd": 0.1117387,
+      "toolCalls": [
+        [
+          "get_slide",
+          "get_outline",
+          "upsert_slide",
+          "render_slide",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_91ae0da6",
+        "outlineRef": "p.i0",
+        "metrics": {
+          "chars": 12,
+          "emphasis": 0,
+          "elements": 0
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"GODEBUG（Go の機能を切り替える仕組み）を知っていますか、と問いかけている\", \"firstLook\": \"画面中央の白い大きな文字「GODEBUG、ご存じですか？」\", \"needsReading\": [\"「GODEBUG」が何かは画面上に説明がなく、読んでも意味は分からない\", \"「ご存じですか？」という問いかけの対象は文字を読まないと分からない\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張が「GODEBUGを知っていますか」という問いかけで、意図した主張と一致している。問いかけのスライドは問いが伝われば合格で、GODEBUGの説明が画面にないことは問題にならない。\"}"
+        },
+        "costUsd": 0.0073222,
+        "viewer": {
+          "claim": "GODEBUG（Go の機能を切り替える仕組み）を知っていますか、と問いかけている",
+          "firstLook": "画面中央の白い大きな文字「GODEBUG、ご存じですか？」",
+          "needsReading": [
+            "「GODEBUG」が何かは画面上に説明がなく、読んでも意味は分からない",
+            "「ご存じですか？」という問いかけの対象は文字を読まないと分からない"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張が「GODEBUGを知っていますか」という問いかけで、意図した主張と一致している。問いかけのスライドは問いが伝われば合格で、GODEBUGの説明が画面にないことは問題にならない。"
+      }
+    },
+    {
+      "slideId": "s_0d280d55",
+      "outlineRef": "p.i1",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート:** つなぎは「では」です。本文は、問いかけのあと「なぜフラグが消えるのか、これから何に気を付ければよいのかを話す」と予告する話し言葉にしました。",
+      "costUsd": 0.12937400000000002,
+      "toolCalls": [
+        [
+          "get_slide",
+          "get_outline",
+          "upsert_slide",
+          "render_slide",
+          "set_notes",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_0d280d55",
+        "outlineRef": "p.i1",
+        "metrics": {
+          "chars": 20,
+          "emphasis": 1,
+          "elements": 0
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"Go 1.27で、ある GODEBUG フラグが消えることに気付いていましたか？\", \"firstLook\": \"中央の大きな白文字「消える」（太字）\", \"needsReading\": [\"具体的にどの GODEBUG フラグが消えるのか（スライドには名称がない）\", \"「消える」が削除を指すのか、既定値の変更など別の意味なのか\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「Go 1.27で GODEBUG フラグが消えることに気付いていたか」は、意図した「1.27で消える GODEBUG フラグ、気付きましたか？」と中身で一致している。問いかけのスライドであり問いが伝わっているため合格。どのフラグかは名称がないが、問いの理解には不要。\"}"
+        },
+        "costUsd": 0.0076619999999999995,
+        "viewer": {
+          "claim": "Go 1.27で、ある GODEBUG フラグが消えることに気付いていましたか？",
+          "firstLook": "中央の大きな白文字「消える」（太字）",
+          "needsReading": [
+            "具体的にどの GODEBUG フラグが消えるのか（スライドには名称がない）",
+            "「消える」が削除を指すのか、既定値の変更など別の意味なのか"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「Go 1.27で GODEBUG フラグが消えることに気付いていたか」は、意図した「1.27で消える GODEBUG フラグ、気付きましたか？」と中身で一致している。問いかけのスライドであり問いが伝わっているため合格。どのフラグかは名称がないが、問いの理解には不要。"
+      }
+    },
+    {
+      "slideId": "s_4538e2eb",
+      "outlineRef": "c0.i1",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **別案:** inverse なので作っていません。",
+      "costUsd": 0.1351307,
+      "toolCalls": [
+        [
+          "get_slide",
+          "get_outline",
+          "upsert_slide",
+          "render_slide",
+          "set_notes",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_4538e2eb",
+        "outlineRef": "c0.i1",
+        "metrics": {
+          "chars": 23,
+          "emphasis": 0,
+          "elements": 0
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"更新しても絶対に壊れないとは言えず、壊れるときは壊れるという回答を示している。\", \"firstLook\": \"中央の大きな白文字の 1 行目「Q. 更新で絶対に壊れない？」\", \"needsReading\": [\"「Q.」「A.」が問答形式であることを示す記号\", \"「更新」が何の更新を指すか（スライド上に記載なし）\", \"「壊れる」の対象（スライド上に記載なし）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「更新しても絶対に壊れないとは言えず、壊れるときは壊れる」は意図した主張と中身で一致している。「更新」「壊れる」の対象がスライド上に明記されていないが、問いかけのスライドとして問いと答えは伝わっており、主張の理解に支障はない。\"}"
+        },
+        "costUsd": 0.0079385,
+        "viewer": {
+          "claim": "更新しても絶対に壊れないとは言えず、壊れるときは壊れるという回答を示している。",
+          "firstLook": "中央の大きな白文字の 1 行目「Q. 更新で絶対に壊れない？」",
+          "needsReading": [
+            "「Q.」「A.」が問答形式であることを示す記号",
+            "「更新」が何の更新を指すか（スライド上に記載なし）",
+            "「壊れる」の対象（スライド上に記載なし）"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「更新しても絶対に壊れないとは言えず、壊れるときは壊れる」は意図した主張と中身で一致している。「更新」「壊れる」の対象がスライド上に明記されていないが、問いかけのスライドとして問いと答えは伝わっており、主張の理解に支障はない。"
+      }
+    },
+    {
+      "slideId": "s_eaafeae3",
+      "outlineRef": "c0.i2",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート**: つなぎは「例えば」です。事例 2 件をです・ます調で話し、最後に「Goのバージョンを上げただけで動きが変わってしまった例です」と締めて、次の GODEBUG のスライドへ渡します。",
+      "costUsd": 0.14595139999999998,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_eaafeae3",
+        "outlineRef": "c0.i2",
+        "metrics": {
+          "chars": 51,
+          "emphasis": 2,
+          "elements": 2
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"Kubernetesでは年1回ほどGo言語起因の破壊的変更が起きている\", \"firstLook\": \"左上の大きな見出し「Kubernetesの事例」\", \"needsReading\": [\"サブタイトルの「年1回ほど」「Go起因」「破壊的変更」\", \"1.17: net.ParseIPで先頭0付きアドレス拒否の具体的内容\", \"1.15: SANsなし証明書CN fallback削除の具体的内容\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「Kubernetesでは年1回ほどGo起因の破壊的変更が起きている」は意図した主張と中身で一致している。「年1回」「Go起因」「破壊的変更」も主張として伝わっており、読まないと分からないのは補足の具体例（1.17/1.15の詳細）のみで、不合格の対象ではない。\"}"
+        },
+        "costUsd": 0.0082012,
+        "viewer": {
+          "claim": "Kubernetesでは年1回ほどGo言語起因の破壊的変更が起きている",
+          "firstLook": "左上の大きな見出し「Kubernetesの事例」",
+          "needsReading": [
+            "サブタイトルの「年1回ほど」「Go起因」「破壊的変更」",
+            "1.17: net.ParseIPで先頭0付きアドレス拒否の具体的内容",
+            "1.15: SANsなし証明書CN fallback削除の具体的内容"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「Kubernetesでは年1回ほどGo起因の破壊的変更が起きている」は意図した主張と中身で一致している。「年1回」「Go起因」「破壊的変更」も主張として伝わっており、読まないと分からないのは補足の具体例（1.17/1.15の詳細）のみで、不合格の対象ではない。"
+      }
+    },
+    {
+      "slideId": "s_cbffa930",
+      "outlineRef": "c0.i3",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "**主張**: Go 1.21からは、GODEBUGのフラグで破壊的変更の前の挙動に戻せる（フラグは最低2年残る）",
+      "costUsd": 0.16980050000000002,
+      "toolCalls": [
+        [
+          "get_slide",
+          "get_outline",
+          "upsert_slide",
+          "render_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_cbffa930",
+        "outlineRef": "c0.i3",
+        "metrics": {
+          "chars": 44,
+          "emphasis": 3,
+          "elements": 2
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"Go 1.21以降はGODEBUGフラグで旧挙動に戻せ, そのフラグは最低2年維持される\", \"firstLook\": \"タイトル「GODEBUGによる旧挙動への切り替え」（特に大きな見出し文字）\", \"needsReading\": [\"「Go 1.21から」という対象バージョンの指定\", \"「一度入れたフラグは最低2年維持」の期間に関する注記\", \"「フラグを設定して切り替え」の具体的な設定方法（スライドに具体例はない）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張は「GODEBUGフラグで旧挙動に戻せる」で、意図した主張と中身が一致している。「Go 1.21から」の版指定が読み込まないと分からない点は、主張の理解に必須ではなく、2年維持の補足まで受け取られているのも問題ない。\"}"
+        },
+        "costUsd": 0.0073709000000000005,
+        "viewer": {
+          "claim": "Go 1.21以降はGODEBUGフラグで旧挙動に戻せ, そのフラグは最低2年維持される",
+          "firstLook": "タイトル「GODEBUGによる旧挙動への切り替え」（特に大きな見出し文字）",
+          "needsReading": [
+            "「Go 1.21から」という対象バージョンの指定",
+            "「一度入れたフラグは最低2年維持」の期間に関する注記",
+            "「フラグを設定して切り替え」の具体的な設定方法（スライドに具体例はない）"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張は「GODEBUGフラグで旧挙動に戻せる」で、意図した主張と中身が一致している。「Go 1.21から」の版指定が読み込まないと分からない点は、主張の理解に必須ではなく、2年維持の補足まで受け取られているのも問題ない。"
+      }
+    },
+    {
+      "slideId": "s_5ca7a9d6",
+      "outlineRef": "c1.i0",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート**: つなぎは「でも」です。前のスライドで出した「一度入れたフラグは最低2年維持」と結び付けて、負担が大きくなる理由を話す原稿にしました。",
+      "costUsd": 0.1304573,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_5ca7a9d6",
+        "outlineRef": "c1.i0",
+        "metrics": {
+          "chars": 27,
+          "emphasis": 2,
+          "elements": 1
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"GODEBUGフラグは53個まで増え、Go Teamのメンテナンス負担が大きい。\", \"firstLook\": \"左上の大きなタイトル「増えていくGODEBUGフラグ」\", \"needsReading\": [\"サブタイトル「フラグが53個まで増加」の具体的な数\", \"箇条書き「Go Teamのメンテナンス負担が大きい」の内容\", \"GODEBUGが何を指すかの説明（スライド内に記載なし）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"聴衆は「GODEBUGフラグが53個まで増えた」という主張を受け取っており、意図した主張（フラグが53個まで増加）と中身で一致している。GODEBUGの説明がスライド内にないことや補足（メンテナンス負担）の細部は不合格の対象外。\"}"
+        },
+        "costUsd": 0.0078232,
+        "viewer": {
+          "claim": "GODEBUGフラグは53個まで増え、Go Teamのメンテナンス負担が大きい。",
+          "firstLook": "左上の大きなタイトル「増えていくGODEBUGフラグ」",
+          "needsReading": [
+            "サブタイトル「フラグが53個まで増加」の具体的な数",
+            "箇条書き「Go Teamのメンテナンス負担が大きい」の内容",
+            "GODEBUGが何を指すかの説明（スライド内に記載なし）"
+          ]
+        },
+        "pass": true,
+        "reason": "聴衆は「GODEBUGフラグが53個まで増えた」という主張を受け取っており、意図した主張（フラグが53個まで増加）と中身で一致している。GODEBUGの説明がスライド内にないことや補足（メンテナンス負担）の細部は不合格の対象外。"
+      }
+    },
+    {
+      "slideId": "s_6b97b36c",
+      "outlineRef": "c1.i1",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "このスライドの主張は「増えすぎた GODEBUG フラグを減らすため、**削除ポリシー**が proposal（golang/go#76163）として策定された」です。",
+      "costUsd": 0.1297339,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_6b97b36c",
+        "outlineRef": "c1.i1",
+        "metrics": {
+          "chars": 21,
+          "emphasis": 1,
+          "elements": 0
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"このスライドは「削除ポリシー」に関する proposal（golang/go#76163）を扱うと示している。\", \"firstLook\": \"中央の太字「削除ポリシー」（濃紺）\", \"needsReading\": [\"「golang/go#76163」（Go 言語の issue 番号であることは読まないと分からない）\", \"「proposal」（提案であることは読まないと分からない）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張は「削除ポリシーに関する proposal を扱う」で、意図した主張と中身が一致している。issue 番号や proposal の細部は補足であり、読めなくても主張の理解には影響しない。\"}"
+        },
+        "costUsd": 0.0071129999999999995,
+        "viewer": {
+          "claim": "このスライドは「削除ポリシー」に関する proposal（golang/go#76163）を扱うと示している。",
+          "firstLook": "中央の太字「削除ポリシー」（濃紺）",
+          "needsReading": [
+            "「golang/go#76163」（Go 言語の issue 番号であることは読まないと分からない）",
+            "「proposal」（提案であることは読まないと分からない）"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張は「削除ポリシーに関する proposal を扱う」で、意図した主張と中身が一致している。issue 番号や proposal の細部は補足であり、読めなくても主張の理解には影響しない。"
+      }
+    },
+    {
+      "slideId": "s_ef1cae71",
+      "outlineRef": "c1.i2",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート:** つなぎは「では」です。内容は、proposal で決まった手順として導入時に分類を決めること、それでフラグが増え続けるのを防ぐことです。「増え続けるのを防ぐ」は、前の項目（フラグが53個まで増えた）から私が推し量った説明なので、合っているか確認してください。",
+      "costUsd": 0.1894893,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_ef1cae71",
+        "outlineRef": "c1.i2",
+        "metrics": {
+          "chars": 27,
+          "emphasis": 2,
+          "elements": 3
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"フラグを導入する時点で、永続的に残すものか削除予定のものかを分類する。\", \"firstLook\": \"上部の大きな見出し「フラグ導入時の分類」(左上の濃紺のタイトル)\", \"needsReading\": [\"「フラグ」が何を指すか(図だけでは判別できない)\", \"「永続」と「削除予定」をどう区別するかの基準(サブタイトルの「導入時に…決める」は読まないと分からない)\", \"分類の具体的な扱いや運用(図にはラベルしか無い)\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「フラグ導入時に永続か削除予定かを分類する」は、意図した主張「導入時に永続か削除予定かを決める」と中身が一致している。「フラグ」の指す内容や区別の基準は補足の細部であり、主張の理解には影響しない。\"}"
+        },
+        "costUsd": 0.007846,
+        "viewer": {
+          "claim": "フラグを導入する時点で、永続的に残すものか削除予定のものかを分類する。",
+          "firstLook": "上部の大きな見出し「フラグ導入時の分類」(左上の濃紺のタイトル)",
+          "needsReading": [
+            "「フラグ」が何を指すか(図だけでは判別できない)",
+            "「永続」と「削除予定」をどう区別するかの基準(サブタイトルの「導入時に…決める」は読まないと分からない)",
+            "分類の具体的な扱いや運用(図にはラベルしか無い)"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「フラグ導入時に永続か削除予定かを分類する」は、意図した主張「導入時に永続か削除予定かを決める」と中身が一致している。「フラグ」の指す内容や区別の基準は補足の細部であり、主張の理解には影響しない。"
+      }
+    },
+    {
+      "slideId": "s_a195af7d",
+      "outlineRef": "c1.i3",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート:** つなぎは「そして」です。最後の「削除される前に気付いて対応できます」はアウトラインにない、私の推測による補足です。不要なら削ってください。",
+      "costUsd": 0.1632337,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_a195af7d",
+        "outlineRef": "c1.i3",
+        "metrics": {
+          "chars": 15,
+          "emphasis": 2,
+          "elements": 0
+        },
+        "raw": {
+          "viewer": "```json\n{\"claim\": \"go vet が削除予定フラグを検知して報告する、という流れを示している。\", \"firstLook\": \"左上の大きなタイトル「削除予定フラグの検知」\", \"needsReading\": [\"サブタイトル「削除予定フラグを go vet が報告」（図の主語と動作を示す）\", \"図の矢印の向き（削除予定フラグ → go vet → 報告）\", \"「削除予定フラグ」が何を指すかの説明（スライド上に定義はない）\"]}\n```",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「go vet が削除予定フラグを検知して報告する」は意図した主張と中身で一致している。「削除予定フラグ」の定義がスライド上にない点は、主張の理解を妨げる要素とは言えない。\"}"
+        },
+        "costUsd": 0.0075006,
+        "viewer": {
+          "claim": "go vet が削除予定フラグを検知して報告する、という流れを示している。",
+          "firstLook": "左上の大きなタイトル「削除予定フラグの検知」",
+          "needsReading": [
+            "サブタイトル「削除予定フラグを go vet が報告」（図の主語と動作を示す）",
+            "図の矢印の向き（削除予定フラグ → go vet → 報告）",
+            "「削除予定フラグ」が何を指すかの説明（スライド上に定義はない）"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「go vet が削除予定フラグを検知して報告する」は意図した主張と中身で一致している。「削除予定フラグ」の定義がスライド上にない点は、主張の理解を妨げる要素とは言えない。"
+      }
+    },
+    {
+      "slideId": "s_30f0ce4d",
+      "outlineRef": "c2.i0",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート**: 項目の内容を話し言葉で書きました。前のスライドからのつなぎは「では」です。",
+      "costUsd": 0.1463359,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "upsert_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_30f0ce4d",
+        "outlineRef": "c2.i0",
+        "metrics": {
+          "chars": 28,
+          "emphasis": 4,
+          "elements": 1
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"GODEBUGフラグは1.27で7個削除され、環境変数でそれらを設定している人は確認が必要だ。\", \"firstLook\": \"左上の大見出し「削除されるGODEBUGフラグ」\", \"needsReading\": [\"「1.27」が何のバージョンか（スライドには「Go」の明記がない）\", \"削除される7個のフラグの具体的な名前\", \"「要確認」が具体的に何を確認すればよいのか\", \"「GODEBUG」が何を指すか（用語の説明がない）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「1.27でGODEBUGフラグが7個削除され、環境変数で設定している人は確認が必要」は意図と中身で一致している。「Go」の明記がないことやフラグ名が読めないことは補足の細部で、主張の理解を妨げない。\"}"
+        },
+        "costUsd": 0.0075866,
+        "viewer": {
+          "claim": "GODEBUGフラグは1.27で7個削除され、環境変数でそれらを設定している人は確認が必要だ。",
+          "firstLook": "左上の大見出し「削除されるGODEBUGフラグ」",
+          "needsReading": [
+            "「1.27」が何のバージョンか（スライドには「Go」の明記がない）",
+            "削除される7個のフラグの具体的な名前",
+            "「要確認」が具体的に何を確認すればよいのか",
+            "「GODEBUG」が何を指すか（用語の説明がない）"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「1.27でGODEBUGフラグが7個削除され、環境変数で設定している人は確認が必要」は意図と中身で一致している。「Go」の明記がないことやフラグ名が読めないことは補足の細部で、主張の理解を妨げない。"
+      }
+    },
+    {
+      "slideId": "s_6ac2d20c",
+      "outlineRef": "c2.i1",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "はみ出しを解消するため、補足の go vet はコード表記（`go vet`）にせず、普通の文字にしています。",
+      "costUsd": 0.17213699999999998,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "upsert_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_6ac2d20c",
+        "outlineRef": "c2.i1",
+        "metrics": {
+          "chars": 50,
+          "emphasis": 2,
+          "elements": 3
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"GODEBUGフラグは、短期的に（いずれ削除される前提で）、必要最小限だけ使うべきだ。\", \"firstLook\": \"左上の大見出し「GODEBUGフラグの使い方」\", \"needsReading\": [\"「go vet が削除予定を報告」（小さい字で、削除予定の検出方法を示す）\", \"「削除予定はいずれ消える」の具体的な意味（スライド内の説明だけでは、いつ・どのフラグが消えるかは分からない）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「短期的に、必要最小限だけ使う」が意図した「短期かつ最小限で使う」と中身で一致している。go vet の補足や削除予定の具体的な内容が読めなくても、主張の理解には影響しない。\"}"
+        },
+        "costUsd": 0.0077586,
+        "viewer": {
+          "claim": "GODEBUGフラグは、短期的に（いずれ削除される前提で）、必要最小限だけ使うべきだ。",
+          "firstLook": "左上の大見出し「GODEBUGフラグの使い方」",
+          "needsReading": [
+            "「go vet が削除予定を報告」（小さい字で、削除予定の検出方法を示す）",
+            "「削除予定はいずれ消える」の具体的な意味（スライド内の説明だけでは、いつ・どのフラグが消えるかは分からない）"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「短期的に、必要最小限だけ使う」が意図した「短期かつ最小限で使う」と中身で一致している。go vet の補足や削除予定の具体的な内容が読めなくても、主張の理解には影響しない。"
+      }
+    },
+    {
+      "slideId": "s_5af6083e",
+      "outlineRef": "c3",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **別案：** summary なので作っていません。",
+      "costUsd": 0.1774656,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_deck",
+          "upsert_slide",
+          "render_slide",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_5af6083e",
+        "outlineRef": "c3",
+        "metrics": {
+          "chars": 43,
+          "emphasis": 5,
+          "elements": 3
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"GODEBUGで旧挙動に戻せるが、フラグの削除ポリシーが決まり、1.27で7個が削除されたので、短期・最小限の利用が望ましい。\", \"firstLook\": \"タイトル「GODEBUGの今とこれから」\", \"needsReading\": [\"「1.27」が何のバージョンか（スライド上に言語名がない）\", \"「7個」が何を指すか\", \"「削除ポリシー」の具体的な内容\", \"「短期・最小限で使う」の主語と対象\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張は意図（GODEBUGで旧挙動に戻せる／削除ポリシーが決まった／1.27で7個削除／短期・最小限で使う）と中身で一致している。「1.27」が何のバージョンかは、タイトルの GODEBUG から Go と推測でき、主張の理解を妨げない。\"}"
+        },
+        "costUsd": 0.0081508,
+        "viewer": {
+          "claim": "GODEBUGで旧挙動に戻せるが、フラグの削除ポリシーが決まり、1.27で7個が削除されたので、短期・最小限の利用が望ましい。",
+          "firstLook": "タイトル「GODEBUGの今とこれから」",
+          "needsReading": [
+            "「1.27」が何のバージョンか（スライド上に言語名がない）",
+            "「7個」が何を指すか",
+            "「削除ポリシー」の具体的な内容",
+            "「短期・最小限で使う」の主語と対象"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張は意図（GODEBUGで旧挙動に戻せる／削除ポリシーが決まった／1.27で7個削除／短期・最小限で使う）と中身で一致している。「1.27」が何のバージョンかは、タイトルの GODEBUG から Go と推測でき、主張の理解を妨げない。"
+      }
+    }
+  ]
+}
