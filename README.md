@@ -16,6 +16,9 @@ pnpm exec playwright install chromium   # PNG 化に使う（カラー絵文字�
 ```sh
 pnpm mzslide skeleton fixtures/godebug --out /tmp/deck.yaml  # talk.md からスケルトン Deck
 pnpm mzslide lint fixtures/godebug --render     # lint（はみ出し検出つき）
+pnpm mzslide gui path/to/talk-dir            # GUI（http://127.0.0.1:5174）。空のディレクトリなら雛形を作る
+pnpm mzslide generate path/to/talk-dir       # AI でスライドを生成（talk.md → deck.yaml）
+pnpm mzslide review path/to/talk-dir         # 3 秒テスト（結果は evals/）
 pnpm mzslide build fixtures/godebug              # PNG を fixtures/godebug/out/ に出力（はみ出し検出つき）
 pnpm mzslide ir fixtures/godebug                 # LayoutIR を JSON で出力
 pnpm mzslide auth                                # Google の認可（初回のみ）
@@ -23,6 +26,20 @@ pnpm mzslide export fixtures/godebug --thumbnails  # Google スライドへ書�
 pnpm tsx scripts/compare.ts fixtures/godebug --diff  # 元資料・プレビュー・Google スライドを並べた比較画像
 pnpm test
 ```
+
+## AI の準備
+
+`claude login`（Claude のサブスク）を済ませておく。`ANTHROPIC_API_KEY` は使わない（設定されていると従量課金になるので警告する）。モデルは `~/.config/mzslide/config.yaml` で変えられる。
+
+```yaml
+ai:
+  generate: opus      # 省略時は Claude Code の既定
+  review: haiku       # 3 秒テストの見る側
+  judge: sonnet       # 3 秒テストの判定
+  concurrency: 2
+```
+
+GUI を使う前に `pnpm build:web` で画面をビルドする（開発中は `pnpm dev`）。
 
 ## Google スライド書き出しの準備
 
