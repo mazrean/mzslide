@@ -6,3 +6,5 @@ fixtures/*/reference/
 # OAuth の秘密情報は ~/.config/mzslide/ に置く。念のため
 client_secret*.json
 token*.json
+fixtures/*/*.pptx
+*:Zone.Identifier
