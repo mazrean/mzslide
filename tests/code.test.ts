@@ -18,3 +18,15 @@ describe("findMatch（コード注釈の位置）", () => {
     expect(findMatch(src, "nothing").error).toBeDefined();
   });
 });
+
+describe("layoutCode（構文の色）", () => {
+  it("GUI のサーバ（@hono/node-server が global の Response を差し替える）を起動した後でも色が付く", async () => {
+    const { createAdaptorServer } = await import("@hono/node-server");
+    const { Hono } = await import("hono");
+    createAdaptorServer({ fetch: new Hono().fetch });
+    const { layoutCode } = await import("../src/core/code/layout.js");
+    const els = await layoutCode({ lang: "go", src: "var a = f()", annotate: [] }, { x: 0, y: 0, w: 600, h: 200 }, "c");
+    const colors = new Set(els.flatMap((e) => (e.kind === "text" ? e.paragraphs.flatMap((p) => p.runs.map((r) => r.color)) : [])));
+    expect(colors.size).toBeGreaterThan(1);
+  });
+});
