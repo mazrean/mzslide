@@ -42,25 +42,42 @@ export const header = {
   title: { x: 40.1, cy: 38.2, h: 42, size: 35, color: "navy" as ColorName },
 } as const;
 
-/** 本文（リード文・箇条書き）。pptx の body プレースホルダ x=103.5 + 余白 3.6 */
+/**
+ * 本文（リード文・箇条書き）。pptx の body プレースホルダ x=103.5 + 余白 3.6 = 左端 107.1。
+ * 行の置き方は Google スライドの「行間 1.2 行」に合わせる（docs/DECISIONS.md「本文の行は Slides の 1.2 行に合わせる」）:
+ * 行の上端を advance ずつ進め、文字は上端から center の位置に中心が来る（増えた行間は行の下に付く）。
+ */
 export const body = {
-  /** 本文の 1 行目の行ボックス上端 */
-  top: 59.3,
+  /** 本文の 1 行目の上端。1 行目の中心（76.75, 元資料の実測）− center */
+  top: 62.54,
   right: 690,
-  lead: { x: 107.1, size: 24, lineBox: 34.9, color: "text" as ColorName, gapAfter: 12 },
+  /** 本文の左端（字下げの基準） */
+  left: 107.1,
+  lead: { x: 107.1, size: 24, advance: 34.52, center: 14.21, color: "text" as ColorName, gapAfter: 12 },
   l1: {
     size: 24,
-    lineBox: 34.9,
+    /** 行送り（24pt・行間 1.2 の Slides の実測） */
+    advance: 34.52,
+    /** 行の上端から文字の中心まで（24pt・行間 100% の行の高さの半分） */
+    center: 14.21,
     color: "text" as ColorName,
+    /** 本文の左端 + 36pt（Slides のインデント 左 1.27cm・ぶら下げ 1.27cm の 1/2） */
     textX: 143.1,
-    marker: { x: 112.6, size: 10.5, dy: 2.8, color: "navy" as ColorName, shape: "rect" as const },
+    /**
+     * 記号: 本文の左端 + first の位置に右端が来る（Slides は記号を 1 行目のインデント位置に右寄せで描く。その差 gap）。
+     * size は 24pt の ■ の見た目の一辺（文字サイズ × 0.47）。bottom は行の中心から記号の下端まで（ベースライン）。
+     */
+    marker: { first: 18, gap: 1.4, size: 11.28, bottom: 8.05, color: "navy" as ColorName, shape: "rect" as const },
   },
   l2: {
     size: 18,
-    lineBox: 26.6,
+    advance: 26.23,
+    center: 10.85,
     color: "textSub" as ColorName,
+    /** 本文の左端 + 72pt */
     textX: 179.1,
-    marker: { x: 151.9, size: 7.4, dy: 1.3, color: "textSub" as ColorName, shape: "ellipse" as const },
+    /** size は 18pt の ● の見た目の直径（文字サイズ × 0.44） */
+    marker: { first: 54, gap: 1.4, size: 7.92, bottom: 5.0, color: "textSub" as ColorName, shape: "ellipse" as const },
   },
 } as const;
 

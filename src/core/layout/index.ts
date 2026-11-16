@@ -138,21 +138,23 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
   const B = T.body;
   const els: Element[] = [];
   const block = `${id}_body`;
+  const left = B.left + dx;
   let y = B.top;
   if (lead) {
-    const t = textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.lineBox / 2, w: B.right - B.lead.x - dx, lineBox: B.lead.lineBox });
-    els.push({ ...t, flow: { block } });
-    y += B.lead.lineBox + B.lead.gapAfter;
+    const t = textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.center, w: B.right - B.lead.x - dx, lineBox: B.lead.advance });
+    els.push({ ...t, flow: { block, left } });
+    y += B.lead.advance + B.lead.gapAfter;
   }
   const line = (lv: typeof B.l1 | typeof B.l2, level: 1 | 2, text: string, key: string) => {
-    const cy = y + lv.lineBox / 2;
+    const cy = y + lv.center;
     const m = lv.marker;
     const target = `bullet:${key}`;
     const mid = `${id}_bm${key.replace(".", "_")}`;
-    els.push({ kind: "shape", id: mid, target, shape: m.shape, x: m.x + dx, y: cy - m.size / 2 + m.dy, w: m.size, h: m.size, fill: C[m.color], flow: { block } });
-    const t = textLine(`${id}_b${key.replace(".", "_")}`, text, { size: lv.size, color: lv.color }, { x: lv.textX + dx, cy, w: B.right - lv.textX - dx, lineBox: lv.lineBox }, "left", target);
-    els.push({ ...t, flow: { block, level, marker: mid } });
-    y += lv.lineBox;
+    const mx = left + m.first - m.gap - m.size;
+    els.push({ kind: "shape", id: mid, target, shape: m.shape, x: mx, y: cy + m.bottom - m.size, w: m.size, h: m.size, fill: C[m.color], flow: { block } });
+    const t = textLine(`${id}_b${key.replace(".", "_")}`, text, { size: lv.size, color: lv.color }, { x: lv.textX + dx, cy, w: B.right - lv.textX - dx, lineBox: lv.advance }, "left", target);
+    els.push({ ...t, flow: { block, left, level, marker: mid } });
+    y += lv.advance;
   };
   bullets.forEach((b, i) => {
     if (typeof b === "string") line(B.l1, 1, b, String(i));
