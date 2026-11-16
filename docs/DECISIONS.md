@@ -201,3 +201,43 @@
 - `outlineRef` を `fixtures/godebug/talk.md` の ID に合わせて付け直した。
 - 元資料が上限を超えている所は、元資料の文言を残して `lintOverride` で抑制した（s09: L011/L012/L013、s10: L012、s19: L013、s21: L011、s24: L012/L013）。
 - 受け入れ: `talk.md` から作ったスケルトンと手書きの deck.yaml は、型と outlineRef の並びが全 20 枚で一致する（`tests/outline.test.ts`）。
+
+---
+
+## 2026-11-17 M2
+
+### Agent SDK の確認結果（公式ドキュメントと `@anthropic-ai/claude-agent-sdk@0.3.325` の型定義）
+
+- `query({ prompt, options })`。`tools: []` で組み込みツールをすべて外せる（SPEC の「書き込みと Bash を無効」より強い）。MCP のツールは残る。
+- `settingSources: []` で、ユーザー・プロジェクトの設定と CLAUDE.md を読まない。**必須**: ユーザーの全体設定（CLAUDE.md）に口調の指定があり、読むと生成文やノート、3 秒テストの判定に混ざる。
+- `allowedTools` は「事前に許可する」もので、制限ではない。ツールを `mcp__mzslide__<name>` で全部並べる（並べないと非対話の実行で止まる）。`bypassPermissions` は使わない。
+- `tool(name, description, zodRawShape, handler)`。zod v4 に対応（peerDependencies が `zod ^4`）。判別共用体（スライドの型）もそのまま渡せた。
+- ツールから画像を返すときは `{ type: "image", data: <base64>, mimeType: "image/png" }`。画像付きのプロンプトは、ストリーミング入力（`SDKUserMessage`。Messages API 形式の image ブロック）で送る。
+- `query()` は error の result を出した後に例外を投げるので、try/catch で包む。
+- 認証: ドキュメントは API キーを前提にしており、`claude login`（サブスク）での利用は明記がない。手元で試した結果、`ANTHROPIC_API_KEY` なしで動き、init の `apiKeySource` は `none`（OAuth のログイン）だった。SPEC §11.1 のとおり、API キーは設定・要求しない（あれば警告）。
+  - ドキュメントには「claude.ai のログインを、第三者の製品として提供することは認めていない」という注意がある。mzslide は本人が手元で使う道具なので、この注意の対象外と考える。他人に配る場合は API キー方式に切り替える必要がある。
+
+### ツールの範囲
+
+- AI が書けるのは本文（`SlideBody`）だけ。`id`、`outlineRef`、`locked`、`lintOverride`、`variants` はスキーマから外した（AI が `lintOverride` を書けると「lint を通る」が意味を失う）。
+- スライドの型も、AI は inverse、content、diagram、code、screenshot、summary、section だけ。タイトル・自己紹介・目次・告知は自動で作る。
+- 生成では、1 項目ずつ「その outlineRef だけを変更できる」ツールを渡す。
+- `search_icons` は M2 では入れない。アイコンの描画が M4 なので、描かれないアイコンを置かせない（`visual.icons` は拒否）。
+- ツールの定義は SDK に依存しない形（`src/agent/tools.ts`）にした。M4 の stdio MCP サーバでも使う。
+
+### 生成の流れ（`src/agent/generate.ts`）
+
+- 決定的な部分（対象の選定、lint の再試行、3 秒テストと作り直し、保存）はコードで行う。AI には言葉選びと構成だけを任せる。
+- 作り直しは合わせて 3 回まで（lint エラー、または 3 秒テストの不合格で、理由を返して作り直す）。
+- 変更のたびに deck.yaml を保存する（途中で止めても、続きから生成できる）。生成したスライドには項目のハッシュ（`source`）を記録し、次の `generate` では未生成か、アウトラインが変わった項目だけを作る（§11.6）。
+- talk.md の変更の反映: 生成済みスライドはハッシュで突き合わせて `outlineRef` を付け直す。新しい項目にはスケルトンを入れ、消えた項目のスライドは消す（locked は残す）。自動のスライド（目次など）の作り直しはまだしない。
+
+### 3 秒テスト
+
+- 見る側: 描画した最後の段階の PNG だけを渡す（テキストは渡さない）。モデルは `haiku`。
+- 判定: 別の呼び出しで、項目の意図、スライドの主張、見る側の答えを比べる。
+  - はじめは haiku にしたが、同じ Deck で 62%、62%、69% と揺れ、同じスライドの判定が実行ごとに入れ替わった。テキストだけの判定なので `sonnet` にした。結果は 69%、85%、85%（`evals/godebug-handwritten/`）。
+  - モデルは `~/.config/mzslide/config.yaml` の `ai.review` と `ai.judge` で変えられる。
+- 判定の基準に「テンプレートは固定。配置・見出しの位置は評価しない」を入れた。入れる前は、元資料の 13 枚中 9 枚が「視線が先に見出しへ行く」などの理由で不合格（31%）になった。
+- 補助指標（決定的）: 全角の文字数 110、強調 6、要素 9 まで（まとめは 150、8、10）。手書きの fixture で、lintOverride のないスライドの最大値（98 字、強調 6、要素 9）に余裕を足した。元資料でも s09（134 字）と s24（強調 10）は超えている（どちらも lint を lintOverride で抑えている箇所）。
+- **基準線**: ユーザーの元資料（手書きの fixture）の合格率は 69〜85%。受け入れ条件の 80% は、元資料とほぼ同じ水準になる。
