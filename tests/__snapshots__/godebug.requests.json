@@ -582,7 +582,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 29.6,
+       "magnitude": 29.2,
        "unit": "PT"
       }
      },
@@ -590,7 +590,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 33.54,
-      "translateY": 4.6,
+      "translateY": 4.8,
       "unit": "PT"
      }
     }
@@ -886,9 +886,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -951,9 +951,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -1346,7 +1346,7 @@
        "unit": "PT"
       },
       "height": {
-       "magnitude": 32.4,
+       "magnitude": 32.2,
        "unit": "PT"
       }
      },
@@ -1354,7 +1354,7 @@
       "scaleX": 1,
       "scaleY": 1,
       "translateX": 298.68,
-      "translateY": 350.8,
+      "translateY": 350.9,
       "unit": "PT"
      }
     }
@@ -4236,9 +4236,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -4301,9 +4301,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -4388,9 +4388,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -4453,9 +4453,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -5642,9 +5642,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -5707,9 +5707,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -5794,9 +5794,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -5859,9 +5859,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -5946,9 +5946,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -6011,9 +6011,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -6250,9 +6250,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -6315,9 +6315,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -7048,9 +7048,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -7113,9 +7113,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -7200,9 +7200,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -7265,9 +7265,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -7532,9 +7532,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -7597,9 +7597,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -9772,9 +9772,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -9837,9 +9837,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -10076,9 +10076,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -10141,9 +10141,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -11372,15 +11372,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -11423,15 +11423,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -11448,7 +11448,7 @@
      "pageObjectId": "p__s14_0",
      "size": {
       "width": {
-       "magnitude": 190.1,
+       "magnitude": 242.1,
        "unit": "PT"
       },
       "height": {
@@ -11491,9 +11491,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.502,
-        "green": 0.502,
-        "blue": 0.502
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -11578,15 +11578,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -11629,15 +11629,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -11680,15 +11680,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -11731,15 +11731,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "DASH",
@@ -11756,7 +11756,7 @@
      "pageObjectId": "p__s14_0",
      "size": {
       "width": {
-       "magnitude": 175.1,
+       "magnitude": 227.1,
        "unit": "PT"
       },
       "height": {
@@ -11767,7 +11767,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 144.45,
+      "translateX": 118.45,
       "translateY": 293.975,
       "unit": "PT"
      }
@@ -11799,9 +11799,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.502,
-        "green": 0.502,
-        "blue": 0.502
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -11860,7 +11860,7 @@
      "pageObjectId": "p__s14_0",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -11871,7 +11871,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 135.3,
+      "translateX": 63.3,
       "translateY": 184.4,
       "unit": "PT"
      }
@@ -11994,15 +11994,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.502,
-          "green": 0.502,
-          "blue": 0.502
+          "red": 0.467,
+          "green": 0.467,
+          "blue": 0.467
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -12019,7 +12019,7 @@
      "pageObjectId": "p__s14_0",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -12030,7 +12030,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 184.4,
       "unit": "PT"
      }
@@ -12153,15 +12153,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.545,
-          "green": 0.765,
-          "blue": 0.29
+          "red": 0.608,
+          "green": 0.733,
+          "blue": 0.349
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -12178,7 +12178,7 @@
      "pageObjectId": "p__s14_0",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -12189,7 +12189,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 135.3,
+      "translateX": 63.3,
       "translateY": 246.9,
       "unit": "PT"
      }
@@ -12312,15 +12312,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.494,
-          "green": 0.341,
-          "blue": 0.761
+          "red": 0.502,
+          "green": 0.392,
+          "blue": 0.635
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -12337,7 +12337,7 @@
      "pageObjectId": "p__s14_0",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -12348,7 +12348,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 246.9,
       "unit": "PT"
      }
@@ -12471,15 +12471,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.957,
-          "green": 0.627,
-          "blue": 0.29
+          "red": 0.969,
+          "green": 0.588,
+          "blue": 0.275
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -12496,7 +12496,7 @@
      "pageObjectId": "p__s14_0",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -12507,7 +12507,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 309.4,
       "unit": "PT"
      }
@@ -13536,15 +13536,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.89,
+         "green": 0.227,
+         "blue": 0.098
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -13587,15 +13587,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.878,
-         "green": 0.267,
-         "blue": 0.169
+         "red": 0.89,
+         "green": 0.227,
+         "blue": 0.098
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -13612,7 +13612,7 @@
      "pageObjectId": "p__s14_1",
      "size": {
       "width": {
-       "magnitude": 190.1,
+       "magnitude": 242.1,
        "unit": "PT"
       },
       "height": {
@@ -13655,9 +13655,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.878,
-        "green": 0.267,
-        "blue": 0.169
+        "red": 0.89,
+        "green": 0.227,
+        "blue": 0.098
        }
       }
      }
@@ -13742,15 +13742,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -13793,15 +13793,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.878,
-         "green": 0.267,
-         "blue": 0.169
+         "red": 0.89,
+         "green": 0.227,
+         "blue": 0.098
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -13844,15 +13844,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.89,
+         "green": 0.227,
+         "blue": 0.098
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -13895,15 +13895,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "DASH",
@@ -13920,7 +13920,7 @@
      "pageObjectId": "p__s14_1",
      "size": {
       "width": {
-       "magnitude": 175.1,
+       "magnitude": 227.1,
        "unit": "PT"
       },
       "height": {
@@ -13931,7 +13931,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 144.45,
+      "translateX": 118.45,
       "translateY": 293.975,
       "unit": "PT"
      }
@@ -13963,9 +13963,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.502,
-        "green": 0.502,
-        "blue": 0.502
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -14024,7 +14024,7 @@
      "pageObjectId": "p__s14_1",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -14035,7 +14035,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 135.3,
+      "translateX": 63.3,
       "translateY": 184.4,
       "unit": "PT"
      }
@@ -14158,15 +14158,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.502,
-          "green": 0.502,
-          "blue": 0.502
+          "red": 0.467,
+          "green": 0.467,
+          "blue": 0.467
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -14183,7 +14183,7 @@
      "pageObjectId": "p__s14_1",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -14194,7 +14194,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 184.4,
       "unit": "PT"
      }
@@ -14317,15 +14317,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.545,
-          "green": 0.765,
-          "blue": 0.29
+          "red": 0.608,
+          "green": 0.733,
+          "blue": 0.349
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -14342,7 +14342,7 @@
      "pageObjectId": "p__s14_1",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -14353,7 +14353,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 135.3,
+      "translateX": 63.3,
       "translateY": 246.9,
       "unit": "PT"
      }
@@ -14476,15 +14476,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.494,
-          "green": 0.341,
-          "blue": 0.761
+          "red": 0.502,
+          "green": 0.392,
+          "blue": 0.635
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -14501,7 +14501,7 @@
      "pageObjectId": "p__s14_1",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -14512,7 +14512,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 246.9,
       "unit": "PT"
      }
@@ -14635,15 +14635,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.957,
-          "green": 0.627,
-          "blue": 0.29
+          "red": 0.969,
+          "green": 0.588,
+          "blue": 0.275
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -14660,7 +14660,7 @@
      "pageObjectId": "p__s14_1",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -14671,7 +14671,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 309.4,
       "unit": "PT"
      }
@@ -15700,15 +15700,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -15751,15 +15751,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -15776,7 +15776,7 @@
      "pageObjectId": "p__s14_2",
      "size": {
       "width": {
-       "magnitude": 190.1,
+       "magnitude": 242.1,
        "unit": "PT"
       },
       "height": {
@@ -15819,9 +15819,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.502,
-        "green": 0.502,
-        "blue": 0.502
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -15906,15 +15906,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -15957,15 +15957,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -16008,15 +16008,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.502,
-         "green": 0.502,
-         "blue": 0.502
+         "red": 0.467,
+         "green": 0.467,
+         "blue": 0.467
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "SOLID",
@@ -16059,15 +16059,15 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.878,
-         "green": 0.267,
-         "blue": 0.169
+         "red": 0.89,
+         "green": 0.227,
+         "blue": 0.098
         }
        }
       }
      },
      "weight": {
-      "magnitude": 1.2,
+      "magnitude": 1.5,
       "unit": "PT"
      },
      "dashStyle": "DASH",
@@ -16084,7 +16084,7 @@
      "pageObjectId": "p__s14_2",
      "size": {
       "width": {
-       "magnitude": 175.1,
+       "magnitude": 227.1,
        "unit": "PT"
       },
       "height": {
@@ -16095,7 +16095,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 144.45,
+      "translateX": 118.45,
       "translateY": 293.975,
       "unit": "PT"
      }
@@ -16127,9 +16127,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.878,
-        "green": 0.267,
-        "blue": 0.169
+        "red": 0.89,
+        "green": 0.227,
+        "blue": 0.098
        }
       }
      }
@@ -16188,7 +16188,7 @@
      "pageObjectId": "p__s14_2",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -16199,7 +16199,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 135.3,
+      "translateX": 63.3,
       "translateY": 184.4,
       "unit": "PT"
      }
@@ -16322,15 +16322,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.502,
-          "green": 0.502,
-          "blue": 0.502
+          "red": 0.467,
+          "green": 0.467,
+          "blue": 0.467
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -16347,7 +16347,7 @@
      "pageObjectId": "p__s14_2",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -16358,7 +16358,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 184.4,
       "unit": "PT"
      }
@@ -16481,15 +16481,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.545,
-          "green": 0.765,
-          "blue": 0.29
+          "red": 0.608,
+          "green": 0.733,
+          "blue": 0.349
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -16506,7 +16506,7 @@
      "pageObjectId": "p__s14_2",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -16517,7 +16517,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 135.3,
+      "translateX": 63.3,
       "translateY": 246.9,
       "unit": "PT"
      }
@@ -16640,15 +16640,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.494,
-          "green": 0.341,
-          "blue": 0.761
+          "red": 0.502,
+          "green": 0.392,
+          "blue": 0.635
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -16665,7 +16665,7 @@
      "pageObjectId": "p__s14_2",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -16676,7 +16676,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 246.9,
       "unit": "PT"
      }
@@ -16799,15 +16799,15 @@
        "solidFill": {
         "color": {
          "rgbColor": {
-          "red": 0.957,
-          "green": 0.627,
-          "blue": 0.29
+          "red": 0.969,
+          "green": 0.588,
+          "blue": 0.275
          }
         }
        }
       },
       "weight": {
-       "magnitude": 2,
+       "magnitude": 3,
        "unit": "PT"
       },
       "dashStyle": "SOLID"
@@ -16824,7 +16824,7 @@
      "pageObjectId": "p__s14_2",
      "size": {
       "width": {
-       "magnitude": 193.4,
+       "magnitude": 337.4,
        "unit": "PT"
       },
       "height": {
@@ -16835,7 +16835,7 @@
      "transform": {
       "scaleX": 1,
       "scaleY": 1,
-      "translateX": 391.3,
+      "translateX": 319.3,
       "translateY": 309.4,
       "unit": "PT"
      }
@@ -17684,9 +17684,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -17777,9 +17777,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -20200,9 +20200,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -20265,9 +20265,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -20352,9 +20352,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -20417,9 +20417,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -20504,9 +20504,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -20569,9 +20569,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -20656,9 +20656,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -20721,9 +20721,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -20808,9 +20808,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -20873,9 +20873,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -20960,9 +20960,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -21025,9 +21025,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -21112,9 +21112,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -21177,9 +21177,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -22090,9 +22090,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -22155,9 +22155,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -22394,9 +22394,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -22459,9 +22459,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -24682,9 +24682,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -24747,9 +24747,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -24834,9 +24834,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -24899,9 +24899,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -25166,9 +25166,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -25259,9 +25259,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -25666,9 +25666,9 @@
       "solidFill": {
        "color": {
         "rgbColor": {
-         "red": 0.42,
-         "green": 0.42,
-         "blue": 0.42
+         "red": 0.373,
+         "green": 0.373,
+         "blue": 0.373
         }
        }
       }
@@ -25731,9 +25731,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -25787,9 +25787,9 @@
      "foregroundColor": {
       "opaqueColor": {
        "rgbColor": {
-        "red": 0.42,
-        "green": 0.42,
-        "blue": 0.42
+        "red": 0.373,
+        "green": 0.373,
+        "blue": 0.373
        }
       }
      }
@@ -26685,6 +26685,110 @@
   {
    "updateShapeProperties": {
     "objectId": "s25__s25_b1",
+    "shapeProperties": {
+     "contentAlignment": "MIDDLE",
+     "autofit": {
+      "autofitType": "NONE"
+     }
+    },
+    "fields": "contentAlignment,autofit.autofitType"
+   }
+  },
+  {
+   "createShape": {
+    "objectId": "s25__s25_url",
+    "shapeType": "TEXT_BOX",
+    "elementProperties": {
+     "pageObjectId": "p__s25",
+     "size": {
+      "width": {
+       "magnitude": 561.3,
+       "unit": "PT"
+      },
+      "height": {
+       "magnitude": 33.2,
+       "unit": "PT"
+      }
+     },
+     "transform": {
+      "scaleX": 1,
+      "scaleY": 1,
+      "translateX": 135.9,
+      "translateY": 184.4,
+      "unit": "PT"
+     }
+    }
+   }
+  },
+  {
+   "insertText": {
+    "objectId": "s25__s25_url",
+    "insertionIndex": 0,
+    "text": "https://dena.connpass.com/event/381352/"
+   }
+  },
+  {
+   "updateTextStyle": {
+    "objectId": "s25__s25_url",
+    "textRange": {
+     "type": "FIXED_RANGE",
+     "startIndex": 0,
+     "endIndex": 39
+    },
+    "style": {
+     "fontFamily": "Arial",
+     "fontSize": {
+      "magnitude": 18,
+      "unit": "PT"
+     },
+     "bold": false,
+     "foregroundColor": {
+      "opaqueColor": {
+       "rgbColor": {
+        "red": 0.188,
+        "green": 0.639,
+        "blue": 0.702
+       }
+      }
+     }
+    },
+    "fields": "fontFamily,fontSize,bold,foregroundColor"
+   }
+  },
+  {
+   "updateParagraphStyle": {
+    "objectId": "s25__s25_url",
+    "textRange": {
+     "type": "FIXED_RANGE",
+     "startIndex": 0,
+     "endIndex": 39
+    },
+    "style": {
+     "alignment": "START",
+     "lineSpacing": 100,
+     "spaceAbove": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "spaceBelow": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "indentStart": {
+      "magnitude": 0,
+      "unit": "PT"
+     },
+     "indentFirstLine": {
+      "magnitude": 0,
+      "unit": "PT"
+     }
+    },
+    "fields": "alignment,lineSpacing,spaceAbove,spaceBelow,indentStart,indentFirstLine"
+   }
+  },
+  {
+   "updateShapeProperties": {
+    "objectId": "s25__s25_url",
     "shapeProperties": {
      "contentAlignment": "MIDDLE",
      "autofit": {

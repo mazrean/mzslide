@@ -1,7 +1,7 @@
 // LayoutIR → HTML。GUI のプレビューと PNG 化で共用する。単位は pt のまま CSS に渡す。
 import { pathToFileURL } from "node:url";
 import type { DeckIR, Element, ImageEl, LineEl, ShapeEl, SlideIR, TextEl } from "../../core/layout/ir.js";
-import { font } from "../../core/layout/tokens.js";
+import { arrow, canvas, diagram, font } from "../../core/layout/tokens.js";
 
 export type HtmlOptions = {
   /** フォント CSS の URL（@fontsource の 400/700） */
@@ -42,14 +42,14 @@ function shape(e: ShapeEl): string {
   const inner =
     e.shape === "ellipse"
       ? `<ellipse cx="${pad + e.w / 2}" cy="${pad + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" ${common}/>`
-      : `<rect x="${pad}" y="${pad}" width="${e.w}" height="${e.h}"${e.shape === "roundRect" ? ` rx="${Math.min(e.w, e.h) * 0.16}"` : ""} ${common}/>`;
+      : `<rect x="${pad}" y="${pad}" width="${e.w}" height="${e.h}"${e.shape === "roundRect" ? ` rx="${Math.min(e.w, e.h) * diagram.roundRatio}"` : ""} ${common}/>`;
   return `<svg class="g" data-id="${esc(e.id)}" style="left:${n(e.x - pad)};top:${n(e.y - pad)}" width="${n(e.w + pad * 2)}" height="${n(e.h + pad * 2)}" viewBox="0 0 ${e.w + pad * 2} ${e.h + pad * 2}">${inner}</svg>`;
 }
 
 /** 矢印の先端。Google スライドの FILL_ARROW に近い大きさ（線幅に比例、下限あり） */
 export function arrowSize(width: number) {
-  const len = Math.max(6, width * 4.5);
-  return { len, half: len * 0.45 };
+  const len = Math.max(arrow.minLen, width * arrow.lenPerWidth);
+  return { len, half: len * arrow.halfRatio };
 }
 
 function line(e: LineEl): string {
@@ -69,7 +69,7 @@ function line(e: LineEl): string {
     pts[pts.length - 1] = { x: bx + ux * 0.5, y: by + uy * 0.5 };
   }
   const d = pts.map((p) => `${p.x},${p.y}`).join(" ");
-  return `<svg class="g full" data-id="${esc(e.id)}" viewBox="0 0 720 405"><polyline points="${d}" fill="none" stroke="${e.color}" stroke-width="${e.width}"${e.dashed ? ` stroke-dasharray="${e.width * 4} ${e.width * 3}"` : ""}/>${head}</svg>`;
+  return `<svg class="g full" data-id="${esc(e.id)}" viewBox="0 0 ${canvas.w} ${canvas.h}"><polyline points="${d}" fill="none" stroke="${e.color}" stroke-width="${e.width}"${e.dashed ? ` stroke-dasharray="${e.width * 4} ${e.width * 3}"` : ""}/>${head}</svg>`;
 }
 
 function image(e: ImageEl, opt: HtmlOptions): string {
@@ -99,12 +99,12 @@ export function slideHtml(s: SlideIR, opt: HtmlOptions): string {
 export const baseCss = `
 *{box-sizing:border-box}
 body{margin:0;background:#888}
-.slide{position:relative;width:720pt;height:405pt;overflow:hidden;font-family:${font.cssSans};-webkit-font-smoothing:antialiased;font-kerning:normal;font-feature-settings:"palt"}
+.slide{position:relative;width:${canvas.w}pt;height:${canvas.h}pt;overflow:hidden;font-family:${font.cssSans};-webkit-font-smoothing:antialiased;font-kerning:normal;font-feature-settings:"palt"}
 .slide>*{position:absolute}
 .slide .t{display:flex;flex-direction:column;white-space:pre-wrap;overflow:visible}
 .slide .t.one{white-space:pre}
 .slide .g{overflow:visible}
-.slide .g.full{left:0;top:0;width:720pt;height:405pt}
+.slide .g.full{left:0;top:0;width:${canvas.w}pt;height:${canvas.h}pt}
 .slide .i{object-fit:fill}
 `;
 

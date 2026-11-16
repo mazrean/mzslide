@@ -11,14 +11,15 @@ export const color = {
   bg: "#F2F3F7", // theme lt1
   navy: "#111F4D", // theme accent1
   text: "#5F5F5F", // theme dk1
-  textSub: "#6B6B6B",
+  textSub: "#5F5F5F", // 2 段目も dk1（元資料の実測）
   white: "#FFFFFF",
-  red: "#E0442B",
-  gray: "#808080",
-  green: "#8BC34A",
-  purple: "#7E57C2",
-  orange: "#F4A04A",
-  teal: "#2BA3B5",
+  red: "#E33A19", // theme accent2（図の強調）
+  gray: "#777777", // theme dk2（図の線・枠）
+  green: "#9BBB59", // theme accent3
+  purple: "#8064A2", // theme accent4
+  orange: "#F79646", // theme accent6
+  teal: "#4BACC6", // theme accent5
+  link: "#30A3B3", // theme hlink
   codeBg: "#FFFFFF",
 } as const;
 
@@ -69,6 +70,7 @@ export const visual = { gap: 12, bottom: 372, left: 60, right: 660 } as const;
 export const pageNumber = {
   box: { x: 671.0, y: 375.32, w: 29.01, h: 29.68 },
   size: 10,
+  lineBox: 12,
   color: "white" as ColorName,
   fill: "navy" as ColorName,
 } as const;
@@ -76,6 +78,7 @@ export const pageNumber = {
 export const title = {
   band: { x: 0, y: 176.94, w: 127.49, h: 51.06 },
   x: 141.6,
+  right: 700,
   event: { cy: 186.6, lineBox: 26, size: 19, color: "text" as ColorName },
   title: { cy: 214.2, lineBox: 36, size: 27, color: "navy" as ColorName },
   author: { cy: 255.2, lineBox: 24, size: 18, color: "text" as ColorName },
@@ -101,15 +104,19 @@ export const agenda = {
   bar: { x: 211.65, w: 0.75, h: 60.56, color: "navy" as ColorName },
   num: { right: 203.1, size: 24, color: "navy" as ColorName },
   item: { x: 220.2, size: 24, lineBox: 34, color: "text" as ColorName, currentColor: "navy" as ColorName },
+  /** 番号のテキストボックス幅（右揃え） */
+  numW: 60,
 } as const;
 
 export const profile = {
   name: { x: 40.1, cy: 38.2, size: 35, color: "navy" as ColorName },
-  ruby: { x: 40.74, w: 134.46, cy: 19.4, size: 16, color: "text" as ColorName },
+  ruby: { x: 40.74, w: 134.46, cy: 19.4, size: 16, lineBox: 22, color: "text" as ColorName },
   avatar: { x: 103.5, y: 134.3, w: 171.21, h: 171.21 },
   bulletsX: 274.73 - 103.5,
   qr: { x: 311.07, y: 231.39, w: 116.72 },
-  handle: { x: 305.88, w: 127.13, cy: 367, size: 18, color: "text" as ColorName },
+  handle: { x: 305.88, w: 127.13, cy: 367, size: 18, lineBox: 25, color: "text" as ColorName },
+  /** QR コードの余白（モジュール数） */
+  qrMargin: 4,
 } as const;
 
 export const diagram = {
@@ -117,15 +124,30 @@ export const diagram = {
   minLabelSize: 12,
   nodeH: 29.1,
   nodePadX: 8,
-  boxStroke: 2,
-  edgeStroke: 1.2,
+  /** pptx の値（76200 EMU / 38100 EMU）。元画像の実測とも一致 */
+  boxStroke: 3,
+  edgeStroke: 1.5,
   edgeColor: "gray" as ColorName,
   labelColor: "text" as ColorName,
   edgeLabelSize: 15,
+  edgeLabelColor: "text" as ColorName,
+  /** 縦の線の右に置くラベルの、線からの距離 */
+  edgeLabelGap: 6,
+  /** 斜めの線のラベルを、線の中点からどれだけ下げるか（文字サイズ比） */
+  edgeLabelDrop: 0.3,
+  /** 見えない箱なので、Slides で字幅が広くても折り返さないよう大きめに取る（文字サイズ比） */
+  labelBoxSlack: 4,
   nodeSpacing: 77,
   layerSpacing: 33.4,
-  roundRadius: 4,
+  /** 角丸の半径（短辺に対する比） */
+  roundRatio: 0.16,
+  group: { pad: 10, labelInset: 4, stroke: 1.5 },
+  /** ラベルの行ボックス（文字サイズ比） */
+  lineBoxRatio: 1.4,
 } as const;
+
+/** 線の矢じり（HTML 描画）。Google スライドの FILL_ARROW に近い大きさ */
+export const arrow = { lenPerWidth: 4.5, minLen: 6, halfRatio: 0.45 } as const;
 
 export const code = {
   size: 13,
@@ -133,7 +155,10 @@ export const code = {
   padX: 10,
   padY: 8,
   annotStroke: 2,
+  annotPad: 2,
   annotLabelSize: 12,
+  annotLabelW: 200,
+  bgStroke: 0.75,
   /** 等幅フォント 1 文字の送り幅（em）。Roboto Mono は 0.6em */
   charWidthEm: 0.6,
   bg: "codeBg" as ColorName,
@@ -142,8 +167,8 @@ export const code = {
 
 export const screenshot = { box: { x: 36.5, y: 18.56, w: 634.5, h: 360.26 } } as const;
 
-/** 書き出し先（Google スライド）のテキストボックス内側余白。HTML 側でも同じ余白を置く */
-export const textInset = { x: 0, y: 0 } as const;
+/** 末尾の告知スライドの URL 行（元資料 #25, #27 の推測） */
+export const promo = { urlSize: 18, urlColor: "link" as ColorName, lineBox: 26 } as const;
 
 export const tokens = {
   canvas,
@@ -160,7 +185,8 @@ export const tokens = {
   diagram,
   code,
   screenshot,
-  textInset,
+  arrow,
+  promo,
 };
 export type Tokens = typeof tokens;
 

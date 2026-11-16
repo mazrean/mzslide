@@ -105,9 +105,9 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string): P
   for (const g of d.groups) {
     const rs = g.children.map((c) => rects.get(c)).filter((r): r is Rect => !!r);
     if (!rs.length) continue;
-    const pad = 10 * scale;
+    const pad = T.group.pad * scale;
     const x = Math.min(...rs.map((r) => r.x)) - pad;
-    const y = Math.min(...rs.map((r) => r.y)) - pad - (g.label ? labelSize * 1.4 : 0);
+    const y = Math.min(...rs.map((r) => r.y)) - pad - (g.label ? labelSize * T.lineBoxRatio : 0);
     const x2 = Math.max(...rs.map((r) => r.x + r.w)) + pad;
     const y2 = Math.max(...rs.map((r) => r.y + r.h)) + pad;
     elements.push({
@@ -119,7 +119,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string): P
       y,
       w: x2 - x,
       h: y2 - y,
-      stroke: { color: color.gray, width: T.edgeStroke, dashed: g.style === "dashed" },
+      stroke: { color: color[T.edgeColor], width: T.group.stroke, dashed: g.style === "dashed" },
     });
     if (g.label) {
       elements.push(
@@ -127,7 +127,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string): P
           `${idPrefix}_gl_${g.id}`,
           g.label,
           { size: labelSize, color: "gray" },
-          { x: x + 4, cy: y + labelSize * 0.9, w: x2 - x - 8, lineBox: labelSize * 1.4 },
+          { x: x + T.group.labelInset, cy: y + (labelSize * T.lineBoxRatio) / 2, w: x2 - x - T.group.labelInset * 2, lineBox: labelSize * T.lineBoxRatio },
           "left",
           `group:${g.id}`,
         ),
@@ -174,12 +174,12 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string): P
     edgeEls.push(line);
     if (e.label) {
       const size = T.edgeLabelSize * scale;
-      const lb = size * 1.4;
+      const lb = size * T.lineBoxRatio;
       const isStraight = Math.abs(p1.x - p2.x) < 1 || Math.abs(p1.y - p2.y) < 1;
-      const w = estimateWidth(e.label, size) + 8;
+      const w = estimateWidth(e.label, size) + size * T.labelBoxSlack;
       const lbl: TextEl = isStraight
-        ? textLine(`${idPrefix}_el${i}`, e.label, { size, color: "gray" }, { x: p1.x + 6, cy: (p1.y + p2.y) / 2, w, lineBox: lb }, "left", target)
-        : textLine(`${idPrefix}_el${i}`, e.label, { size, color: "gray" }, { x: p1.x - w / 2, cy: (p1.y + p2.y) / 2 + size * 0.3, w, lineBox: lb }, "center", target);
+        ? textLine(`${idPrefix}_el${i}`, e.label, { size, color: T.edgeLabelColor }, { x: p1.x + T.edgeLabelGap, cy: (p1.y + p2.y) / 2, w, lineBox: lb }, "left", target)
+        : textLine(`${idPrefix}_el${i}`, e.label, { size, color: T.edgeLabelColor }, { x: p1.x - w / 2, cy: (p1.y + p2.y) / 2 + size * T.edgeLabelDrop, w, lineBox: lb }, "center", target);
       edgeEls.push(lbl);
     }
   }
@@ -206,7 +206,8 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string): P
         `${idPrefix}_nl_${n.id}`,
         n.label ?? n.id,
         { size: labelSize, color: st.textColor, emphasisColor: st.textColor === "white" ? "white" : "navy" },
-        { x: r.x, cy: r.y + r.h / 2, w: r.w, lineBox: r.h },
+        // 枠より広い見えない箱にして、Slides 側で字幅が広くても折り返さないようにする
+        { x: r.x - labelSize * T.labelBoxSlack, cy: r.y + r.h / 2, w: r.w + labelSize * T.labelBoxSlack * 2, lineBox: r.h },
         "center",
         `node:${n.id}`,
       ),

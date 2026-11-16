@@ -38,7 +38,7 @@ export function layoutCode(c: Code, area: Rect, idPrefix: string): Element[] {
   const x0 = area.x + (area.w - w) / 2;
   const y0 = area.y;
   const els: Element[] = [
-    { kind: "shape", id: `${idPrefix}_bg`, shape: "rect", x: x0, y: y0, w, h, fill: color[T.bg], stroke: { color: color[T.border], width: 0.75 } },
+    { kind: "shape", id: `${idPrefix}_bg`, shape: "rect", x: x0, y: y0, w, h, fill: color[T.bg], stroke: { color: color[T.border], width: T.bgStroke } },
   ];
   const focus = new Set(c.focus ?? []);
   lines.forEach((l, i) => {
@@ -59,7 +59,7 @@ export function layoutCode(c: Code, area: Rect, idPrefix: string): Element[] {
   c.annotate.forEach((a, i) => {
     const { pos } = findMatch(c.src, a.match, a.nth);
     if (!pos) return;
-    const r = { x: x0 + T.padX + pos.col * cw - 2, y: y0 + T.padY + pos.line * T.lineBox, w: pos.len * cw + 4, h: T.lineBox };
+    const r = { x: x0 + T.padX + pos.col * cw - T.annotPad, y: y0 + T.padY + pos.line * T.lineBox, w: pos.len * cw + T.annotPad * 2, h: T.lineBox };
     els.push({ kind: "shape", id: `${idPrefix}_a${i}`, target: `annot:${i}`, shape: "rect", ...r, stroke: { color: color[a.color], width: T.annotStroke } });
     if (a.label) {
       els.push({
@@ -68,11 +68,11 @@ export function layoutCode(c: Code, area: Rect, idPrefix: string): Element[] {
         target: `annot:${i}`,
         x: r.x,
         y: r.y + r.h,
-        w: 200,
-        h: T.annotLabelSize * 1.5,
+        w: T.annotLabelW,
+        h: T.lineBox,
         valign: "top",
         singleLine: true,
-        paragraphs: [{ align: "left", lineHeight: T.annotLabelSize * 1.5, runs: [{ text: a.label, font: "sans", size: T.annotLabelSize, color: color[a.color] }] }],
+        paragraphs: [{ align: "left", lineHeight: T.lineBox, runs: [{ text: a.label, font: "sans", size: T.annotLabelSize, color: color[a.color] }] }],
       });
     }
   });

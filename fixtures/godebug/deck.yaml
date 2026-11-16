@@ -22,6 +22,10 @@ slides:
     type: content
     outlineRef: "c0.i2"
     title: Go 1の後方互換性
+    transition: まず前提として
+    notes: |-
+      （fixture 用のテストノート。元資料のノートは空）
+      Go 1 の互換性保証の話。コンパイルが通り、正しく動く。ただし例外がある
     lead: ソースコードレベルの後方互換性を保障
     bullets:
       - "新バージョンでも**コンパイル**が**通る**"
@@ -81,6 +85,7 @@ slides:
     type: diagram
     outlineRef: "c1.i2"
     title: GODEBUGフラグ削除手順
+    notes: （fixture 用のテストノート）段階表示の各コマに同じノートが入る
     lead: "**永続** or **削除予定**を導入時点で決める"
     bullets:
       - "削除予定なら**削除予定リリース**も設定"
@@ -102,7 +107,7 @@ slides:
         - { from: permanent, to: removed, label: Proposal accept 必須, dashed: true }
     steps:
       - {}
-      - highlight: ["edge:new->slated", "edge:old->slated"]
+      - highlight: ["edge:new->permanent", "edge:new->slated", "edge:old->permanent", "edge:old->slated"]
       - highlight: ["edge:permanent->removed"]
   - id: s19
     type: content

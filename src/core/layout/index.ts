@@ -91,7 +91,14 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
     case "promo": {
       const b = layoutBody(s.id, s.lead, s.bullets);
       const els = [...header(s.id, s.title), ...b.elements];
-      if (s.image) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), visualArea(b.bottom)));
+      let bottom = b.bottom;
+      if (s.url) {
+        const u = T.promo;
+        bottom += T.visual.gap;
+        els.push(textLine(`${s.id}_url`, s.url, { size: u.urlSize, color: u.urlColor }, { x: T.body.l1.textX, cy: bottom + u.lineBox / 2, w: T.body.right - T.body.l1.textX, lineBox: u.lineBox }));
+        bottom += u.lineBox;
+      }
+      if (s.image) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), visualArea(bottom)));
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
     case "screenshot": {
@@ -121,7 +128,7 @@ function pageNum(id: string, ctx: Ctx): Element[] {
       ...p.box,
       valign: "middle",
       singleLine: true,
-      paragraphs: [{ align: "center", lineHeight: p.size * 1.2, runs: [{ text: String(ctx.page), font: "sans", size: p.size, color: C[p.color] }] }],
+      paragraphs: [{ align: "center", lineHeight: p.lineBox, runs: [{ text: String(ctx.page), font: "sans", size: p.size, color: C[p.color] }] }],
     },
   ];
 }
@@ -186,7 +193,7 @@ function imageEl(id: string, src: string, box: { x: number; y: number; w: number
 function layoutTitle(ctx: Ctx): Element[] {
   const t = T.title;
   const m = ctx.deck.meta;
-  const w = T.canvas.w - t.x - 20;
+  const w = t.right - t.x;
   const els: Element[] = [{ kind: "shape", id: "title_band", shape: "rect", ...t.band, fill: C.navy }];
   if (m.event) els.push(textLine("title_event", m.event, { size: t.event.size, color: t.event.color }, { x: t.x, cy: t.event.cy, w, lineBox: t.event.lineBox }));
   els.push(textLine("title_title", m.title, { size: t.title.size, color: t.title.color }, { x: t.x, cy: t.title.cy, w, lineBox: t.title.lineBox }));
@@ -215,7 +222,7 @@ function layoutAgenda(id: string, chapters: string[], current: number): Element[
     const cy = a.firstCy + i * a.pitch;
     const isCur = i + 1 === current;
     els.push({ kind: "shape", id: `${id}_bar${i}`, shape: "rect", x: a.bar.x - a.bar.w / 2, y: cy - a.bar.h / 2, w: a.bar.w, h: a.bar.h, fill: C[a.bar.color] });
-    els.push(textLine(`${id}_num${i}`, String(i + 1), { size: a.num.size, color: a.num.color }, { x: a.num.right - 60, cy, w: 60, lineBox: a.item.lineBox }, "right"));
+    els.push(textLine(`${id}_num${i}`, String(i + 1), { size: a.num.size, color: a.num.color }, { x: a.num.right - a.numW, cy, w: a.numW, lineBox: a.item.lineBox }, "right"));
     els.push(
       textLine(
         `${id}_item${i}`,
@@ -236,13 +243,13 @@ async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
     return header(id, "(profile 未設定)");
   }
   const els: Element[] = [...header(id, p.name)];
-  if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x: P.ruby.x, cy: P.ruby.cy, w: P.ruby.w, lineBox: P.ruby.size * 1.4 }, "center"));
+  if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x: P.ruby.x, cy: P.ruby.cy, w: P.ruby.w, lineBox: P.ruby.lineBox }, "center"));
   if (p.avatar) els.push(imageEl(`${id}_avatar`, resolve(ctx.profileDir ?? ctx.baseDir, p.avatar), P.avatar));
   els.push(...layoutBody(id, undefined, p.bullets, P.bulletsX).elements);
   if (p.qr) {
-    const png = await QRCode.toBuffer(p.qr.url, { margin: 4, width: 512, errorCorrectionLevel: "M" });
+    const png = await QRCode.toBuffer(p.qr.url, { margin: P.qrMargin, width: 512, errorCorrectionLevel: "M" });
     els.push({ kind: "image", id: `${id}_qr`, src: `data:image/png;base64,${png.toString("base64")}`, x: P.qr.x, y: P.qr.y, w: P.qr.w, h: P.qr.w });
-    els.push(textLine(`${id}_handle`, p.qr.label, { size: P.handle.size, color: P.handle.color }, { x: P.handle.x, cy: P.handle.cy, w: P.handle.w, lineBox: P.handle.size * 1.4 }, "center"));
+    els.push(textLine(`${id}_handle`, p.qr.label, { size: P.handle.size, color: P.handle.color }, { x: P.handle.x, cy: P.handle.cy, w: P.handle.w, lineBox: P.handle.lineBox }, "center"));
   }
   return els;
 }

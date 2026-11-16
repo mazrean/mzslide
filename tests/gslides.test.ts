@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { loadDeck } from "../src/core/deck/load.js";
@@ -24,8 +25,11 @@ describe("EMU 変換", () => {
   });
 });
 
+// fixture の画像（assets/）はリポジトリに含めないので、ない環境では画像サイズが変わる。その場合は飛ばす
+const hasAssets = existsSync("fixtures/godebug/assets/cat.png");
+
 describe("batchUpdate リクエスト（スナップショット）", () => {
-  it("fixtures/godebug", async () => {
+  it.skipIf(!hasAssets)("fixtures/godebug", async () => {
     const loaded = await loadDeck("fixtures/godebug");
     const { ir } = await layoutDeck(loaded.deck, { baseDir: loaded.dir, profile: loaded.profile, profileDir: loaded.profileDir });
     const urls = new Map(imageSources(ir).map((s, i) => [s, `https://example.invalid/img${i}.png`]));
