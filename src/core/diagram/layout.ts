@@ -58,12 +58,23 @@ function nodeSize(d: Diagram): Map<string, { w: number; h: number }> {
   return m;
 }
 
+/** 横向きの線のラベルが収まる、ノード間の横の間隔（ラベルがノードに重ならないように） */
+function labelGap(d: Diagram, horizontal: (e: Diagram["edges"][number]) => boolean): number {
+  const ws = d.edges.filter((e) => e.label && horizontal(e)).map((e) => estimateWidth(e.label!, T.edgeLabelSize) + T.edgeLabelGap * 4);
+  return Math.max(0, ...ws);
+}
+
 async function place(d: Diagram): Promise<Placed[]> {
   const size = nodeSize(d);
   const cellW = Math.max(...[...size.values()].map((s) => s.w));
   if (d.nodes.every((n) => n.position)) {
     // 列の幅はそろったノード幅（code など広いノードは中央に置く）、行の高さは行ごとの最大
     const uniformW = Math.max(...d.nodes.filter((n) => n.style !== "code").map((n) => size.get(n.id)!.w), 0) || cellW;
+    const rowOf = (id: string) => {
+      const p = d.nodes.find((n) => n.id === id)?.position;
+      return p ? (d.direction === "right" ? p.col : p.row) : undefined;
+    };
+    const colGap = Math.max(T.nodeSpacing, labelGap(d, (e) => rowOf(e.from) !== undefined && rowOf(e.from) === rowOf(e.to)));
     const pos = d.nodes.map((n) => {
       const { row, col } = n.position!;
       return { n, ...(d.direction === "right" ? { r: col, c: row } : { r: row, c: col }) };
@@ -92,7 +103,7 @@ async function place(d: Diagram): Promise<Placed[]> {
     });
     return pos.map(({ n, r, c }) => {
       const s = size.get(n.id)!;
-      const cx = c * (uniformW + T.nodeSpacing) + uniformW / 2;
+      const cx = c * (uniformW + colGap) + uniformW / 2;
       const cy = rowY.get(r)! + rowH.get(r)! / 2;
       return { id: n.id, row: r, col: c, rect: { x: cx - s.w / 2, y: cy - s.h / 2, w: s.w, h: s.h } };
     });
@@ -103,7 +114,8 @@ async function place(d: Diagram): Promise<Placed[]> {
       "elk.algorithm": "layered",
       "elk.direction": d.direction === "right" ? "RIGHT" : "DOWN",
       "elk.spacing.nodeNode": String(T.nodeSpacing),
-      "elk.layered.spacing.nodeNodeBetweenLayers": String(T.layerSpacing),
+      // 右向きの図は層の間が横の間隔。線のラベルが入る幅を取る
+      "elk.layered.spacing.nodeNodeBetweenLayers": String(d.direction === "right" ? Math.max(T.layerSpacing, labelGap(d, () => true)) : T.layerSpacing),
       "elk.layered.nodePlacement.strategy": "BRANDES_KOEPF",
       "elk.randomSeed": "1",
     },
