@@ -159,6 +159,16 @@ export const diagram = {
   /** 角丸の半径（短辺に対する比） */
   roundRatio: 0.16,
   group: { pad: 10, labelInset: 4, stroke: 1.5 },
+  /** ノードの中のアイコン（ノードの高さ比）と、文字との間隔。plain のアイコンノードはアイコンを上、文字を下に置く */
+  icon: { inBox: 0.72, gap: 5, plainSize: 40, plainLabelSize: 11, plainLabelGap: 2 },
+  /** style: code（コマンドなどを等幅で見せる枠）。他のノードと幅をそろえない */
+  codeNode: { stroke: "navy" as ColorName, strokeWidth: 1.5 },
+  /** 太い矢印（edge kind: block）。幅は両端のノードの狭い方に対する比 */
+  block: { widthRatio: 0.75, maxW: 150, gap: 4, color: "navy" as ColorName, minH: 22 },
+  /** 吹き出し（対象の下に、上向きの三角で指す） */
+  callout: { size: 13, padX: 10, padY: 5, pointer: 8, gap: 4, fill: "navy" as ColorName, color: "white" as ColorName },
+  /** 往復の線（a→b と b→a）をずらす量（ノードの高さ比） */
+  parallelOffset: 0.22,
   /** ラベルの行ボックス（文字サイズ比） */
   lineBoxRatio: 1.4,
 } as const;

@@ -41,7 +41,7 @@ export type ShapeEl = Box & {
   kind: "shape";
   id: string;
   target?: string;
-  shape: "rect" | "roundRect" | "ellipse";
+  shape: "rect" | "roundRect" | "ellipse" | "downArrow" | "rightArrow" | "triangle";
   fill?: string;
   stroke?: { color: string; width: number; dashed?: boolean };
   /** 本文ブロックの箇条書きの記号。書き出しではネイティブの箇条書きの記号になる */

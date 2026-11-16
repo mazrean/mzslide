@@ -16,14 +16,17 @@ export type BulletItem = z.infer<typeof BulletItem>;
 // ---- 図 DSL（§8） ----
 export const NodeStyle = z
   .string()
-  .regex(/^(plain|dark|(box|fill)-[a-zA-Z]+)$/, "style は plain | dark | box-<color> | fill-<color>");
+  .regex(/^(plain|dark|code|(box|fill)-[a-zA-Z]+)$/, "style は plain | dark | code | box-<color> | fill-<color>");
+
+/** グリッドの位置。0.5 刻み（2 つの列の間に置くとき 0.5） */
+const GridPos = z.number().min(0).refine((v) => Number.isInteger(v * 2), "0.5 刻み");
 
 export const DiagramNode = z.object({
   id: z.string().regex(/^[A-Za-z0-9_-]+$/),
   label: z.string().optional(),
   icon: z.string().optional(),
   style: NodeStyle.default("box-gray"),
-  position: z.object({ row: z.number().int().min(0), col: z.number().int().min(0) }).optional(),
+  position: z.object({ row: GridPos, col: GridPos }).optional(),
 });
 export const DiagramEdge = z.object({
   from: z.string(),
@@ -31,6 +34,12 @@ export const DiagramEdge = z.object({
   label: z.string().optional(),
   dashed: z.boolean().optional(),
   color: ColorToken.optional(),
+  /** 矢じりを付けるか */
+  arrow: z.boolean().default(true),
+  /** straight: 直線、elbow: 縦→横→縦（木構造） */
+  route: z.enum(["straight", "elbow"]).default("straight"),
+  /** block: 太い矢印の図形（「→ 変換後」のような大きな流れ） */
+  kind: z.enum(["line", "block"]).default("line"),
 });
 export const DiagramGroup = z.object({
   id: z.string(),

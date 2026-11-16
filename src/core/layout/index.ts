@@ -2,9 +2,10 @@
 import path from "node:path";
 import QRCode from "qrcode";
 import { layoutCode } from "../code/layout.js";
-import { layoutDiagram } from "../diagram/layout.js";
+import { layoutDiagram, type IconResolver } from "../diagram/layout.js";
+import { libraryIconResolver } from "../../icons/store.js";
 import { diag, type Diagnostic } from "../lint/index.js";
-import type { BulletItem, Deck, Profile, Slide } from "../schema/deck.js";
+import { Diagram, type BulletItem, type Deck, type Profile, type Slide } from "../schema/deck.js";
 import { expandSteps, type StepState } from "../steps/expand.js";
 import { fitContain, imageSize } from "./image-size.js";
 import type { DeckIR, Element, SlideIR } from "./ir.js";
@@ -19,9 +20,11 @@ export type LayoutContext = {
   profile?: Profile;
   /** profile.yaml のあるディレクトリ（avatar の基準） */
   profileDir?: string;
+  /** アイコン ID と色 → PNG のパス。省略時は ~/.config/mzslide/icons/ の素材集 */
+  icons?: IconResolver;
 };
 
-type Ctx = LayoutContext & { deck: Deck; page: number; diagnostics: LayoutDiagnostic[] };
+type Ctx = LayoutContext & { deck: Deck; page: number; diagnostics: LayoutDiagnostic[]; icons: IconResolver };
 
 export type LayoutDiagnostic = Diagnostic;
 
@@ -31,11 +34,12 @@ export async function layoutDeck(deck: Deck, lc: LayoutContext): Promise<LayoutR
   const slides: SlideIR[] = [];
   const diagnostics: LayoutDiagnostic[] = [];
   let page = 0;
+  const icons = lc.icons ?? (await libraryIconResolver());
   for (const s of deck.slides) {
     const states = expandSteps(s.steps);
     for (const [step, state] of states.entries()) {
       page++;
-      const ctx: Ctx = { ...lc, deck, page, diagnostics };
+      const ctx: Ctx = { ...lc, deck, page, diagnostics, icons };
       const { background, elements } = await layoutSlide(s, ctx);
       slides.push({
         id: states.length > 1 ? `${s.id}_${step}` : s.id,
@@ -72,6 +76,7 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
         if ("diagram" in s.visual) els.push(...(await diagramEls(s.id, s.visual.diagram, area, ctx)));
         else if ("code" in s.visual) els.push(...layoutCode(s.visual.code, area, `${s.id}_code`));
         else if ("image" in s.visual) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.visual.image.src), area));
+        else if ("icons" in s.visual) els.push(...(await diagramEls(s.id, iconsAsDiagram(s.visual.icons), area, ctx)));
       }
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
@@ -181,11 +186,19 @@ function visualArea(bodyBottom: number) {
 }
 
 async function diagramEls(id: string, d: Parameters<typeof layoutDiagram>[0], area: ReturnType<typeof visualArea>, ctx: Ctx) {
-  const r = await layoutDiagram(d, area, `${id}_d`);
+  const r = await layoutDiagram(d, area, `${id}_d`, ctx.icons);
+  for (const icon of new Set(r.missingIcons)) {
+    ctx.diagnostics.push(diag("L061", id, "diagram", `アイコン ${icon} が素材集にない`, "mzslide icons fetch で取り込むか、search_icons で別のアイコンを選ぶ"));
+  }
   if (r.labelSize < T.diagram.minLabelSize) {
     ctx.diagnostics.push(diag("L031", id, "diagram", `図の文字が ${r.labelSize.toFixed(1)}pt まで縮小される（${T.diagram.minLabelSize}pt まで）`, "図を分割するか、段階表示にする"));
   }
   return r.elements;
+}
+
+/** visual.icons は、アイコンを横に並べた図として描く */
+function iconsAsDiagram(icons: { icon: string; label?: string }[]): Diagram {
+  return Diagram.parse({ nodes: icons.map((ic, i) => ({ id: `i${i}`, icon: ic.icon, ...(ic.label ? { label: ic.label } : {}), style: "plain", position: { row: 0, col: i } })) });
 }
 
 function resolve(base: string, src: string) {

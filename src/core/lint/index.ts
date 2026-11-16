@@ -40,6 +40,7 @@ export const severities: Record<string, Severity> = {
   L050: "error",
   L051: "error",
   L060: "warn",
+  L061: "error",
   L070: "warn",
 };
 

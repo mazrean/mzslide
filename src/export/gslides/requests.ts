@@ -32,7 +32,7 @@ function props(pageId: string, x: number, y: number, w: number, h: number, sx = 
 }
 
 function shapeReqs(pageId: string, id: string, e: ShapeEl): Req[] {
-  const shapeType = e.shape === "ellipse" ? "ELLIPSE" : e.shape === "roundRect" ? "ROUND_RECTANGLE" : "RECTANGLE";
+  const shapeType = ({ ellipse: "ELLIPSE", roundRect: "ROUND_RECTANGLE", rect: "RECTANGLE", downArrow: "DOWN_ARROW", rightArrow: "RIGHT_ARROW", triangle: "TRIANGLE" } as const)[e.shape];
   return [
     { createShape: { objectId: id, shapeType, elementProperties: props(pageId, e.x, e.y, e.w, e.h) } },
     {
@@ -202,7 +202,7 @@ function flowBlocks(els: ReturnType<typeof flatten>): Map<string, { first: TextE
       x: e.x,
       cy: e.y + e.h / 2,
       ...(e.flow.level ? { level: e.flow.level } : {}),
-      ...(m ? { marker: { x: m.x, size: m.w, color: m.fill ?? m.stroke?.color ?? "#000000", shape: m.shape } } : {}),
+      ...(m ? { marker: { x: m.x, size: m.w, color: m.fill ?? m.stroke?.color ?? "#000000", shape: m.shape as "rect" | "roundRect" | "ellipse" } } : {}),
     });
   }
   return out;

@@ -39,8 +39,17 @@ function shape(e: ShapeEl): string {
   const sw = e.stroke?.width ?? 0;
   const pad = sw;
   const common = `fill="${e.fill ?? "none"}"${e.stroke ? ` stroke="${e.stroke.color}" stroke-width="${sw}"${e.stroke.dashed ? ` stroke-dasharray="${sw * 3} ${sw * 2}"` : ""}` : ""}`;
-  const inner =
-    e.shape === "ellipse"
+  const W = e.w;
+  const H = e.h;
+  // 太い矢印（Slides の DOWN_ARROW / RIGHT_ARROW の既定の比率: 軸の太さ 50%、頭の長さ = 短辺 × 0.5）
+  const poly: Record<string, string> = {
+    downArrow: `${W * 0.25},0 ${W * 0.75},0 ${W * 0.75},${H - Math.min(W, H) * 0.5} ${W},${H - Math.min(W, H) * 0.5} ${W / 2},${H} 0,${H - Math.min(W, H) * 0.5} ${W * 0.25},${H - Math.min(W, H) * 0.5}`,
+    rightArrow: `0,${H * 0.25} ${W - Math.min(W, H) * 0.5},${H * 0.25} ${W - Math.min(W, H) * 0.5},0 ${W},${H / 2} ${W - Math.min(W, H) * 0.5},${H} ${W - Math.min(W, H) * 0.5},${H * 0.75} 0,${H * 0.75}`,
+    triangle: `${W / 2},0 ${W},${H} 0,${H}`,
+  };
+  const inner = poly[e.shape]
+    ? `<polygon transform="translate(${pad} ${pad})" points="${poly[e.shape]}" ${common}/>`
+    : e.shape === "ellipse"
       ? `<ellipse cx="${pad + e.w / 2}" cy="${pad + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" ${common}/>`
       : `<rect x="${pad}" y="${pad}" width="${e.w}" height="${e.h}"${e.shape === "roundRect" ? ` rx="${Math.min(e.w, e.h) * diagram.roundRatio}"` : ""} ${common}/>`;
   return `<svg class="g" data-id="${esc(e.id)}" style="left:${n(e.x - pad)};top:${n(e.y - pad)}" width="${n(e.w + pad * 2)}" height="${n(e.h + pad * 2)}" viewBox="0 0 ${e.w + pad * 2} ${e.h + pad * 2}">${inner}</svg>`;
