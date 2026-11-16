@@ -41,6 +41,25 @@ ai:
 
 GUI を使う前に `pnpm build:web` で画面をビルドする（開発中は `pnpm dev`）。
 
+## アイコン
+
+図のノードの `icon` には Iconify の ID（例: `mdi:server`）を書く。使う前に素材集（`~/.config/mzslide/icons/`）に取り込む。
+
+```sh
+pnpm mzslide icons search server database   # 探す（許可したライセンスのみ）
+pnpm mzslide icons fetch path/to/talk-dir   # Deck で使うアイコンを取り込む
+```
+
+AI の生成と GUI の差し替えでは、自動で取り込む。
+
+## Claude Code から使う（MCP）
+
+```sh
+claude mcp add mzslide -- /path/to/mzslide/node_modules/.bin/tsx /path/to/mzslide/src/cli/index.ts mcp /path/to/talk-dir
+```
+
+`get_outline`・`upsert_slide`・`render_slide`・`search_icons`・`sync_outline` などのツールが使える（GUI・generate と同じもの）。
+
 ## Google スライド書き出しの準備
 
 1. [Google Cloud Console](https://console.cloud.google.com/) でプロジェクトを作り、**Google Slides API** と **Google Drive API** を有効にする。

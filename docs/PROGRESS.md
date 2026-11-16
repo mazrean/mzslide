@@ -35,6 +35,15 @@
 - [ ] アイコンの差し替え（アイコンの描画が M4 のため、M4 で入れる）
 - [ ] ユーザーが触って確かめる
 
-## M4: 作図・アイコン・コードの強化 — 未着手
+## M4: 作図・アイコン・コードの強化 — 実装済み・ユーザーの判断待ち
 
-- 既知の問題: 図のノードが小さく、上に寄る。線のラベルが矢印に重なる（M2 の生成物で見えた）
+- [x] 図 DSL: グループ（線の端にもなる）、吹き出し、アイコン付きノード（文字の左 / plain なら上にアイコン・下にラベル）、`style: code`、太い矢印（`kind: block`）、`route: elbow`、`arrow: false`、往復の線のずらし、`labelColor`、0.5 刻みの `position`
+- [x] 段階表示: node / edge / group / callout
+- [x] アイコン: Iconify の検索（許可したライセンスのみ）、素材集（`~/.config/mzslide/icons/`）への取り込み、色を塗り直した PNG（resvg）。lint L060（ライセンス未記録）・L061（素材集にない、error）
+- [x] コード: shiki（github-light）で色付け、注釈ラベルをコードの左に、余裕があれば 18pt まで拡大
+- [x] AI: `search_icons` ツール。使うアイコンは保存の前に取り込む（ライセンスがだめなら保存しない）
+- [x] MCP サーバ（`mzslide mcp <dir>`、Claude Code 用）。ツールは generate と共有し、`sync_outline` を足した
+- [x] GUI: プロパティでアイコンの差し替え（M3 の残り）
+- [x] 既知の問題の修正: 小さい図は拡大して縦も中央に。線のラベルがノードに重ならないよう、ノードの間隔を広げる
+- [x] 受け入れ（機械で確かめた分）: `fixtures/m4/deck.yaml` で 3 枚（Kessoku の注釈付きコード、kanata の構成図、mTLS の比較）を作り、lint は error なし。Google スライドにも書き出して、プレビューとほぼ同じ見た目になることを確かめた（確認後に削除）。元資料との違いは docs/DECISIONS.md
+- [ ] 受け入れ（ユーザーの判断）: 「再現できている」か — 比べた画像は `pnpm mzslide build fixtures/m4`（アイコンは先に `pnpm mzslide icons fetch fixtures/m4`）
