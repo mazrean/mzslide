@@ -125,7 +125,9 @@ export function buildSkeleton(o: Outline, opts: SkeletonOptions = {}): Deck {
 
   function summarySlide(o: Outline, c: Chapter, id: string): Slide {
     // まとめの章に項目があればそれを、なければ各章の名前を並べる（中身は生成で作る）
-    const src = c.items.length ? c.items.map((i) => i.text) : o.chapters.filter((x) => !isSummaryChapter(x)).map((x) => x.title);
+    // 章が まとめ だけなら、前置きの項目を並べる
+    const titles = o.chapters.filter((x) => !isSummaryChapter(x)).map((x) => x.title);
+    const src = c.items.length ? c.items.map((i) => i.text) : titles.length ? titles : o.preamble.map((i) => i.text);
     return { id, type: "summary", outlineRef: c.id, title: "まとめ", bullets: bulletsOf(src, L.summary.items) };
   }
 

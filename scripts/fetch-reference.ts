@@ -6,6 +6,10 @@ import path from "node:path";
 
 const SOURCES: Record<string, string> = {
   godebug: "https://speakerdeck.com/mazrean/go127party",
+  // M2 のパターン集・評価用（SPEC 付録 B）
+  gocon2026: "https://speakerdeck.com/mazrean/gocon2026-timetable",
+  k8s: "https://speakerdeck.com/mazrean/n-study202609",
+  anime: "https://speakerdeck.com/mazrean/engineers-anime-2026",
 };
 
 async function main() {
