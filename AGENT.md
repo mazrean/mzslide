@@ -28,18 +28,21 @@ mazrean の登壇スライドを「本人のアウトライン」から AI ネ�
 pnpm install && pnpm exec playwright install chromium
 pnpm test                                   # 単体テスト + batchUpdate スナップショット
 pnpm typecheck
-pnpm mzslide build <deckDir>                # PNG レンダリング（はみ出し検出 L020 つき）→ <deckDir>/out/
+pnpm mzslide skeleton <dir>                 # talk.md → スケルトン deck.yaml（構造だけ）
+pnpm mzslide lint <dir> [--render]          # lint（--render ではみ出し L020 も）
+pnpm mzslide build <deckDir>                # PNG レンダリング（lint・はみ出し検出つき）→ <deckDir>/out/
 pnpm mzslide ir <deckDir>                   # LayoutIR を JSON で出力
 pnpm mzslide auth                           # Google OAuth（初回のみ、ブラウザ）
-pnpm mzslide export <deckDir> --thumbnails  # Google スライドへ書き出し + サムネイルを out/gslides/ に保存
+pnpm mzslide export <deckDir> --thumbnails  # Google スライドへ書き出し（error があれば止まる）+ サムネイルを out/gslides/ に保存
 pnpm tsx scripts/compare.ts <deckDir> --diff  # 元資料・プレビュー・Google スライドの比較画像 → out/compare/
 pnpm fetch:reference [name]                 # 元スライド画像を SpeakerDeck から取得
-# 未実装（M1 以降）: pnpm dev / pnpm test:visual / mzslide review / generate
+# 未実装（M2 以降）: pnpm dev / pnpm test:visual / mzslide review / generate
 ```
 
 ## 作業の進め方
 
 - `docs/SPEC.md` の「13. マイルストーン」の順に実装する。各マイルストーンの受け入れ条件を満たしてから次へ進む。
+- 進み具合は `docs/PROGRESS.md` のチェックリストに書く（作業のたびに更新する）。
 - 見た目に関わる変更をしたら、必ず `pnpm mzslide build fixtures/godebug` で PNG を出力し、画像を自分で開いて確認する。`fixtures/godebug/reference/` の元スライド画像があれば並べて比較する。
 - デザイントークン（色・座標・サイズ）は `src/core/layout/tokens.ts` 以外にハードコードしない。
 - 仕様の不明点・推測で決めた点は `docs/DECISIONS.md` に追記する（日付・判断・理由）。

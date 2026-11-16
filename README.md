@@ -14,6 +14,8 @@ pnpm exec playwright install chromium   # PNG 化に使う（カラー絵文字�
 ## 使い方
 
 ```sh
+pnpm mzslide skeleton fixtures/godebug --out /tmp/deck.yaml  # talk.md からスケルトン Deck
+pnpm mzslide lint fixtures/godebug --render     # lint（はみ出し検出つき）
 pnpm mzslide build fixtures/godebug              # PNG を fixtures/godebug/out/ に出力（はみ出し検出つき）
 pnpm mzslide ir fixtures/godebug                 # LayoutIR を JSON で出力
 pnpm mzslide auth                                # Google の認可（初回のみ）
@@ -41,3 +43,25 @@ pnpm test
 ## fixture の参照画像
 
 `fixtures/*/reference/`（元スライド画像）、元の `.pptx`、`assets/` はリポジトリに含めない。参照画像は `pnpm fetch:reference` で SpeakerDeck から取得する。`fixtures/godebug/assets/` の画像は元の .pptx の `ppt/media/` から取り出す（`image2.png` → `cat.png`、`image8.png` → `issue-76163.png`、`image9.png` → `godebugs-table.png`、`image6.png` → `removed-table.png`）。
+
+## アウトライン（talk.md）
+
+```markdown
+---
+title: Go 1.27からのGODEBUG
+event: Go 1.27 リリースパーティ
+promo:
+  - { title: "宣伝: ...", bullets: [...], url: https://... }
+---
+
+- 問い: GODEBUG知っている？          # 最初の章より前は「前置き」（目次の前に置く）
+
+# GODEBUGとは                         # 章。2 つ以上あれば章ごとに目次が入る
+- 問い: 壊れないか？ → 壊れるときは壊れる
+- 例: k8sでは年1くらいGo起因の破壊的変更
+  - 1.17: net.ParseIPで先頭0付きアドレス拒否   # 子項目は補足材料
+
+# まとめ                              # 本文は空でよい
+```
+
+ラベル（`問い` `主張` `説明` `例` `比較` `手順` `問題` `解決` `手応え` `画面` `まとめ`）でスライドの型が決まる。ラベルなしは `説明`。
