@@ -9,3 +9,4 @@ token*.json
 fixtures/*/*.pptx
 *:Zone.Identifier
 fixtures/*/assets/
+web/dist/

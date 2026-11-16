@@ -23,6 +23,7 @@ const usage = `usage:
                                                      AI でスライドを生成（talk.md → deck.yaml）
   mzslide review <dir|deck.yaml> [--only <slideId,...>] [--write]
                                                      3 秒テスト（結果は evals/ に保存。--write で deck.yaml にも）
+  mzslide gui <dir> [--port 5174]                   GUI を開く（http://127.0.0.1:5174。空のディレクトリなら雛形を作る）
   mzslide auth                                       Google OAuth（ブラウザでログイン）
   mzslide export <dir|deck.yaml> [--new] [--thumbnails]
                                                      Google スライドへ書き出し（error があれば書き出さない）
@@ -44,6 +45,7 @@ async function main() {
       write: { type: "boolean" },
       "no-review": { type: "boolean" },
       name: { type: "string" },
+      port: { type: "string" },
     },
   });
   switch (cmd) {
@@ -99,6 +101,14 @@ async function main() {
       const { reviewDeck } = await import("../agent/run-review.js");
       const { summary, file } = await reviewDeck(positionals[0] ?? die("dir が必要"), { only: values.only?.split(","), write: !!values.write, evalName: values.name });
       console.log(`3 秒テスト: ${summary.passed}/${summary.total} 合格（${(summary.rate * 100).toFixed(0)}%）推定 $${summary.costUsd.toFixed(3)} → ${file}`);
+      return;
+    }
+    case "gui": {
+      const dir = positionals[0] ?? die("dir が必要");
+      const { startServer } = await import("../server/index.js");
+      const port = values.port ? Number(values.port) : 5174;
+      const { url } = await startServer({ dir, port });
+      console.log(`GUI: ${url}`);
       return;
     }
     case "auth": {
