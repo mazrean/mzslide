@@ -1,0 +1,34 @@
+{
+  "name": "mzslide",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "mzslide": "./bin/mzslide.js"
+  },
+  "scripts": {
+    "mzslide": "tsx src/cli/index.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "fetch:reference": "tsx scripts/fetch-reference.ts"
+  },
+  "dependencies": {
+    "@fontsource/arimo": "^5.3.0",
+    "@fontsource/noto-sans-jp": "^5.3.1",
+    "@fontsource/roboto-mono": "^5.3.0",
+    "elkjs": "^0.12.1",
+    "googleapis": "^190.0.0",
+    "playwright": "^1.65.1",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

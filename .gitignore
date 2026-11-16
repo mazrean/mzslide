@@ -1,0 +1,8 @@
+node_modules/
+out/
+*.log
+# 個人利用の参照画像（公開しない）。scripts/fetch-reference.ts で取得する
+fixtures/*/reference/
+# OAuth の秘密情報は ~/.config/mzslide/ に置く。念のため
+client_secret*.json
+token*.json
