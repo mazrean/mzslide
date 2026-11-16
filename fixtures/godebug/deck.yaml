@@ -13,16 +13,16 @@ slides:
   - { id: s02, type: profile, outlineRef: meta }
   - id: s03
     type: inverse
-    outlineRef: "c0.i0"
+    outlineRef: "p.i0"
     lines: [ "GODEBUG知っている✋" ]
   - id: s04
     type: inverse
-    outlineRef: "c0.i1"
+    outlineRef: "p.i1"
     lines: [ "1.27でGODEBUGフラグが", "いくつか消えるのに気が付いた✋" ]
   - { id: s05, type: agenda, outlineRef: "c0", current: 1 }
   - id: s06
     type: content
-    outlineRef: "c0.i2"
+    outlineRef: "c0.i0"
     title: Go 1の後方互換性
     transition: まず前提として
     notes: |-
@@ -36,17 +36,17 @@ slides:
         children: [ セキュリティ上の問題・コンパイラバグ, 過去にも複数回発生 ]
   - id: s07
     type: inverse
-    outlineRef: "c0.i3"
+    outlineRef: "c0.i1"
     lines: [ "Q. バージョン更新で絶対に壊れないか？", "A. 壊れるときは壊れる" ]
     steps:
       - {}
       - reveal: [ "line:2" ]
   - id: s09
     type: content
-    outlineRef: "c0.i4"
+    outlineRef: "c0.i2"
     title: Kubernetesの事例
     lead: "**毎年1つ**程度、**Go起因**の**破壊的変更**が発生"
-    lintOverride: [ L011, L012 ]
+    lintOverride: [ L011, L012, L013 ]
     bullets:
       - text: "1.17: net.ParseIPで先頭0付きアドレス拒否"
         children:
@@ -57,7 +57,7 @@ slides:
         children: [ リリースノートでユーザーへ警告して対応 ]
   - id: s10
     type: content
-    outlineRef: "c0.i5"
+    outlineRef: "c0.i3"
     title: GODEBUGによる後方互換性拡張
     lead: "1.21 以降、GODEBUGで**挙動を戻せる**ように"
     lintOverride: [ L012 ]
@@ -181,7 +181,7 @@ slides:
   - id: s24
     type: summary
     outlineRef: "c3"
-    lintOverride: [ L013 ]
+    lintOverride: [ L013, L012 ]
     bullets:
       - "**後方互換性**のため**GODEBUGフラグ**がある"
       - text: "GODEBUGフラグの**削除ルール**が決まった"
@@ -194,7 +194,7 @@ slides:
         children: [ "特に**環境変数**で設定している場合は注意" ]
   - id: s25
     type: promo
-    outlineRef: promo
+    outlineRef: promo.0
     title: "宣伝2: DeNA.go ~ 1.27 Deep Dive ~"
     lead: "Go 1.27を**ワイワイ話して**深掘る(Not LT)"
     bullets:
