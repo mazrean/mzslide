@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import type { slides_v1 } from "googleapis";
 import { flatten, type DeckIR, type ImageEl, type LineEl, type ShapeEl, type SlideIR, type TextEl } from "../../core/layout/ir.js";
 import { font } from "../../core/layout/tokens.js";
+import { flowReqs, rgb, type FlowBlock } from "./flow.js";
 import { gslides as G } from "./tokens.js";
 
 type Req = slides_v1.Schema$Request;
@@ -21,15 +22,6 @@ export function objectId(...parts: string[]): string {
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
 const pt = (v: number) => ({ magnitude: r3(v), unit: "PT" });
-
-function rgb(hex: string): slides_v1.Schema$RgbColor {
-  const h = hex.replace("#", "");
-  return {
-    red: r3(parseInt(h.slice(0, 2), 16) / 255),
-    green: r3(parseInt(h.slice(2, 4), 16) / 255),
-    blue: r3(parseInt(h.slice(4, 6), 16) / 255),
-  };
-}
 
 function props(pageId: string, x: number, y: number, w: number, h: number, sx = 1, sy = 1): slides_v1.Schema$PageElementProperties {
   return {
@@ -173,14 +165,47 @@ export function slideRequests(s: SlideIR, index: number, urls: Map<string, strin
       },
     },
   ];
-  for (const e of flatten(s.elements)) {
+  const els = flatten(s.elements);
+  const blocks = flowBlocks(els);
+  for (const e of els) {
     const id = objectId(s.id, e.id);
+    if (e.kind === "shape" && e.flow) continue; // 記号はネイティブの箇条書きで描く
+    if (e.kind === "text" && e.flow) {
+      // ブロックの最初の行の位置で、ブロック全体を 1 つの箱として出す
+      const b = blocks.get(e.flow.block);
+      if (b && b.first === e) reqs.push(...flowReqs(pageId, objectId(s.id, e.flow.block), b.block));
+      continue;
+    }
     if (e.kind === "shape") reqs.push(...shapeReqs(pageId, id, e));
     else if (e.kind === "text") reqs.push(...textReqs(pageId, id, e));
     else if (e.kind === "line") reqs.push(...lineReqs(pageId, id, e));
     else if (e.kind === "image") reqs.push(...imageReqs(pageId, id, e, urls));
   }
   return reqs;
+}
+
+/** 本文ブロックの行（段階表示を適用した後の、見えている行だけ）を集める */
+function flowBlocks(els: ReturnType<typeof flatten>): Map<string, { first: TextEl; block: FlowBlock }> {
+  const markers = new Map<string, ShapeEl>();
+  for (const e of els) if (e.kind === "shape" && e.flow) markers.set(e.id, e);
+  const out = new Map<string, { first: TextEl; block: FlowBlock }>();
+  for (const e of els) {
+    if (e.kind !== "text" || !e.flow) continue;
+    let b = out.get(e.flow.block);
+    if (!b) out.set(e.flow.block, (b = { first: e, block: { paras: [], right: e.x + e.w } }));
+    const m = e.flow.marker ? markers.get(e.flow.marker) : undefined;
+    const p = e.paragraphs[0];
+    if (!p) continue;
+    b.block.right = Math.max(b.block.right, e.x + e.w);
+    b.block.paras.push({
+      runs: p.runs,
+      x: e.x,
+      cy: e.y + e.h / 2,
+      ...(e.flow.level ? { level: e.flow.level } : {}),
+      ...(m ? { marker: { x: m.x, size: m.w, color: m.fill ?? m.stroke?.color ?? "#000000", shape: m.shape } } : {}),
+    });
+  }
+  return out;
 }
 
 /** 全スライド分。返り値はスライドごとのリクエスト列（呼び出し側で batch に分ける） */
