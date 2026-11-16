@@ -16,6 +16,11 @@ export const gslides = {
      */
     lineRatio: 1.117,
     linePad: 1.6,
+    /** 本文ブロックの行間（%）。手作業のスライドと同じ 1.2 行。プレビューとの差だけ段落前の間隔で埋める */
+    lineSpacing: 120,
+    /** 行間 120% の行送り = advanceRatio × 文字サイズ + advancePad（pt）。実測: 24pt → 34.52、18pt → 26.23 */
+    advanceRatio: 1.382,
+    advancePad: 1.36,
     /** 上揃えの箱で、1 行目がプレビューより下に出る分の補正（pt, 実測で 3.8〜5.2、平均 4.3） */
     dy: -4.3,
   },

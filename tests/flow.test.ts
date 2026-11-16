@@ -79,9 +79,14 @@ describe("flowReqs", () => {
   it("段落前の間隔で、行の中心をプレビューにそろえる", () => {
     const ps = of(reqs, "updateParagraphStyle").map((r) => r.style!);
     const h = (s: number) => s * G.flow.lineRatio + G.flow.linePad;
+    const adv = (s: number) => s * G.flow.advanceRatio + G.flow.advancePad;
     expect(ps[0]!.spaceAbove!.magnitude).toBe(0);
-    expect(ps[1]!.spaceAbove!.magnitude).toBeCloseTo(123.65 - 76.75 - h(24) / 2 - h(24) / 2, 2);
-    expect(ps[2]!.spaceAbove!.magnitude).toBeCloseTo(154.4 - 123.65 - h(24) / 2 - h(18) / 2, 2);
+    // リード文 → 1 段目: 上端の差 − リード文の行送り
+    expect(ps[1]!.spaceAbove!.magnitude).toBeCloseTo(123.65 - h(24) / 2 - (76.75 - h(24) / 2) - adv(24), 2);
+    // 1 段目 → 2 段目は行送りのほうが大きく、負になるので 0
+    expect(154.4 - h(18) / 2 - (123.65 - h(24) / 2) - adv(24)).toBeLessThan(0);
+    expect(ps[2]!.spaceAbove!.magnitude).toBe(0);
+    expect(ps.every((s) => s.lineSpacing === G.flow.lineSpacing)).toBe(true);
     expect(ps.every((s) => s.spacingMode === "NEVER_COLLAPSE")).toBe(true);
     // 字下げ: 記号の右端 + gap、本文は x
     expect(ps[1]!.indentFirstLine!.magnitude).toBeCloseTo(112.6 + 10.5 + G.bullet.gap - 107.1, 2);

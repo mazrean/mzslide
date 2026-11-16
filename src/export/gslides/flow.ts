@@ -35,9 +35,16 @@ export function rgb(hex: string): slides_v1.Schema$RgbColor {
   };
 }
 
-/** Slides の 1 行の高さ（行間 100%）。段落内の最大の文字サイズで決まる */
+const maxSize = (p: FlowPara) => Math.max(...p.runs.map((r) => r.size));
+
+/** Slides の 1 行の高さ（行間 100%）。段落内の最大の文字サイズで決まる。1 行目の文字の位置はこれで決まる */
 export function slidesLineHeight(p: FlowPara): number {
-  return Math.max(...p.runs.map((r) => r.size)) * G.flow.lineRatio + G.flow.linePad;
+  return maxSize(p) * G.flow.lineRatio + G.flow.linePad;
+}
+
+/** 行間 G.flow.lineSpacing のときの行送り。増えた分は行の下に付く（1 行目の位置は行間によらない） */
+export function slidesLineAdvance(p: FlowPara): number {
+  return maxSize(p) * G.flow.advanceRatio + G.flow.advancePad;
 }
 
 const tabs = (level?: 1 | 2) => (level ? "\t".repeat(G.bullet.tabs[level]) : "");
@@ -61,7 +68,7 @@ export function flowReqs(pageId: string, id: string, b: FlowBlock): Req[] {
   const contentX = Math.min(...ps.map((p) => Math.min(p.x, p.marker?.x ?? p.x)));
   const hs = ps.map(slidesLineHeight);
   const top = ps[0]!.cy - hs[0]! / 2 + G.flow.dy;
-  const bottom = ps.at(-1)!.cy + hs.at(-1)! / 2 + G.flow.dy;
+  const bottom = ps.at(-1)!.cy - hs.at(-1)! / 2 + slidesLineAdvance(ps.at(-1)!) + G.flow.dy;
   const reqs: Req[] = [
     {
       createShape: {
@@ -110,14 +117,15 @@ export function flowReqs(pageId: string, id: string, b: FlowBlock): Req[] {
     for (const [a, z, r] of splitRuns(start, p.runs, !!p.level, end)) reqs.push(textStyle(id, a, z, r));
     const indentStart = p.x - contentX;
     const indentFirst = p.marker ? p.marker.x + p.marker.size + G.bullet.gap - contentX : indentStart;
-    const spaceAbove = k === 0 ? 0 : ps[k]!.cy - ps[k - 1]!.cy - hs[k - 1]! / 2 - hs[k]! / 2;
+    // 行 k の上端 = 行 k-1 の上端 + 行送り + 段落前の間隔。上端は「中心 − 100% の行の高さ / 2」
+    const spaceAbove = k === 0 ? 0 : ps[k]!.cy - hs[k]! / 2 - (ps[k - 1]!.cy - hs[k - 1]! / 2) - slidesLineAdvance(ps[k - 1]!);
     reqs.push({
       updateParagraphStyle: {
         objectId: id,
         textRange: { type: "FIXED_RANGE", startIndex: start, endIndex: Math.max(end, start + 1) },
         style: {
           alignment: "START",
-          lineSpacing: G.lineSpacing,
+          lineSpacing: G.flow.lineSpacing,
           spaceAbove: pt(Math.max(0, spaceAbove)),
           spaceBelow: pt(0),
           indentStart: pt(indentStart),
