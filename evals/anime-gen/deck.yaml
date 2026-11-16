@@ -1,0 +1,286 @@
+# mzslide が管理する Deck（手で編集してもよい）
+meta:
+  title: 瑠璃の宝石に学ぶ技術の声の聴き方
+  event: 【劇場版】アニメから得た学びを発表会2026
+  author: "@mazrean"
+  outlineHash: 5e1d79df
+  chapters:
+    - まとめ
+  profile: ../../../godebug/profile.yaml
+slides:
+  - id: title
+    type: title
+    outlineRef: meta
+  - id: profile
+    type: profile
+    outlineRef: meta
+  - id: s_359f2ec4
+    type: inverse
+    outlineRef: p.i0
+    lines:
+      - 瑠璃の宝石、ご存じですか？
+    notes: まず最初に皆さんに質問です。瑠璃の宝石、ご存じですか？ 観たことがある方、読んだことがある方はどれくらいいらっしゃるでしょうか。
+    source: 359f2ec4
+    review:
+      pass: true
+      perceived: 「瑠璃の宝石」を知っているかと聴衆に問いかけている。
+      reason: 聴衆は「瑠璃の宝石を知っているか」という問いかけとして受け取っており、意図した主張と一致している。問いかけのスライドは問いが伝われば合格という基準も満たす。
+      at: 2026-11-16T18:37:43.397Z
+  - id: s_aea390bc
+    type: content
+    outlineRef: p.i1
+    title: どんな作品か
+    lead: 瑠璃が**鉱物採集**に目覚めていく物語
+    bullets:
+      - きっかけは「宝石が好き」
+      - アニメは**サファイア編**が中心
+    notes: 瑠璃の宝石は、主人公の瑠璃が鉱物採集に目覚めていく物語です。最初は「宝石が好き」という気持ちがきっかけで、そこから鉱物採集を始めていきます。アニメでは、サファイア編が中心に描かれています。
+    variants:
+      - rationale: 「宝石が好き」→鉱物採集という変化を流れとして見せる案
+        type: diagram
+        title: どんな作品か
+        lead: 瑠璃が**鉱物採集**に目覚めていく物語
+        diagram:
+          direction: right
+          nodes:
+            - id: like
+              label: 「宝石が好き」
+              style: box-gray
+            - id: collect
+              label: 鉱物採集
+              style: box-navy
+            - id: sapphire
+              label: サファイア編（アニメの中心）
+              style: plain
+          edges:
+            - from: like
+              to: collect
+              label: 目覚める
+            - from: collect
+              to: sapphire
+              dashed: true
+          groups: []
+          callouts: []
+    source: aea390bc
+    review:
+      pass: true
+      perceived: 瑠璃が鉱物採集に目覚めていく物語という作品紹介で、きっかけは宝石好き、アニメはサファイア編が中心。
+      reason: 聴衆の受け取った主張は「瑠璃が鉱物採集に目覚めていく物語」で、意図した主張と中身で一致している。作品名の記載がないこと、サファイア編の範囲、瑠璃が誰かといった点は補足的な情報で、主張の理解には必須ではない。
+      at: 2026-11-16T18:37:50.745Z
+  - id: s_8110d9eb
+    type: content
+    outlineRef: p.i2
+    title: 11話「自然の声」
+    lead: "**母岩**から**産地の成り立ち**を知る"
+    bullets:
+      - 母岩から鉱物のでき方が分かる
+      - 題材はサファイアの母岩
+    transition: その中でも
+    notes: 今日取り上げるのは11話です。11話は「自然の声」を聴いて、産地の成り立ちを知るというお話です。鉱物は「母岩」を見ると、どうやってできたのかが分かります。作中では、サファイアの母岩から、その産地の成り立ちを調べていきます。
+    variants:
+      - rationale: 母岩→でき方→成り立ちの推論の流れを図で見せる案
+        type: diagram
+        title: 11話「自然の声」
+        lead: "**母岩**から**産地の成り立ち**を知る"
+        diagram:
+          direction: right
+          nodes:
+            - id: rock
+              label: サファイアの母岩
+              style: box-navy
+            - id: how
+              label: 鉱物のでき方
+              style: box-gray
+            - id: origin
+              label: 産地の成り立ち
+              style: fill-navy
+          edges:
+            - from: rock
+              to: how
+              label: 分かる
+            - from: how
+              to: origin
+          groups: []
+          callouts: []
+    source: 8110d9eb
+    review:
+      pass: true
+      perceived: 母岩を知ると鉱物のでき方と産地の成り立ちが分かり、題材はサファイアの母岩である。
+      reason: 受け取った主張「母岩を知ると鉱物のでき方と産地の成り立ちが分かる」は、意図した「母岩から産地の成り立ちを知る」と中身で一致している。サファイアが題材という点は補足の範囲で、作品名が分からなくても主張の理解には影響しない。
+      at: 2026-11-16T18:38:12.900Z
+  - id: s_ec8b65d5
+    type: diagram
+    outlineRef: p.i3
+    steps:
+      - hide:
+          - node:notice
+          - node:split
+          - edge:basic->notice
+          - edge:notice->split
+      - reveal:
+          - node:notice
+          - edge:basic->notice
+      - reveal:
+          - node:split
+          - edge:notice->split
+    title: 正しい成り立ちを知るまで
+    lead: 実は**2つの成り立ち**の石が混在
+    diagram:
+      direction: right
+      nodes:
+        - id: basic
+          label: "基本: 1つの産地と考える"
+          style: box-gray
+        - id: notice
+          label: "気づき: 大きさの違う2種類"
+          style: box-gray
+        - id: split
+          label: "切り分け: 双方の母岩を発見"
+          style: box-navy
+      edges:
+        - from: basic
+          to: notice
+        - from: notice
+          to: split
+      groups: []
+      callouts: []
+    transition: では
+    notes: 瑠璃たちが正しい成り立ちにたどり着くまでの手順を見てみます。結論から言うと、実はその産地には 2 つの成り立ちの石が混在していました。まず基本として、最初は 1 つの産地、つまり 1 つの成り立ちだと考えて調べ始めます。ところが調べていくうちに、大きさの異なる 2 種類の石があることに気づきます。そこで切り分けです。それぞれの母岩を見つけることで、双方の成り立ちを知ることができました。
+    variants:
+      - rationale: 図ではなく箇条書きで3段階を順に出す案
+        steps:
+          - hide:
+              - bullet:2
+              - bullet:3
+          - reveal:
+              - bullet:2
+          - reveal:
+              - bullet:3
+        type: content
+        title: 正しい成り立ちを知るまで
+        lead: 実は**2つの成り立ち**の石が混在
+        bullets:
+          - "基本: 1つの産地と考える"
+          - "気づき: 大きさの違う2種類"
+          - "切り分け: 双方の母岩を発見"
+    source: ec8b65d5
+    review:
+      pass: true
+      perceived: 実際には成り立ちの異なる2種類の石が混在しており、それを母岩の違いで切り分けることで正しい成り立ちが分かる。
+      reason: 聴衆は「成り立ちの異なる2種類の石が混在している」という意図した主張を中身で正しく受け取っている。読まないと分からない要素は補足の細部（大きさの基準や母岩の中身）に留まり、主張の理解には影響しない。
+      at: 2026-11-16T18:38:21.288Z
+  - id: s_682ea830
+    type: content
+    outlineRef: p.i4
+    title: 技術の声を聴く
+    lead: 調査の過程は**ブラックボックスの理解**そのもの
+    bullets:
+      - 鉱物の調査と同じ3ステップ
+    visual:
+      diagram:
+        direction: right
+        nodes:
+          - id: basic
+            label: 基本
+            style: box-gray
+          - id: notice
+            label: 気づき
+            style: box-gray
+          - id: split
+            label: 切り分け
+            style: box-gray
+        edges:
+          - from: basic
+            to: notice
+          - from: notice
+            to: split
+        groups: []
+        callouts: []
+    transition: つまり
+    notes: ここで言いたいのは、「技術の声を聴く」ということです。瑠璃たちがやった調査の過程は、まさにブラックボックスを理解していく過程そのものなんです。まず基本として、最初は 1 つのものだと考える。次に、違和感に気づく。そして最後に、それぞれを切り分けて正体を知る。この基本・気づき・切り分けの流れは、中身の見えない技術を理解するときにもそのまま使えます。
+    variants:
+      - rationale: 前スライドの手順を受けて、主張を強い言い切りで転換として見せる案
+        type: inverse
+        lines:
+          - 技術の声を聴く
+          - 調査はブラックボックスの理解
+    source: 682ea830
+    review:
+      pass: true
+      perceived: 調査の過程はブラックボックスの理解そのものであり、鉱物の調査と同じ「基本→気づき→切り分け」の3ステップで進む。
+      reason: 聴衆は「調査の過程はブラックボックスの理解そのもの」という主張を受け取れており、意図と中身で一致している。「基本→気づき→切り分け」は補足の範囲で、鉱物の調査との対応が読み取れなくても不合格にはならない。
+      at: 2026-11-16T18:38:47.580Z
+  - id: s_1d10ef53
+    type: content
+    outlineRef: p.i5
+    title: 技術の声が活きる場面
+    lead: "**ブラックボックス**を相手にするとき有用"
+    bullets:
+      - text: コードリーディング
+        children:
+          - 先に中が見えているとかなり楽
+      - text: クラウドインフラの問題特定
+        children:
+          - 中身はそうそう教えてもらえない
+    transition: では
+    notes: では、この「技術の声を聴く」はどんな場面で役に立つのか、例を2つ挙げます。1つ目はコードリーディングです。コードを読むとき、先に中で何が起きているかが見えていると、かなり楽になります。基本の振る舞いを掴み、違和感に気づき、切り分けていく、という流れがそのまま使えます。2つ目はクラウドインフラの問題特定です。クラウドの中身はそうそう教えてもらえません。まさにブラックボックスなので、外から見える振る舞い、つまり技術の声を聴いて成り立ちを推測していくことになります。
+    variants:
+      - rationale: 2つの場面を並べ、どちらも「声を聴く」に行き着く関係を図で見せる案
+        type: diagram
+        title: 技術の声が活きる場面
+        lead: "**ブラックボックス**を相手にするとき有用"
+        diagram:
+          direction: right
+          nodes:
+            - id: code
+              label: コードリーディング
+              style: box-gray
+              position:
+                row: 0
+                col: 0
+            - id: infra
+              label: クラウドインフラの問題特定
+              style: box-gray
+              position:
+                row: 1
+                col: 0
+            - id: voice
+              label: 技術の声を聴く
+              style: box-navy
+              position:
+                row: 0
+                col: 1
+          edges:
+            - from: code
+              to: voice
+              label: 先に中が見えると楽
+            - from: infra
+              to: voice
+              label: 中身は教えてもらえない
+          groups: []
+          callouts: []
+    source: 1d10ef53
+    review:
+      pass: true
+      perceived: 技術の声は、中身が見えないブラックボックスを相手にする場面で特に役立つ。
+      reason: 聴衆の受け取った主張「中身が見えないブラックボックスを相手にする場面で役立つ」は、意図した主張「ブラックボックスを相手にするとき有用」と中身が一致している。「ブラックボックス」が何を指すかは補足（コードリーディングとの対比）で分かる部分で、主張の理解には支障がない。
+      at: 2026-11-16T18:38:55.695Z
+  - id: s_5af6083e
+    type: summary
+    outlineRef: c0
+    rationale: 前回の指摘を受け、母岩・産地・2つの成り立ちなど作品の前提が要る語を外した。主張（技術の声を聴く＝ブラックボックスの理解）を1行目に置き、3ステップは2段目に小さく置いた
+    title: 持ち帰ってほしいこと
+    bullets:
+      - "**技術の声を聴く**＝**ブラックボックスの理解**"
+      - text: 手順は鉱物の調査と同じ
+        children:
+          - 基本 → 気づき → 切り分け
+      - コードリーディング・クラウド調査で有用
+    transition: 最後に
+    notes: 最後にまとめです。今日お伝えしたかったのは、技術の声を聴くことは、ブラックボックスを理解することそのものだ、ということです。瑠璃の宝石の11話では、母岩を手がかりにサファイアの産地の成り立ちを調べ、実は2つの成り立ちの石が混在していたことにたどり着きました。そのときの手順は、まず1つの産地だと考える「基本」、大きさの異なる2種類があることに気づく「気づき」、双方の母岩を見つける「切り分け」の3つでした。この流れは、中身の見えない技術を調べるときにもそのまま使えます。コードリーディングや、中身をそうそう教えてもらえないクラウドインフラの問題特定といった場面で、ぜひ技術の声に耳を傾けてみてください。ありがとうございました。
+    source: 5af6083e
+    review:
+      pass: true
+      perceived: 技術の声を聴くことはブラックボックスを理解することであり、その手順は鉱物調査と同じである。
+      reason: 中心の主張「技術の声を聴く＝ブラックボックスの理解」が正しく受け取られている。「手順は鉱物調査と同じ」も主張として拾えており、意図と一致している。鉱物調査の中身や手順の詳細、適用場面は補足にあたり、読めなくても不合格にしない。
+      at: 2026-11-16T18:39:54.014Z

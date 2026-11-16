@@ -1,0 +1,445 @@
+# mzslide が管理する Deck（手で編集してもよい）
+meta:
+  title: Go 1.27からのGODEBUG
+  event: Go 1.27 リリースパーティ
+  author: "@mazrean"
+  outlineHash: 16df83b3
+  chapters:
+    - GODEBUGとは
+    - GODEBUG削除ポリシー策定
+    - これからの注意点
+    - まとめ
+  profile: ../../profile.yaml
+slides:
+  - id: title
+    type: title
+    outlineRef: meta
+  - id: profile
+    type: profile
+    outlineRef: meta
+  - id: s_91ae0da6
+    type: inverse
+    outlineRef: p.i0
+    rationale: 答えはアウトラインにないので、Q./A.の2行ではなく問いかけ1行にする
+    lines:
+      - GODEBUG、ご存じですか？
+    notes: まず最初にお聞きしたいのですが、GODEBUG って知っていますか？知っている方、手を挙げてみてください。
+    source: 91ae0da6
+    review:
+      pass: true
+      perceived: GODEBUG（Go の機能を切り替える仕組み）を知っていますか、と問いかけている
+      reason: 受け取った主張が「GODEBUGを知っていますか」という問いかけで、意図した主張と一致している。問いかけのスライドは問いが伝われば合格で、GODEBUGの説明が画面にないことは問題にならない。
+      at: 2026-11-16T18:25:24.655Z
+  - id: s_0d280d55
+    type: inverse
+    outlineRef: p.i1
+    transition: では
+    lines:
+      - 1.27で**消える**GODEBUGフラグ
+      - 気付きました？
+    notes: Go 1.27 で、GODEBUG フラグがいくつか消えることに気が付きましたか？今日は、なぜフラグが消えるのか、そしてこれから何に気を付ければよいのかをお話しします。
+    source: 0d280d55
+    review:
+      pass: true
+      perceived: Go 1.27で、ある GODEBUG フラグが消えることに気付いていましたか？
+      reason: 受け取った主張「Go 1.27で GODEBUG フラグが消えることに気付いていたか」は、意図した「1.27で消える GODEBUG フラグ、気付きましたか？」と中身で一致している。問いかけのスライドであり問いが伝わっているため合格。どのフラグかは名称がないが、問いの理解には不要。
+      at: 2026-11-16T18:25:31.795Z
+  - id: agenda_1
+    type: agenda
+    outlineRef: c0
+    current: 1
+  - id: s_67240638
+    type: content
+    outlineRef: c0.i0
+    transition: まず
+    title: Go 1の後方互換性
+    lead: "**ソースコードレベル**の**後方互換性**を保障"
+    bullets:
+      - text: 新バージョンでもコンパイル・実行が可能
+      - text: 例外もある
+        children:
+          - セキュリティ上の問題・コンパイラバグ
+    notes: まず前提として、Go 1には後方互換性の約束があります。これはソースコードレベルで保障されていて、Go 1で書かれたコードは新しいバージョンのGoでもコンパイルが通り、正しく実行できる、というものです。ただし例外もあって、セキュリティ上の問題がある場合や、コンパイラのバグを直す場合には、この保障の外になります。
+    variants:
+      - rationale: 旧コードが新バージョンでも通る流れを図で見せる案
+        type: diagram
+        title: Go 1の後方互換性
+        lead: "**ソースコードレベル**の**後方互換性**を保障"
+        bullets: []
+        diagram:
+          direction: right
+          nodes:
+            - id: src
+              label: 既存のコード
+              style: box-gray
+            - id: build
+              label: コンパイル
+              style: box-navy
+            - id: run
+              label: 正しく実行
+              style: box-navy
+          edges:
+            - from: src
+              to: build
+              label: 新バージョン
+            - from: build
+              to: run
+          groups: []
+          callouts:
+            - target: run
+              text: "例外: セキュリティ・コンパイラバグ"
+    source: "67240638"
+    review:
+      pass: true
+      perceived: Go 1はソースコードレベルで後方互換性を保証しており、新バージョンでもコンパイル・実行できる。
+      reason: 聴衆は「Go 1はソースコードレベルで後方互換性を保証」という主張を受け取っており、意図した主張と中身が一致している。「ソースコードレベル」の限定も主張に含めて受け取られている。例外の具体的内容は補足なので読めなくても問題ない。
+      at: 2026-11-16T18:24:43.867Z
+  - id: s_4538e2eb
+    type: inverse
+    outlineRef: c0.i1
+    transition: でも
+    steps:
+      - {}
+      - reveal:
+          - line:2
+    lines:
+      - Q. 更新で絶対に壊れない？
+      - A. 壊れるときは壊れる
+    notes: Goのバージョンを上げても、絶対に壊れないのでしょうか？（間を置いて答えを出す）……答えは、壊れるときは壊れる、です。後方互換性は保障されていますが、例外もあるので、更新で動きが変わることは実際にあります。
+    source: 4538e2eb
+    review:
+      pass: true
+      perceived: 更新しても絶対に壊れないとは言えず、壊れるときは壊れるという回答を示している。
+      reason: 受け取った主張「更新しても絶対に壊れないとは言えず、壊れるときは壊れる」は意図した主張と中身で一致している。「更新」「壊れる」の対象がスライド上に明記されていないが、問いかけのスライドとして問いと答えは伝わっており、主張の理解に支障はない。
+      at: 2026-11-16T18:26:01.024Z
+  - id: s_eaafeae3
+    type: content
+    outlineRef: c0.i2
+    transition: 例えば
+    title: Kubernetesの事例
+    lead: "**年1回**ほどGo起因の**破壊的変更**"
+    bullets:
+      - "1.17: net.ParseIPで先頭0付きアドレス拒否"
+      - "1.15: SANsなし証明書CN fallback削除"
+    notes: 実際、Kubernetesでは年に1回くらいのペースで、Goが原因の破壊的変更が起きています。たとえばGo 1.17では、net.ParseIPが先頭に0が付いたIPアドレスを受け付けなくなりました。Go 1.15では、SANsを持たない証明書でCommon Nameにフォールバックする挙動が削除されました。どちらも、Goのバージョンを上げただけで動きが変わってしまった例です。
+    variants:
+      - rationale: バージョンごとに破壊的変更が起きる流れを年表風の図で見せる案
+        type: diagram
+        title: Kubernetesの事例
+        lead: "**年1回**ほどGo起因の**破壊的変更**"
+        diagram:
+          direction: right
+          nodes:
+            - id: v115
+              label: Go 1.15
+              style: box-navy
+            - id: v117
+              label: Go 1.17
+              style: box-navy
+          edges:
+            - from: v115
+              to: v117
+          groups: []
+          callouts:
+            - target: v115
+              text: SANsなし証明書CN fallback削除
+            - target: v117
+              text: net.ParseIPで先頭0付き拒否
+    source: eaafeae3
+    review:
+      pass: true
+      perceived: Kubernetesでは年1回ほどGo言語起因の破壊的変更が起きている
+      reason: 受け取った主張「Kubernetesでは年1回ほどGo起因の破壊的変更が起きている」は意図した主張と中身で一致している。「年1回」「Go起因」「破壊的変更」も主張として伝わっており、読まないと分からないのは補足の具体例（1.17/1.15の詳細）のみで、不合格の対象ではない。
+      at: 2026-11-16T18:26:08.398Z
+  - id: s_cbffa930
+    type: content
+    outlineRef: c0.i3
+    transition: そこで
+    title: GODEBUGによる旧挙動への切り替え
+    lead: Go 1.21から**GODEBUG**で**旧挙動**に戻せる
+    bullets:
+      - フラグを設定して切り替え
+      - 一度入れたフラグは**最低2年**維持
+    notes: こうした破壊的変更への解決策が GODEBUG です。Go 1.21 から、GODEBUG を使って旧挙動に戻せるようになりました。やり方はシンプルで、GODEBUG のフラグを設定するだけで新しい挙動と古い挙動を切り替えられます。また、一度入れたフラグは最低 2 年間は維持されることになっています。なので、バージョンを上げて壊れたとしても、ひとまずフラグで旧挙動に戻して時間を稼ぐことができます。
+    variants:
+      - rationale: フラグで新旧の挙動を切り替える様子を図で見せる案
+        type: diagram
+        title: GODEBUGによる旧挙動への切り替え
+        lead: Go 1.21から**GODEBUG**で**旧挙動**に戻せる
+        diagram:
+          direction: right
+          nodes:
+            - id: flag
+              label: GODEBUGフラグ
+              style: box-navy
+            - id: new
+              label: 新挙動
+              style: box-gray
+            - id: old
+              label: 旧挙動
+              style: box-orange
+          edges:
+            - from: flag
+              to: new
+              label: 既定
+            - from: flag
+              to: old
+              label: 設定で切り替え
+          groups: []
+          callouts:
+            - target: flag
+              text: 最低2年維持
+    source: cbffa930
+    review:
+      pass: true
+      perceived: Go 1.21以降はGODEBUGフラグで旧挙動に戻せ, そのフラグは最低2年維持される
+      reason: 受け取った主張は「GODEBUGフラグで旧挙動に戻せる」で、意図した主張と中身が一致している。「Go 1.21から」の版指定が読み込まないと分からない点は、主張の理解に必須ではなく、2年維持の補足まで受け取られているのも問題ない。
+      at: 2026-11-16T18:26:39.139Z
+  - id: agenda_2
+    type: agenda
+    outlineRef: c1
+    current: 2
+  - id: s_5ca7a9d6
+    type: content
+    outlineRef: c1.i0
+    transition: でも
+    title: 増えていくGODEBUGフラグ
+    lead: フラグが**53個**まで増加
+    bullets:
+      - Go Teamの**メンテナンス負担**が大きい
+    notes: ただ、この仕組みにも問題が出てきました。GODEBUGフラグは増える一方で、53個まで増えてしまいました。一度入れたフラグは維持し続ける必要があるので、これだけの数になるとGo Teamのメンテナンス負担がかなり大きくなっています。
+    variants:
+      - rationale: フラグの増加がGo Teamにのしかかる関係を図で見せる案
+        type: diagram
+        title: 増えていくGODEBUGフラグ
+        lead: フラグが**53個**まで増加
+        diagram:
+          direction: right
+          nodes:
+            - id: flags
+              label: GODEBUGフラグ 53個
+              style: box-navy
+            - id: team
+              label: Go Team
+              style: box-gray
+          edges:
+            - from: flags
+              to: team
+              label: "{red:メンテナンス負担}"
+              color: red
+          groups: []
+          callouts: []
+    source: 5ca7a9d6
+    review:
+      pass: true
+      perceived: GODEBUGフラグは53個まで増え、Go Teamのメンテナンス負担が大きい。
+      reason: 聴衆は「GODEBUGフラグが53個まで増えた」という主張を受け取っており、意図した主張（フラグが53個まで増加）と中身で一致している。GODEBUGの説明がスライド内にないことや補足（メンテナンス負担）の細部は不合格の対象外。
+      at: 2026-11-16T18:26:36.186Z
+  - id: s_6b97b36c
+    type: screenshot
+    outlineRef: c1.i1
+    transition: そこで
+    caption: "**削除ポリシー**の proposal（golang/go#76163）"
+    notes: そこで出てきたのが、GODEBUGフラグの削除ポリシーの proposal です。golang/go の issue 76163 で提案されたもので、増え続けるフラグをどう減らしていくかのルールを決めています。中身を順に見ていきます。
+    variants:
+      - rationale: 画像が用意できない場合に、proposal 番号と主張を文字で見せる案
+        type: content
+        title: 削除ポリシーのproposal
+        lead: フラグの**削除ポリシー**を proposal で策定
+        bullets:
+          - "`golang/go#76163`"
+    source: 6b97b36c
+    review:
+      pass: true
+      perceived: このスライドは「削除ポリシー」に関する proposal（golang/go#76163）を扱うと示している。
+      reason: 受け取った主張は「削除ポリシーに関する proposal を扱う」で、意図した主張と中身が一致している。issue 番号や proposal の細部は補足であり、読めなくても主張の理解には影響しない。
+      at: 2026-11-16T18:27:03.014Z
+  - id: s_ef1cae71
+    type: diagram
+    outlineRef: c1.i2
+    transition: では
+    steps:
+      - hide:
+          - node:perm
+          - node:del
+          - edge:intro->perm
+          - edge:intro->del
+      - reveal:
+          - node:perm
+          - node:del
+          - edge:intro->perm
+          - edge:intro->del
+    title: フラグ導入時の分類
+    lead: "**導入時**に永続か**削除予定**かを決める"
+    diagram:
+      direction: down
+      nodes:
+        - id: intro
+          label: フラグ導入
+          style: box-navy
+        - id: perm
+          label: 永続
+          style: box-gray
+        - id: del
+          label: 削除予定
+          style: box-orange
+      edges:
+        - from: intro
+          to: perm
+        - from: intro
+          to: del
+      groups: []
+      callouts: []
+    notes: このproposalで決まった手順です。GODEBUGフラグを導入するときに、そのフラグを永続にするのか、削除予定にするのかを最初に決めます。これまでのように、入れたフラグが後で整理されずに増え続けることを防ぎます。
+    variants:
+      - rationale: 図ではなく、2 分類を箇条書きで並べた案
+        type: content
+        title: フラグ導入時の分類
+        lead: "**導入時**に行き先を決める"
+        bullets:
+          - "永続: ずっと残すフラグ"
+          - "**削除予定**: いずれ消すフラグ"
+    source: ef1cae71
+    review:
+      pass: true
+      perceived: フラグを導入する時点で、永続的に残すものか削除予定のものかを分類する。
+      reason: 受け取った主張「フラグ導入時に永続か削除予定かを分類する」は、意図した主張「導入時に永続か削除予定かを決める」と中身が一致している。「フラグ」の指す内容や区別の基準は補足の細部であり、主張の理解には影響しない。
+      at: 2026-11-16T18:27:19.347Z
+  - id: s_a195af7d
+    type: content
+    outlineRef: c1.i3
+    transition: そして
+    rationale: アウトラインに子項目がないため、事実を足さずに流れを図で示す。箇条書きは省略
+    title: 削除予定フラグの検知
+    lead: "**削除予定フラグ**を **go vet** が報告"
+    visual:
+      diagram:
+        direction: right
+        nodes:
+          - id: flag
+            label: 削除予定フラグ
+            style: box-orange
+          - id: vet
+            label: go vet
+            style: box-navy
+          - id: report
+            label: 報告
+            style: box-gray
+        edges:
+          - from: flag
+            to: vet
+          - from: vet
+            to: report
+        groups: []
+        callouts: []
+    notes: そして、削除予定になったフラグは go vet で報告されるようになります。導入時に削除予定と決めたフラグを使っていると、go vet が教えてくれるので、削除される前に気付いて対応できます。
+    variants:
+      - rationale: 図を使わず、対象と手段を箇条書きで並べる案
+        type: content
+        title: 削除予定フラグの検知
+        lead: "**削除予定フラグ**を **go vet** が報告"
+        bullets:
+          - "対象: 削除予定のフラグ"
+          - "手段: `go vet` で報告"
+    source: a195af7d
+    review:
+      pass: true
+      perceived: go vet が削除予定フラグを検知して報告する、という流れを示している。
+      reason: 受け取った主張「go vet が削除予定フラグを検知して報告する」は意図した主張と中身で一致している。「削除予定フラグ」の定義がスライド上にない点は、主張の理解を妨げる要素とは言えない。
+      at: 2026-11-16T18:27:38.427Z
+  - id: agenda_3
+    type: agenda
+    outlineRef: c2
+    current: 3
+  - id: s_30f0ce4d
+    type: content
+    outlineRef: c2.i0
+    transition: では
+    title: 削除されるGODEBUGフラグ
+    lead: "**1.27**で**7個**のフラグを削除"
+    bullets:
+      - "**環境変数**で設定している人は**要確認**"
+    notes: では、これから何に気を付ければよいかです。Go 1.27では、GODEBUGフラグが7個削除されます。GODEBUGを環境変数で設定している方は、削除されるフラグを使っていないか確認してください。
+    variants:
+      - rationale: 影響が及ぶ流れ（削除→環境変数で設定→要確認）を図で見せる案
+        type: diagram
+        title: 削除されるGODEBUGフラグ
+        lead: "**1.27**で**7個**のフラグを削除"
+        diagram:
+          direction: right
+          nodes:
+            - id: del
+              label: 1.27で7個削除
+              style: box-navy
+            - id: env
+              label: 環境変数で設定
+              style: box-gray
+            - id: check
+              label: "{red:要確認}"
+              style: box-orange
+          edges:
+            - from: del
+              to: env
+            - from: env
+              to: check
+          groups: []
+          callouts: []
+    source: 30f0ce4d
+    review:
+      pass: true
+      perceived: GODEBUGフラグは1.27で7個削除され、環境変数でそれらを設定している人は確認が必要だ。
+      reason: 受け取った主張「1.27でGODEBUGフラグが7個削除され、環境変数で設定している人は確認が必要」は意図と中身で一致している。「Go」の明記がないことやフラグ名が読めないことは補足の細部で、主張の理解を妨げない。
+      at: 2026-11-16T18:27:52.945Z
+  - id: s_6ac2d20c
+    type: content
+    outlineRef: c2.i1
+    transition: つまり
+    title: GODEBUGフラグの使い方
+    lead: "**短期**かつ**最小限**で使う"
+    bullets:
+      - text: "短期: 削除予定はいずれ消える"
+        children:
+          - go vet が削除予定を報告
+      - text: "最小限: 必要なフラグだけ設定"
+    notes: これからの付き合い方としては、GODEBUGフラグは短期かつ最小限で使うのが大事です。まず短期について。削除予定のフラグはいずれ消えますし、削除予定のものは go vet で報告されるようになります。旧挙動に戻すのはあくまで一時的な退避と考えて、早めに新しい挙動へ移行しましょう。次に最小限について。フラグを設定するのは本当に必要なものだけに絞っておくと、今回の1.27のように削除されたときの影響も小さくて済みます。
+    variants:
+      - rationale: 章の締めの強い主張として、根拠を省いて一言で印象づける案
+        type: inverse
+        lines:
+          - GODEBUGフラグは
+          - "**短期**かつ**最小限**で"
+    source: 6ac2d20c
+    review:
+      pass: true
+      perceived: GODEBUGフラグは、短期的に（いずれ削除される前提で）、必要最小限だけ使うべきだ。
+      reason: 受け取った主張「短期的に、必要最小限だけ使う」が意図した「短期かつ最小限で使う」と中身で一致している。go vet の補足や削除予定の具体的な内容が読めなくても、主張の理解には影響しない。
+      at: 2026-11-16T18:28:20.289Z
+  - id: agenda_4
+    type: agenda
+    outlineRef: c3
+    current: 4
+  - id: s_5af6083e
+    type: summary
+    outlineRef: c3
+    transition: 最後に
+    title: GODEBUGの今とこれから
+    bullets:
+      - "**GODEBUG**で**旧挙動**に戻せる"
+      - フラグの**削除ポリシー**が決まった
+      - "**1.27**で7個削除、**短期・最小限**で使う"
+    notes: まとめです。まず、GODEBUG は Go 1.21 から入った仕組みで、Go 起因の破壊的変更があっても、フラグで旧挙動に戻せます。次に、フラグが 53 個まで増えてメンテナンス負担が大きくなったため、削除ポリシーが決まりました。導入時に永続か削除予定かを決めて、削除予定のフラグは go vet で報告されます。そして Go 1.27 では 7 個のフラグが削除されます。環境変数で設定している方は確認してください。GODEBUG フラグは、短期かつ最小限で使うようにしましょう。
+    source: 5af6083e
+    review:
+      pass: true
+      perceived: GODEBUGで旧挙動に戻せるが、フラグの削除ポリシーが決まり、1.27で7個が削除されたので、短期・最小限の利用が望ましい。
+      reason: 受け取った主張は意図（GODEBUGで旧挙動に戻せる／削除ポリシーが決まった／1.27で7個削除／短期・最小限で使う）と中身で一致している。「1.27」が何のバージョンかは、タイトルの GODEBUG から Go と推測でき、主張の理解を妨げない。
+      at: 2026-11-16T18:28:20.798Z
+  - id: promo_1
+    type: promo
+    outlineRef: promo.0
+    title: "宣伝2: DeNA.go ~ 1.27 Deep Dive ~"
+    lead: Go 1.27を**ワイワイ話して**深掘る(Not LT)
+    bullets:
+      - Release Note見て**議論・深掘り**をする
+      - "**明日開催**"
+    url: https://dena.connpass.com/event/381352/
