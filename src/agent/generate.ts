@@ -1,0 +1,230 @@
+// AI 生成（§11.3）。1 項目ずつ、そのスライドだけを変更できるツールを渡して作らせる。
+// 決定的な部分（対象の選定・lint の再試行・3 秒テストと作り直し・保存）はここで行い、AI には言葉選びと構成だけを任せる。
+import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import YAML from "yaml";
+import { hasErrors } from "../core/lint/index.js";
+import { outlineIndex, parseOutline, type Chapter, type Outline, type OutlineItem } from "../core/outline/parse.js";
+import { buildSkeleton, defaultType } from "../core/outline/skeleton.js";
+import type { Slide } from "../core/schema/deck.js";
+import { openRenderer } from "../render/png/index.js";
+import { loadAiConfig, type AiConfig } from "./config.js";
+import { pool } from "./pool.js";
+import { reviewable, threeSecondTest, type Verdict } from "./review.js";
+import { saveEval } from "./run-review.js";
+import { runAgent } from "./sdk.js";
+import { autoTypes, DeckSession } from "./session.js";
+import { deckTools, lintText } from "./tools.js";
+
+export type GenerateOptions = {
+  /** 対象の outlineRef（省略時は、未生成・アウトラインが変わった項目） */
+  only?: string[];
+  /** 生成済み・変更なしの項目も作り直す（locked は除く） */
+  force?: boolean;
+  /** 3 秒テストを行う（既定 true） */
+  review?: boolean;
+  /** スケルトンを作るときの meta.profile */
+  profile?: string;
+  evalName?: string;
+  log?: (s: string) => void;
+};
+
+export type ItemResult = {
+  slideId: string;
+  outlineRef: string;
+  attempts: number;
+  ok: boolean;
+  lintErrors: number;
+  verdict?: Verdict;
+  claim: string;
+  costUsd: number;
+  toolCalls: string[][];
+  error?: string;
+};
+
+/** 作り直しの上限: lint エラー 3 回（§11.3-6）と 3 秒テスト不合格 2 回（§11.3-8）を合わせて */
+const MAX_ATTEMPTS = 3;
+
+export async function generateDeck(dir: string, opts: GenerateOptions = {}) {
+  const log = opts.log ?? ((s: string) => console.error(s));
+  const cfg = await loadAiConfig();
+  const deckFile = path.join(dir, "deck.yaml");
+  if (!existsSync(deckFile)) {
+    const { outline } = parseOutline(await readFile(path.join(dir, "talk.md"), "utf8"));
+    const skel = buildSkeleton(outline, { ...(opts.profile ? { profile: opts.profile } : {}) });
+    await writeFile(deckFile, `# mzslide が管理する Deck（手で編集してもよい）\n${YAML.stringify(skel, { lineWidth: 0 })}`);
+    log(`スケルトンを作った: ${deckFile}`);
+  }
+  const renderer = await openRenderer();
+  try {
+    const session = await DeckSession.open(dir, { renderer });
+    const synced = syncWithOutline(session);
+    if (synced.length) log(`アウトラインとの同期: ${synced.join(", ")}`);
+    await session.save();
+
+    const idx = outlineIndex(session.outline);
+    const sourceOf = (ref: string) => {
+      const at = idx.get(ref);
+      return at?.item?.hash ?? at?.chapter?.hash;
+    };
+    const targets = session.deck.slides.filter((s) => {
+      if (!reviewable(s) || s.locked) return false;
+      if (opts.only) return opts.only.includes(s.outlineRef);
+      return opts.force || s.source !== sourceOf(s.outlineRef);
+    });
+    log(`生成する項目: ${targets.length} 件（${targets.map((s) => s.outlineRef).join(", ")}）`);
+    const skipped = session.deck.slides.filter((s) => s.locked && reviewable(s) && s.source !== sourceOf(s.outlineRef));
+    for (const s of skipped) log(`warn ${s.id}: locked だがアウトラインが変わっている（${s.outlineRef}）`);
+
+    const results = await pool(targets, cfg.concurrency, (s) => generateItem(session, s.id, cfg, opts.review ?? true, log, sourceOf(s.outlineRef)));
+    const summary = {
+      items: results.length,
+      ok: results.filter((r) => r.ok).length,
+      lintClean: results.filter((r) => r.lintErrors === 0).length,
+      reviewed: results.filter((r) => r.verdict).length,
+      passed: results.filter((r) => r.verdict?.pass).length,
+      costUsd: results.reduce((n, r) => n + r.costUsd, 0),
+    };
+    const file = await saveEval(opts.evalName ?? path.basename(path.resolve(dir)), "generate", { dir, config: cfg, summary, results });
+    return { results, summary, file };
+  } finally {
+    await renderer.close();
+  }
+}
+
+async function generateItem(session: DeckSession, slideId: string, cfg: AiConfig, review: boolean, log: (s: string) => void, source?: string): Promise<ItemResult> {
+  const s0 = session.slide(slideId);
+  const ref = s0.outlineRef;
+  const res: ItemResult = { slideId, outlineRef: ref, attempts: 0, ok: false, lintErrors: 0, claim: "", costUsd: 0, toolCalls: [] };
+  const tools = deckTools(session, { outlineRefs: [ref], autosave: true });
+  const system = await systemPrompt();
+  let feedback = "";
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    res.attempts = attempt;
+    const r = await runAgent({ system, prompt: itemPrompt(session, slideId, feedback), tools, model: cfg.generate, maxTurns: cfg.maxTurns });
+    res.costUsd += r.costUsd;
+    res.toolCalls.push(r.toolCalls);
+    res.claim = r.text.trim().split("\n").pop() ?? "";
+    if (!r.ok) {
+      res.error = r.error;
+      log(`error ${slideId} (${ref}) 試行 ${attempt}: ${r.error}`);
+      continue;
+    }
+    if (!r.toolCalls.includes("upsert_slide")) {
+      feedback = "前回は upsert_slide でスライドを保存しなかった。必ず保存すること。";
+      continue;
+    }
+    const ds = await session.check(slideId);
+    res.lintErrors = ds.filter((d) => d.severity === "error").length;
+    if (hasErrors(ds)) {
+      feedback = `前回のスライドに lint の error が残っている。直すこと。\n${lintText(ds)}`;
+      log(`lint ${slideId} (${ref}) 試行 ${attempt}: error ${res.lintErrors} 件`);
+      continue;
+    }
+    res.ok = true;
+    if (!review) break;
+    const s = session.slide(slideId);
+    const pngs = await session.render(slideId);
+    const at = outlineIndex(session.outline).get(ref);
+    res.verdict = await threeSecondTest(s, at?.item, pngs[pngs.length - 1]!, { model: cfg.review, judgeModel: cfg.judge });
+    res.costUsd += res.verdict.costUsd;
+    s.review = { pass: res.verdict.pass, perceived: res.verdict.viewer?.claim ?? "", ...(res.verdict.reason ? { reason: res.verdict.reason } : {}), at: new Date().toISOString() };
+    log(`${res.verdict.pass ? "pass" : "FAIL"} ${slideId} (${ref}) 試行 ${attempt}: ${res.verdict.viewer?.claim ?? ""}${res.verdict.pass ? "" : ` — ${res.verdict.reason}`}`);
+    if (res.verdict.pass) break;
+    feedback = `前回のスライドは 3 秒テストで不合格だった。理由を踏まえて作り直すこと（文言を削る・主張を前に出す・要素を減らす）。
+- 聴衆が 3 秒で受け取った主張: ${res.verdict.viewer?.claim ?? "（不明）"}
+- 読まないと分からない要素: ${res.verdict.viewer?.needsReading.join(" / ") || "なし"}
+- 理由: ${res.verdict.reason}`;
+  }
+  const s = session.slide(slideId);
+  if (res.ok && source) s.source = source;
+  await session.save();
+  return res;
+}
+
+let cachedSystem: string | undefined;
+async function systemPrompt(): Promise<string> {
+  if (cachedSystem) return cachedSystem;
+  const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "prompts");
+  const [sys, patterns] = await Promise.all([readFile(path.join(dir, "system.md"), "utf8"), readFile(path.join(dir, "patterns.md"), "utf8")]);
+  cachedSystem = sys.replace("{{patterns}}", patterns);
+  return cachedSystem;
+}
+
+const itemLine = (i: OutlineItem) => `${i.label}: ${i.text}${i.answer ? ` → ${i.answer}` : ""}`;
+
+/** 1 項目分の指示（§11.3-1: 項目・子項目・前後の項目・論理ラベル） */
+export function itemPrompt(session: DeckSession, slideId: string, feedback = ""): string {
+  const s = session.slide(slideId);
+  const o = session.outline;
+  const at = outlineIndex(o).get(s.outlineRef);
+  const { prev, next, where } = neighbors(o, s.outlineRef);
+  const lines: string[] = [`担当: スライド ${slideId}（outlineRef: ${s.outlineRef}）。このスライド以外は変更できない。`, `トーク: ${o.meta.title}`, `場所: ${where}`];
+  if (at?.item) {
+    const it = at.item;
+    lines.push("", "# 担当の項目", `- ${itemLine(it)}`, ...it.children.map((c) => `  - ${c}`));
+    lines.push("", `既定の型: ${defaultType(it.label)}（論理ラベル「${it.label}」）`);
+  } else if (at?.chapter) {
+    lines.push("", "# 担当: まとめ", "トーク全体のまとめ（summary）。各章の主張を 1 行ずつ。get_deck で他のスライドの lead を見て、言い直さずに要点を拾う。新しい事実を足さない。");
+  }
+  lines.push("", "# 前後の項目（文脈。変更しない）", `- 前: ${prev ?? "（なし）"}`, `- 次: ${next ?? "（なし）"}`);
+  lines.push("", "今のスライドはスケルトン（文言を切り詰めただけ）。get_slide で見てから作り直す。title は章名やトーク名の繰り返しにせず、その 1 枚の話題にする。");
+  if (feedback) lines.push("", "# 前回の結果", feedback);
+  return lines.join("\n");
+}
+
+function neighbors(o: Outline, ref: string): { prev?: string; next?: string; where: string } {
+  const flat: { id: string; text: string; where: string }[] = [];
+  for (const it of o.preamble) flat.push({ id: it.id, text: itemLine(it), where: "前置き（最初の章の前）" });
+  for (const c of o.chapters as Chapter[]) {
+    if (!c.items.length) flat.push({ id: c.id, text: `章「${c.title}」`, where: `章「${c.title}」` });
+    for (const it of c.items) flat.push({ id: it.id, text: itemLine(it), where: `章「${c.title}」` });
+  }
+  const i = flat.findIndex((x) => x.id === ref);
+  return { prev: flat[i - 1]?.text, next: flat[i + 1]?.text, where: flat[i]?.where ?? "" };
+}
+
+/**
+ * talk.md の変更を Deck に反映する（§11.6 の前段）。
+ * - 生成済みスライドは、項目のハッシュで突き合わせて outlineRef を付け直す（項目の挿入で位置の ID がずれても追従する）
+ * - スライドのない項目には、スケルトンのスライドを入れる
+ * - アウトラインから消えた項目のスライドは消す（locked は残して L050 にする）
+ * 自動のスライド（タイトル・目次・告知）はここでは作り直さない（docs/DECISIONS.md）
+ */
+export function syncWithOutline(session: DeckSession): string[] {
+  const changes: string[] = [];
+  const o = session.outline;
+  const idx = outlineIndex(o);
+  const byHash = new Map<string, string>();
+  for (const [id, at] of idx) {
+    const h = at.item?.hash ?? at.chapter?.hash;
+    if (h && !byHash.has(h)) byHash.set(h, id);
+  }
+  const deck = session.deck;
+  for (const s of deck.slides) {
+    if (autoTypes.has(s.type) || !s.source) continue;
+    const ref = byHash.get(s.source);
+    if (ref && ref !== s.outlineRef) {
+      changes.push(`${s.id}: ${s.outlineRef} → ${ref}`);
+      s.outlineRef = ref;
+    }
+  }
+  deck.slides = deck.slides.filter((s) => {
+    if (idx.has(s.outlineRef) || s.locked) return true;
+    changes.push(`${s.id} を削除（${s.outlineRef} はアウトラインにない）`);
+    return false;
+  });
+  const skel = buildSkeleton(o);
+  for (const sk of skel.slides) {
+    if (autoTypes.has(sk.type)) continue;
+    if (deck.slides.some((s) => s.outlineRef === sk.outlineRef && !autoTypes.has(s.type))) continue;
+    const { id: _id, outlineRef, ...body } = sk as Slide;
+    const added = session.upsert(outlineRef, body as never);
+    changes.push(`${added.id} を追加（${outlineRef}）`);
+  }
+  deck.meta.chapters = o.chapters.map((c) => c.title);
+  deck.meta.outlineHash = o.hash;
+  return changes;
+}

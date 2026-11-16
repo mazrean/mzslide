@@ -16,6 +16,9 @@ import type { Renderer } from "../render/png/index.js";
 
 export class SessionError extends Error {}
 
+/** 自動で作るスライド（AI は作成・変更しない）。まとめの章では目次と まとめ が同じ outlineRef を持つ */
+export const autoTypes = new Set(["title", "profile", "agenda", "promo"]);
+
 export class DeckSession {
   private constructor(
     readonly loaded: LoadedDeck,
@@ -41,8 +44,24 @@ export class DeckSession {
     return s;
   }
 
-  async save() {
-    await writeFile(this.loaded.file, `# mzslide が管理する Deck（手で編集してもよい）\n${YAML.stringify(this.deck, { lineWidth: 0 })}`);
+  private saving: Promise<void> = Promise.resolve();
+
+  /** 保存は直列にする（並行して生成しても、書きかけのファイルが混ざらないように） */
+  save(): Promise<void> {
+    this.saving = this.saving.then(() => this.write());
+    return this.saving;
+  }
+
+  private async write() {
+    // 読みやすいように id, type, outlineRef を先頭、管理用の項目を末尾に並べる
+    const tail = ["notes", "variants", "proposedSplit", "source", "review", "locked", "lintOverride"];
+    const slides = this.deck.slides.map((s) => {
+      const o: Record<string, unknown> = { id: s.id, type: s.type, outlineRef: s.outlineRef };
+      for (const [k, v] of Object.entries(s)) if (!(k in o) && !tail.includes(k)) o[k] = v;
+      for (const k of tail) if ((s as Record<string, unknown>)[k] !== undefined) o[k] = (s as Record<string, unknown>)[k];
+      return o;
+    });
+    await writeFile(this.loaded.file, `# mzslide が管理する Deck（手で編集してもよい）\n${YAML.stringify({ ...this.deck, slides }, { lineWidth: 0 })}`);
   }
 
   /**
@@ -53,7 +72,7 @@ export class DeckSession {
     const idx = outlineIndex(this.outline);
     const at = idx.get(outlineRef);
     if (!at) throw new SessionError(`outlineRef ${outlineRef} はアウトラインにない`);
-    const i = this.deck.slides.findIndex((s) => s.outlineRef === outlineRef);
+    const i = this.deck.slides.findIndex((s) => s.outlineRef === outlineRef && !autoTypes.has(s.type));
     const old = i >= 0 ? this.deck.slides[i] : undefined;
     if (old?.locked) throw new SessionError(`スライド ${old.id} は locked（手で編集済み）なので変更できない`);
     const id = old?.id ?? this.newId(outlineRef);

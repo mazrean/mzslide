@@ -82,6 +82,19 @@ async function main() {
       console.log(JSON.stringify(ir, (k, v) => (typeof v === "string" && v.startsWith("data:") ? `${v.slice(0, 40)}…` : v), 2));
       return;
     }
+    case "generate": {
+      const dir = positionals[0] ?? die("dir が必要");
+      const { generateDeck } = await import("../agent/generate.js");
+      const { summary, file } = await generateDeck(dir, {
+        only: values.only?.split(","),
+        force: !!values.force,
+        review: !values["no-review"],
+        ...(values.profile ? { profile: values.profile } : {}),
+        ...(values.name ? { evalName: values.name } : {}),
+      });
+      console.log(`生成: ${summary.ok}/${summary.items} 件が lint を通過、3 秒テスト ${summary.passed}/${summary.reviewed} 合格。推定 $${summary.costUsd.toFixed(2)} → ${file}`);
+      return;
+    }
     case "review": {
       const { reviewDeck } = await import("../agent/run-review.js");
       const { summary, file } = await reviewDeck(positionals[0] ?? die("dir が必要"), { only: values.only?.split(","), write: !!values.write, evalName: values.name });
