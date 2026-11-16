@@ -19,6 +19,10 @@ const usage = `usage:
   mzslide build <dir|deck.yaml> [--out <dir>] [--only <slideId,...>]
                                                      PNG をレンダリング（lint とはみ出し検出つき）
   mzslide ir <dir|deck.yaml>                         LayoutIR を JSON で出力
+  mzslide generate <dir> [--only <outlineRef,...>] [--force] [--no-review]
+                                                     AI でスライドを生成（talk.md → deck.yaml）
+  mzslide review <dir|deck.yaml> [--only <slideId,...>] [--write]
+                                                     3 秒テスト（結果は evals/ に保存。--write で deck.yaml にも）
   mzslide auth                                       Google OAuth（ブラウザでログイン）
   mzslide export <dir|deck.yaml> [--new] [--thumbnails]
                                                      Google スライドへ書き出し（error があれば書き出さない）
@@ -37,6 +41,9 @@ async function main() {
       thumbnails: { type: "boolean" },
       render: { type: "boolean" },
       force: { type: "boolean" },
+      write: { type: "boolean" },
+      "no-review": { type: "boolean" },
+      name: { type: "string" },
     },
   });
   switch (cmd) {
@@ -73,6 +80,12 @@ async function main() {
       const loaded = await loadDeck(positionals[0] ?? die("dir が必要"));
       const { ir } = await layoutDeck(loaded.deck, { baseDir: loaded.dir, profile: loaded.profile, profileDir: loaded.profileDir });
       console.log(JSON.stringify(ir, (k, v) => (typeof v === "string" && v.startsWith("data:") ? `${v.slice(0, 40)}…` : v), 2));
+      return;
+    }
+    case "review": {
+      const { reviewDeck } = await import("../agent/run-review.js");
+      const { summary, file } = await reviewDeck(positionals[0] ?? die("dir が必要"), { only: values.only?.split(","), write: !!values.write, evalName: values.name });
+      console.log(`3 秒テスト: ${summary.passed}/${summary.total} 合格（${(summary.rate * 100).toFixed(0)}%）推定 $${summary.costUsd.toFixed(3)} → ${file}`);
       return;
     }
     case "auth": {

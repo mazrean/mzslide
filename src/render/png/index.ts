@@ -97,3 +97,43 @@ export async function renderPng(ir: DeckIR, outDir: string, opts: { scale?: numb
     await browser?.close();
   }
 }
+
+/** ブラウザを開いたまま、何度もスライドを PNG（Buffer）にする（AI の render_slide・3 秒テスト用） */
+export type Renderer = {
+  render(ir: DeckIR, slideIds: string[], opts?: { scale?: number }): Promise<{ pngs: { slideId: string; id: string; png: Buffer }[]; overflows: Overflow[] }>;
+  close(): Promise<void>;
+};
+
+export async function openRenderer(): Promise<Renderer> {
+  const browser = await chromium.launch({ channel: "chromium" });
+  const emoji = await emojiFontCss();
+  const fontCss = [...bundledFontCss(), ...(emoji ? [emoji] : [])];
+  const dir = await mkdtemp(path.join(os.tmpdir(), "mzslide-r-"));
+  let n = 0;
+  return {
+    async render(ir, slideIds, opts = {}) {
+      const page = await browser.newPage({ viewport: { width: 960, height: 540 }, deviceScaleFactor: opts.scale ?? 1 });
+      try {
+        const sub = { ...ir, slides: ir.slides.filter((s) => slideIds.includes(s.slideId) || slideIds.includes(s.id)) };
+        const htmlPath = path.join(dir, `deck_${n++}.html`);
+        await writeFile(htmlPath, deckHtml(sub, { fontCss }));
+        await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "load" });
+        await page.evaluate(() => document.fonts.ready);
+        const overflows = (await page.evaluate(overflowScript)) as Overflow[];
+        const pngs = [];
+        for (const sec of await page.$$("section.slide")) {
+          const id = (await sec.getAttribute("data-slide")) ?? "";
+          const slideId = sub.slides.find((s) => s.id === id)?.slideId ?? id;
+          pngs.push({ slideId, id, png: await sec.screenshot() });
+        }
+        return { pngs, overflows };
+      } finally {
+        await page.close();
+      }
+    },
+    async close() {
+      await browser.close();
+      await rm(dir, { recursive: true, force: true });
+    },
+  };
+}

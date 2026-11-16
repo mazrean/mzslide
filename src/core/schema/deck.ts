@@ -174,6 +174,8 @@ const Managed = {
   variants: z.array(SlideBody).optional(),
   /** 分割の提案（GUI で承認すると、同じ outlineRef のスライドに置き換わる） */
   proposedSplit: z.array(SlideBody).optional(),
+  /** 生成したときのアウトライン項目のハッシュ（変わった項目だけ再生成する。§11.6） */
+  source: z.string().optional(),
   /** 3 秒テストの結果（review が書く） */
   review: z
     .object({ pass: z.boolean(), perceived: z.string(), reason: z.string().optional(), at: z.string() })

@@ -1,0 +1,127 @@
+// AI ツール・GUI・CLI が共有する「編集中の Deck」。変更はすべてここを通し、変更のたびに検査する。
+import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import YAML from "yaml";
+import { overflowDiagnostics } from "../check/index.js";
+import { loadDeck, type LoadedDeck } from "../core/deck/load.js";
+import type { DeckIR } from "../core/layout/ir.js";
+import { layoutDeck } from "../core/layout/index.js";
+import { applyOverrides, lintDeck, type Diagnostic } from "../core/lint/index.js";
+import { outlineIndex, parseOutline, type Outline } from "../core/outline/parse.js";
+import { Deck, Slide, type SlideBody } from "../core/schema/deck.js";
+import { iconLicenseChecker } from "../icons/library.js";
+import type { Renderer } from "../render/png/index.js";
+
+export class SessionError extends Error {}
+
+export class DeckSession {
+  private constructor(
+    readonly loaded: LoadedDeck,
+    readonly outline: Outline,
+    private renderer?: Renderer,
+  ) {}
+
+  static async open(dirOrFile: string, opts: { renderer?: Renderer; outlineFile?: string } = {}) {
+    const loaded = await loadDeck(dirOrFile);
+    const outlineFile = opts.outlineFile ?? path.join(loaded.dir, "talk.md");
+    if (!existsSync(outlineFile)) throw new SessionError(`${outlineFile} がない`);
+    const { outline } = parseOutline(await readFile(outlineFile, "utf8"));
+    return new DeckSession(loaded, outline, opts.renderer);
+  }
+
+  get deck(): Deck {
+    return this.loaded.deck;
+  }
+
+  slide(id: string): Slide {
+    const s = this.deck.slides.find((x) => x.id === id);
+    if (!s) throw new SessionError(`スライド ${id} がない`);
+    return s;
+  }
+
+  async save() {
+    await writeFile(this.loaded.file, `# mzslide が管理する Deck（手で編集してもよい）\n${YAML.stringify(this.deck, { lineWidth: 0 })}`);
+  }
+
+  /**
+   * outlineRef のスライドを作成・更新する。既にあれば（最初の 1 枚を）置き換え、なければアウトライン順の位置に入れる。
+   * 並べ替え・outlineRef なしの追加・座標の指定はできない（§11.2）。
+   */
+  upsert(outlineRef: string, body: SlideBody): Slide {
+    const idx = outlineIndex(this.outline);
+    const at = idx.get(outlineRef);
+    if (!at) throw new SessionError(`outlineRef ${outlineRef} はアウトラインにない`);
+    const i = this.deck.slides.findIndex((s) => s.outlineRef === outlineRef);
+    const old = i >= 0 ? this.deck.slides[i] : undefined;
+    if (old?.locked) throw new SessionError(`スライド ${old.id} は locked（手で編集済み）なので変更できない`);
+    const id = old?.id ?? this.newId(outlineRef);
+    const keep = old ? { ...(old.variants ? { variants: old.variants } : {}), ...(old.lintOverride ? { lintOverride: old.lintOverride } : {}) } : {};
+    const slide = Slide.parse({ ...body, id, outlineRef, ...keep });
+    if (i >= 0) this.deck.slides[i] = slide;
+    else {
+      // アウトライン順で、自分より前の最後のスライドの後ろに入れる
+      const order = at.order;
+      let pos = 0;
+      this.deck.slides.forEach((s, k) => {
+        if ((idx.get(s.outlineRef)?.order ?? -1) <= order) pos = k + 1;
+      });
+      this.deck.slides.splice(pos, 0, slide);
+    }
+    return slide;
+  }
+
+  addVariant(slideId: string, body: SlideBody) {
+    const s = this.slide(slideId);
+    if (s.locked) throw new SessionError(`スライド ${s.id} は locked なので変更できない`);
+    s.variants = [...(s.variants ?? []), body];
+    return s.variants.length;
+  }
+
+  proposeSplit(slideId: string, bodies: SlideBody[]) {
+    const s = this.slide(slideId);
+    if (bodies.length < 2) throw new SessionError("分割は 2 枚以上");
+    s.proposedSplit = bodies;
+  }
+
+  setNotes(slideId: string, notes: string, transition?: string) {
+    const s = this.slide(slideId);
+    if (s.locked) throw new SessionError(`スライド ${s.id} は locked なので変更できない`);
+    s.notes = notes;
+    if (transition) s.transition = transition;
+    else delete s.transition;
+  }
+
+  async layout(): Promise<{ ir: DeckIR; diagnostics: Diagnostic[] }> {
+    const l = this.loaded;
+    return layoutDeck(this.deck, { baseDir: l.dir, profile: l.profile, profileDir: l.profileDir });
+  }
+
+  /** 静的 lint + レイアウト + （renderer があれば）はみ出し。slideId を指定するとそのスライドだけ */
+  async check(slideId?: string): Promise<Diagnostic[]> {
+    const ds = lintDeck(this.deck, { outline: this.outline, iconLicensed: await iconLicenseChecker() });
+    const { ir, diagnostics } = await this.layout();
+    ds.push(...applyOverrides(this.deck, diagnostics));
+    if (this.renderer) {
+      const ids = slideId ? [slideId] : this.deck.slides.map((s) => s.id);
+      const { overflows } = await this.renderer.render(ir, ids);
+      ds.push(...applyOverrides(this.deck, overflowDiagnostics(ir, overflows)));
+    }
+    return slideId ? ds.filter((d) => d.slideId === slideId) : ds;
+  }
+
+  /** スライドの各段階の PNG（960×540） */
+  async render(slideId: string, scale = 1): Promise<Buffer[]> {
+    if (!this.renderer) throw new SessionError("renderer がない");
+    this.slide(slideId);
+    const { ir } = await this.layout();
+    const { pngs } = await this.renderer.render(ir, [slideId], { scale });
+    return pngs.map((p) => p.png);
+  }
+
+  private newId(outlineRef: string) {
+    const base = `s_${createHash("sha1").update(outlineRef + Date.now()).digest("hex").slice(0, 8)}`;
+    return this.deck.slides.some((s) => s.id === base) ? `${base}_2` : base;
+  }
+}
