@@ -119,8 +119,8 @@ export const diagram = {
   edgeColor: "gray" as ColorName,
   labelColor: "text" as ColorName,
   edgeLabelSize: 15,
-  nodeSpacing: 60,
-  layerSpacing: 33,
+  nodeSpacing: 77,
+  layerSpacing: 33.4,
   roundRadius: 4,
 } as const;
 

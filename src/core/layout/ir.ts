@@ -21,6 +21,8 @@ export type Paragraph = {
 export type TextEl = Box & {
   kind: "text";
   id: string;
+  /** 段階表示の対象（node:x, edge:a->b, bullet:0 など） */
+  target?: string;
   valign: "top" | "middle" | "bottom";
   paragraphs: Paragraph[];
   /** 1 行に収めるべきテキスト（折り返したら overflow 扱い） */
@@ -30,6 +32,7 @@ export type TextEl = Box & {
 export type ShapeEl = Box & {
   kind: "shape";
   id: string;
+  target?: string;
   shape: "rect" | "roundRect" | "ellipse";
   fill?: string;
   stroke?: { color: string; width: number; dashed?: boolean };
@@ -38,6 +41,7 @@ export type ShapeEl = Box & {
 export type LineEl = {
   kind: "line";
   id: string;
+  target?: string;
   /** 折れ線。2 点以上 */
   points: { x: number; y: number }[];
   color: string;
@@ -49,6 +53,7 @@ export type LineEl = {
 export type ImageEl = Box & {
   kind: "image";
   id: string;
+  target?: string;
   /** ローカルファイルの絶対パス、または data: URL */
   src: string;
 };
@@ -56,6 +61,7 @@ export type ImageEl = Box & {
 export type GroupEl = {
   kind: "group";
   id: string;
+  target?: string;
   children: Element[];
 };
 

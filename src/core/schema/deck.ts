@@ -1,8 +1,8 @@
 // Deck スキーマ（SPEC §6）。AI と GUI が触るのはこの構造化データだけ。座標・色・フォントは持たない。
 import { z } from "zod";
-import { colorNames } from "../layout/tokens.js";
+import { colorNames, type ColorName } from "../layout/tokens.js";
 
-const ColorToken = z.enum(colorNames as [string, ...string[]]);
+const ColorToken = z.enum(colorNames as [ColorName, ...ColorName[]]);
 
 export const BulletItem = z.union([
   z.string(),

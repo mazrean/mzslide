@@ -1,0 +1,280 @@
+// Deck → LayoutIR。各スライド型のレイアウトは純粋（入力が同じなら出力も同じ）。
+import path from "node:path";
+import QRCode from "qrcode";
+import { layoutCode } from "../code/layout.js";
+import { layoutDiagram } from "../diagram/layout.js";
+import type { BulletItem, Deck, Profile, Slide } from "../schema/deck.js";
+import { expandSteps, type StepState } from "../steps/expand.js";
+import { fitContain, imageSize } from "./image-size.js";
+import type { DeckIR, Element, SlideIR } from "./ir.js";
+import { textLine } from "./text.js";
+import * as T from "./tokens.js";
+
+const C = T.color;
+
+export type LayoutContext = {
+  /** deck.yaml のあるディレクトリ。画像の相対パスの基準 */
+  baseDir: string;
+  profile?: Profile;
+  /** profile.yaml のあるディレクトリ（avatar の基準） */
+  profileDir?: string;
+};
+
+type Ctx = LayoutContext & { deck: Deck; page: number; diagnostics: LayoutDiagnostic[] };
+
+export type LayoutDiagnostic = { slideId: string; ruleId: string; message: string };
+
+export type LayoutResult = { ir: DeckIR; diagnostics: LayoutDiagnostic[] };
+
+export async function layoutDeck(deck: Deck, lc: LayoutContext): Promise<LayoutResult> {
+  const slides: SlideIR[] = [];
+  const diagnostics: LayoutDiagnostic[] = [];
+  let page = 0;
+  for (const s of deck.slides) {
+    const states = expandSteps(s.steps);
+    for (const [step, state] of states.entries()) {
+      page++;
+      const ctx: Ctx = { ...lc, deck, page, diagnostics };
+      const { background, elements } = await layoutSlide(s, ctx);
+      slides.push({
+        id: states.length > 1 ? `${s.id}_${step}` : s.id,
+        slideId: s.id,
+        step,
+        background,
+        elements: applyStep(elements, state),
+        ...(s.notes ? { notes: s.notes } : {}),
+      });
+    }
+  }
+  return { ir: { title: deck.meta.title, width: T.canvas.w, height: T.canvas.h, slides }, diagnostics };
+}
+
+async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; elements: Element[] }> {
+  const bg = C.bg;
+  switch (s.type) {
+    case "title":
+      return { background: bg, elements: layoutTitle(ctx) };
+    case "inverse":
+      return { background: C[T.inverse.bg], elements: layoutInverse(s.id, s.lines) };
+    case "section":
+      return { background: C[T.inverse.bg], elements: layoutInverse(s.id, [s.text]) };
+    case "agenda":
+      return { background: bg, elements: [...header(s.id, "目次"), ...layoutAgenda(s.id, ctx.deck.meta.chapters, s.current), ...pageNum(s.id, ctx)] };
+    case "profile":
+      return { background: bg, elements: [...(await layoutProfile(s.id, ctx)), ...pageNum(s.id, ctx)] };
+    case "content": {
+      const els = [...header(s.id, s.title)];
+      const b = layoutBody(s.id, s.lead, s.bullets ?? []);
+      els.push(...b.elements);
+      if (s.visual) {
+        const area = visualArea(b.bottom);
+        if ("diagram" in s.visual) els.push(...(await diagramEls(s.id, s.visual.diagram, area, ctx)));
+        else if ("code" in s.visual) els.push(...layoutCode(s.visual.code, area, `${s.id}_code`));
+        else if ("image" in s.visual) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.visual.image.src), area));
+      }
+      return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
+    }
+    case "diagram": {
+      const b = layoutBody(s.id, s.lead, s.bullets ?? []);
+      const d = await diagramEls(s.id, s.diagram, visualArea(b.bottom), ctx);
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...d, ...pageNum(s.id, ctx)] };
+    }
+    case "code": {
+      const b = layoutBody(s.id, s.lead, s.bullets ?? []);
+      const c = layoutCode(s.code, visualArea(b.bottom), `${s.id}_code`);
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...c, ...pageNum(s.id, ctx)] };
+    }
+    case "summary": {
+      const b = layoutBody(s.id, undefined, s.bullets);
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...pageNum(s.id, ctx)] };
+    }
+    case "promo": {
+      const b = layoutBody(s.id, s.lead, s.bullets);
+      const els = [...header(s.id, s.title), ...b.elements];
+      if (s.image) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), visualArea(b.bottom)));
+      return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
+    }
+    case "screenshot": {
+      const els: Element[] = [imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), T.screenshot.box)];
+      return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
+    }
+  }
+}
+
+// ---- 共通部品 ----
+
+function header(id: string, title: string): Element[] {
+  const h = T.header;
+  return [
+    { kind: "shape", id: `${id}_mk`, shape: "rect", ...h.marker, fill: C.navy },
+    textLine(`${id}_ttl`, title, { size: h.title.size, color: h.title.color }, { x: h.title.x, cy: h.title.cy, w: T.body.right - h.title.x, lineBox: h.title.h }),
+  ];
+}
+
+function pageNum(id: string, ctx: Ctx): Element[] {
+  const p = T.pageNumber;
+  return [
+    { kind: "shape", id: `${id}_pn`, shape: "rect", ...p.box, fill: C[p.fill] },
+    {
+      kind: "text",
+      id: `${id}_pnt`,
+      ...p.box,
+      valign: "middle",
+      singleLine: true,
+      paragraphs: [{ align: "center", lineHeight: p.size * 1.2, runs: [{ text: String(ctx.page), font: "sans", size: p.size, color: C[p.color] }] }],
+    },
+  ];
+}
+
+/** リード文と箇条書き。返り値の bottom は最後の行ボックスの下端 */
+export function layoutBody(id: string, lead: string | undefined, bullets: BulletItem[], dx = 0): { elements: Element[]; bottom: number } {
+  const B = T.body;
+  const els: Element[] = [];
+  let y = B.top;
+  if (lead) {
+    els.push(textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.lineBox / 2, w: B.right - B.lead.x - dx, lineBox: B.lead.lineBox }));
+    y += B.lead.lineBox + B.lead.gapAfter;
+  }
+  const line = (lv: typeof B.l1 | typeof B.l2, text: string, key: string) => {
+    const cy = y + lv.lineBox / 2;
+    const m = lv.marker;
+    const target = `bullet:${key}`;
+    els.push({ kind: "shape", id: `${id}_bm${key.replace(".", "_")}`, target, shape: m.shape, x: m.x + dx, y: cy - m.size / 2 + m.dy, w: m.size, h: m.size, fill: C[m.color] });
+    els.push(textLine(`${id}_b${key.replace(".", "_")}`, text, { size: lv.size, color: lv.color }, { x: lv.textX + dx, cy, w: B.right - lv.textX - dx, lineBox: lv.lineBox }, "left", target));
+    y += lv.lineBox;
+  };
+  bullets.forEach((b, i) => {
+    if (typeof b === "string") line(B.l1, b, String(i));
+    else {
+      line(B.l1, b.text, String(i));
+      (b.children ?? []).forEach((c, j) => line(B.l2, c, `${i}.${j}`));
+    }
+  });
+  return { elements: els, bottom: y };
+}
+
+function visualArea(bodyBottom: number) {
+  const v = T.visual;
+  const y = bodyBottom + v.gap;
+  return { x: v.left, y, w: v.right - v.left, h: v.bottom - y };
+}
+
+async function diagramEls(id: string, d: Parameters<typeof layoutDiagram>[0], area: ReturnType<typeof visualArea>, ctx: Ctx) {
+  const r = await layoutDiagram(d, area, `${id}_d`);
+  if (r.labelSize < T.diagram.minLabelSize) {
+    ctx.diagnostics.push({ slideId: id, ruleId: "L031", message: `図の文字が ${r.labelSize.toFixed(1)}pt まで縮小された。図を分割する` });
+  }
+  return r.elements;
+}
+
+function resolve(base: string, src: string) {
+  return src.startsWith("data:") || path.isAbsolute(src) ? src : path.resolve(base, src);
+}
+
+function imageEl(id: string, src: string, box: { x: number; y: number; w: number; h: number }): Element {
+  let r = box;
+  try {
+    r = fitContain(imageSize(src), box);
+  } catch {
+    // 画像が読めない場合は枠いっぱい（HTML 側でプレースホルダ表示）
+  }
+  return { kind: "image", id, src, ...r };
+}
+
+// ---- 各型 ----
+
+function layoutTitle(ctx: Ctx): Element[] {
+  const t = T.title;
+  const m = ctx.deck.meta;
+  const w = T.canvas.w - t.x - 20;
+  const els: Element[] = [{ kind: "shape", id: "title_band", shape: "rect", ...t.band, fill: C.navy }];
+  if (m.event) els.push(textLine("title_event", m.event, { size: t.event.size, color: t.event.color }, { x: t.x, cy: t.event.cy, w, lineBox: t.event.lineBox }));
+  els.push(textLine("title_title", m.title, { size: t.title.size, color: t.title.color }, { x: t.x, cy: t.title.cy, w, lineBox: t.title.lineBox }));
+  els.push(textLine("title_author", m.author, { size: t.author.size, color: t.author.color }, { x: t.x, cy: t.author.cy, w, lineBox: t.author.lineBox }));
+  return els;
+}
+
+function layoutInverse(id: string, lines: string[]): Element[] {
+  const v = T.inverse;
+  return lines.map((l, i) =>
+    textLine(
+      `${id}_l${i}`,
+      l,
+      { size: v.size, color: v.color, emphasisColor: "white" },
+      { x: v.margin, cy: v.firstCy + i * v.lineBox, w: T.canvas.w - v.margin * 2, lineBox: v.lineBox },
+      "center",
+      `line:${i + 1}`,
+    ),
+  );
+}
+
+function layoutAgenda(id: string, chapters: string[], current: number): Element[] {
+  const a = T.agenda;
+  const els: Element[] = [];
+  chapters.forEach((ch, i) => {
+    const cy = a.firstCy + i * a.pitch;
+    const isCur = i + 1 === current;
+    els.push({ kind: "shape", id: `${id}_bar${i}`, shape: "rect", x: a.bar.x - a.bar.w / 2, y: cy - a.bar.h / 2, w: a.bar.w, h: a.bar.h, fill: C[a.bar.color] });
+    els.push(textLine(`${id}_num${i}`, String(i + 1), { size: a.num.size, color: a.num.color }, { x: a.num.right - 60, cy, w: 60, lineBox: a.item.lineBox }, "right"));
+    els.push(
+      textLine(
+        `${id}_item${i}`,
+        ch,
+        { size: a.item.size, color: isCur ? a.item.currentColor : a.item.color, bold: isCur },
+        { x: a.item.x, cy, w: T.body.right - a.item.x, lineBox: a.item.lineBox },
+      ),
+    );
+  });
+  return els;
+}
+
+async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
+  const p = ctx.profile;
+  const P = T.profile;
+  if (!p) {
+    ctx.diagnostics.push({ slideId: id, ruleId: "L001", message: "profile.yaml が見つからない" });
+    return header(id, "(profile 未設定)");
+  }
+  const els: Element[] = [...header(id, p.name)];
+  if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x: P.ruby.x, cy: P.ruby.cy, w: P.ruby.w, lineBox: P.ruby.size * 1.4 }, "center"));
+  if (p.avatar) els.push(imageEl(`${id}_avatar`, resolve(ctx.profileDir ?? ctx.baseDir, p.avatar), P.avatar));
+  els.push(...layoutBody(id, undefined, p.bullets, P.bulletsX).elements);
+  if (p.qr) {
+    const png = await QRCode.toBuffer(p.qr.url, { margin: 1, width: 512, errorCorrectionLevel: "M" });
+    els.push({ kind: "image", id: `${id}_qr`, src: `data:image/png;base64,${png.toString("base64")}`, x: P.qr.x, y: P.qr.y, w: P.qr.w, h: P.qr.w });
+    els.push(textLine(`${id}_handle`, p.qr.label, { size: P.handle.size, color: P.handle.color }, { x: P.handle.x, cy: P.handle.cy, w: P.handle.w, lineBox: P.handle.size * 1.4 }, "center"));
+  }
+  return els;
+}
+
+// ---- 段階表示の適用 ----
+
+function applyStep(els: Element[], st: StepState): Element[] {
+  const out: Element[] = [];
+  for (const e of els) {
+    if (e.target && isTargeted(e.target, st.hidden)) continue;
+    if (e.kind === "group") {
+      out.push({ ...e, children: applyStep(e.children, st) });
+      continue;
+    }
+    const hl = e.target && isTargeted(e.target, st.highlight);
+    const dim = e.target && isTargeted(e.target, st.dim);
+    const c = hl ? C.red : dim ? C.gray : undefined;
+    if (!c) {
+      out.push(e);
+      continue;
+    }
+    if (e.kind === "line") out.push({ ...e, color: c });
+    else if (e.kind === "shape") out.push(e.stroke ? { ...e, stroke: { ...e.stroke, color: c } } : { ...e, fill: c });
+    else if (e.kind === "text") out.push({ ...e, paragraphs: e.paragraphs.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r, color: c })) })) });
+    else out.push(e);
+  }
+  return out;
+}
+
+/** bullet:1 は bullet:1.0 などの子も対象にする */
+function isTargeted(target: string, set: Set<string>): boolean {
+  if (set.has(target)) return true;
+  const m = target.match(/^bullet:(\d+)\.\d+$/);
+  return !!m && set.has(`bullet:${m[1]}`);
+}
