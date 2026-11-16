@@ -1268,7 +1268,6 @@
                 "type": "boolean"
               },
               "route": {
-                "default": "straight",
                 "type": "string",
                 "enum": [
                   "straight",

@@ -38,8 +38,8 @@ export const DiagramEdge = z.object({
   labelColor: ColorToken.optional(),
   /** 矢じりを付けるか */
   arrow: z.boolean().default(true),
-  /** straight: 直線、elbow: 縦→横→縦（木構造） */
-  route: z.enum(["straight", "elbow"]).default("straight"),
+  /** straight: 直線、elbow: 縦→横→縦（木構造）。省略時は、position で並べた図なら straight、自動配置なら elbow */
+  route: z.enum(["straight", "elbow"]).optional(),
   /** block: 太い矢印の図形（「→ 変換後」のような大きな流れ） */
   kind: z.enum(["line", "block"]).default("line"),
 });

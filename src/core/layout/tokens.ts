@@ -167,6 +167,12 @@ export const diagram = {
   block: { widthRatio: 0.75, maxW: 150, gap: 4, color: "navy" as ColorName, minH: 22 },
   /** 吹き出し（対象の下に、上向きの三角で指す） */
   callout: { size: 13, padX: 10, padY: 5, pointer: 8, gap: 4, fill: "navy" as ColorName, color: "white" as ColorName },
+  /**
+   * 図が領域の高さの sparse 未満しか使わないとき（1 行だけの図など）は、maxGrow 倍まで拡大して縦も中央に置く。
+   * それ以外は等倍・上端（元資料の図はこの形。拡大すると元資料からずれる）
+   */
+  maxGrow: 1.5,
+  sparse: 0.5,
   /** 往復の線（a→b と b→a）をずらす量（ノードの高さ比） */
   parallelOffset: 0.22,
   /** ラベルの行ボックス（文字サイズ比） */

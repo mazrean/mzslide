@@ -109,7 +109,7 @@ export function buildSkeleton(o: Outline, opts: SkeletonOptions = {}): Deck {
         // 子項目を順に並べた流れ図。子項目がなければ本文 1 ノード
         const labels = it.children.length ? it.children : [it.text];
         const nodes = labels.slice(0, L.diagram.nodes).map((t, i) => ({ id: `n${i + 1}`, label: clip(t, L.diagram.skeletonLabel), style: "box-gray" }));
-        const edges = nodes.slice(1).map((n, i) => ({ from: nodes[i]!.id, to: n.id, arrow: true, route: "straight" as const, kind: "line" as const }));
+        const edges = nodes.slice(1).map((n, i) => ({ from: nodes[i]!.id, to: n.id, arrow: true, kind: "line" as const }));
         return { ...base, type: "diagram", title, lead, diagram: { direction: "down", nodes, edges, groups: [], callouts: [] } };
       }
       case "screenshot":

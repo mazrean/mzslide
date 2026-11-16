@@ -19,7 +19,7 @@ export type IconResolver = (id: string, hex: string) => string | undefined;
 
 export type DiagramResult = {
   elements: Element[];
-  /** 収めるために掛けた倍率 */
+  /** 掛けた倍率（1 より大きければ拡大） */
   scale: number;
   /** 縮小後のノード文字サイズ（12pt 未満なら lint エラー L031） */
   labelSize: number;
@@ -136,7 +136,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
     for (const end of [e.from, e.to]) if (!byId.has(end) && !groupIds.has(end)) throw new Error(`edge ${e.from}->${e.to} のノードが存在しない`);
   }
 
-  // 縮小率を決めて、領域の中央・上端に寄せる（グループの枠も含めて収める）
+  // 倍率を決めて（図が小さければ拡大して縦も中央、収まらなければ縮小）、横は中央に置く（グループの枠も含めて収める）
   const groupBox = (rs: Rect[], label: boolean, s: number) => {
     const pad = T.group.pad * s;
     return {
@@ -157,9 +157,10 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
   const minY = Math.min(...ext.map((r) => r.y));
   const maxX = Math.max(...ext.map((r) => r.x2));
   const maxY = Math.max(...ext.map((r) => r.y2)) + calloutH;
-  const scale = Math.min(1, area.w / (maxX - minX), area.h / (maxY - minY));
+  const sparse = (maxY - minY) < area.h * T.sparse;
+  const scale = Math.min(sparse ? T.maxGrow : 1, area.w / (maxX - minX), area.h / (maxY - minY));
   const ox = area.x + (area.w - (maxX - minX) * scale) / 2 - minX * scale;
-  const oy = area.y - minY * scale;
+  const oy = (sparse ? area.y + (area.h - (maxY - minY) * scale) / 2 : area.y) - minY * scale;
   const tr = (r: Rect): Rect => ({ x: ox + r.x * scale, y: oy + r.y * scale, w: r.w * scale, h: r.h * scale });
   const rects = new Map(placed.map((p) => [p.id, tr(p.rect)]));
   const labelSize = T.labelSize * scale;
@@ -212,7 +213,9 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
   const pairs = new Map<string, number>();
   for (const e of d.edges) pairs.set(pairKey(e.from, e.to), (pairs.get(pairKey(e.from, e.to)) ?? 0) + 1);
   const edgeEls: Element[] = [];
-  for (const [i, e] of ordered) {
+  const gridPlaced = d.nodes.every((n) => n.position);
+  for (const [i, e0] of ordered) {
+    const e = { ...e0, route: e0.route ?? (gridPlaced ? "straight" : "elbow") };
     const s = rects.get(e.from)!;
     const t = rects.get(e.to)!;
     const target = `edge:${e.from}->${e.to}`;
