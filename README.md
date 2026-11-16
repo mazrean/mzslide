@@ -1,0 +1,42 @@
+# mzslide
+
+mazrean の登壇スライドを、本人のアウトラインから生成し、Google スライドへ書き出すツール。仕様は [docs/SPEC.md](docs/SPEC.md)。判断の記録は [docs/DECISIONS.md](docs/DECISIONS.md)。
+
+## セットアップ
+
+```sh
+pnpm install
+pnpm exec playwright install chromium   # PNG 化に使う（カラー絵文字のため通常版）
+```
+
+初回の PNG 化で、カラー絵文字フォント（Noto Color Emoji, COLRv1, 約 25MB）を `~/.cache/mzslide/fonts/` に取得する。
+
+## 使い方
+
+```sh
+pnpm mzslide build fixtures/godebug              # PNG を fixtures/godebug/out/ に出力（はみ出し検出つき）
+pnpm mzslide ir fixtures/godebug                 # LayoutIR を JSON で出力
+pnpm mzslide auth                                # Google の認可（初回のみ）
+pnpm mzslide export fixtures/godebug --thumbnails  # Google スライドへ書き出し。サムネイルを out/gslides/ に保存
+pnpm tsx scripts/compare.ts fixtures/godebug --diff  # 元資料・プレビュー・Google スライドを並べた比較画像
+pnpm test
+```
+
+## Google スライド書き出しの準備
+
+1. [Google Cloud Console](https://console.cloud.google.com/) でプロジェクトを作り、**Google Slides API** と **Google Drive API** を有効にする。
+2. OAuth 同意画面を作る。スコープは `https://www.googleapis.com/auth/presentations` と `https://www.googleapis.com/auth/drive.file`。
+   - **公開ステータスを「本番環境」にしておく。** テストモードのままだと、更新トークンが 7 日で失効する。
+3. 「認証情報」→「OAuth クライアント ID」→ 種類は **デスクトップ アプリ**。JSON をダウンロードして次に置く。
+
+   ```sh
+   mkdir -p ~/.config/mzslide/google
+   mv ~/Downloads/client_secret_*.json ~/.config/mzslide/google/client_secret.json
+   chmod 600 ~/.config/mzslide/google/client_secret.json
+   ```
+
+4. `pnpm mzslide auth` でブラウザから認可する。トークンは `~/.config/mzslide/google/token.json` に保存される。
+
+## fixture の参照画像
+
+`fixtures/*/reference/`（元スライド画像）、元の `.pptx`、`assets/` はリポジトリに含めない。参照画像は `pnpm fetch:reference` で SpeakerDeck から取得する。`fixtures/godebug/assets/` の画像は元の .pptx の `ppt/media/` から取り出す（`image2.png` → `cat.png`、`image8.png` → `issue-76163.png`、`image9.png` → `godebugs-table.png`、`image6.png` → `removed-table.png`）。

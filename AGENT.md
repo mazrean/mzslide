@@ -22,16 +22,19 @@ mazrean の登壇スライドを「本人のアウトライン」から AI ネ�
 - AI: @anthropic-ai/claude-agent-sdk
 - テスト: vitest、ビジュアル回帰は Playwright のスクリーンショット
 
-## コマンド（実装後に更新すること）
+## コマンド
 
 ```
-pnpm install
-pnpm dev            # GUI + ローカルサーバ起動
-pnpm test           # 単体テスト
-pnpm test:visual    # ゴールデン画像比較
-pnpm mzslide build <deckDir>    # lint + PNG レンダリング
-pnpm mzslide review <deckDir>   # 3秒テスト
-pnpm mzslide export <deckDir>   # Google スライドへ書き出し
+pnpm install && pnpm exec playwright install chromium
+pnpm test                                   # 単体テスト + batchUpdate スナップショット
+pnpm typecheck
+pnpm mzslide build <deckDir>                # PNG レンダリング（はみ出し検出 L020 つき）→ <deckDir>/out/
+pnpm mzslide ir <deckDir>                   # LayoutIR を JSON で出力
+pnpm mzslide auth                           # Google OAuth（初回のみ、ブラウザ）
+pnpm mzslide export <deckDir> --thumbnails  # Google スライドへ書き出し + サムネイルを out/gslides/ に保存
+pnpm tsx scripts/compare.ts <deckDir> --diff  # 元資料・プレビュー・Google スライドの比較画像 → out/compare/
+pnpm fetch:reference [name]                 # 元スライド画像を SpeakerDeck から取得
+# 未実装（M1 以降）: pnpm dev / pnpm test:visual / mzslide review / generate
 ```
 
 ## 作業の進め方
