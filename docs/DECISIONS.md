@@ -35,13 +35,13 @@
 - 理由: 元資料の画像と比べると、仮名の字幅が Noto Sans JP の全角送りより約 4〜9% 狭く、`palt` を付けると差分画像でほぼ重なった。マシンにインストールされたフォントに依存しない描画にするため同梱する。
 - 絵文字: `@fontsource/noto-color-emoji` は OT-SVG 形式で Chromium が描けない。Google Fonts の COLRv1 版（約 25MB, OFL）を初回描画時に `~/.cache/mzslide/fonts/` へ取得する。
 - PNG 化は Playwright の通常版 Chromium（`channel: "chromium"`）を使う。`pnpm exec playwright install chromium` が必要。
-- **未検証**: Google スライドで Arial に日本語を入れたときに実際に使われるフォント、改行位置の一致。書き出し → サムネイル（`mzslide export --thumbnails`）と並べて確認する。
+- 検証（2026-11-17, 書き出し → `getThumbnail` LARGE と 8 倍拡大の差分で比較）: 英数字（Arial）と図形は、プレビューと 0.2pt 以内で重なる。日本語は字形が同じで、1 字ごとに ±1pt 程度ずれるが、行末まで累積しない。Google スライド側も仮名を詰めて組んでいると見られる（全角送りなら行末で数 pt ずれるはず）。fixture の範囲では改行・はみ出しの差はなかった。実際のフォント名は API から取れないので未確認。
 
 ### Slides API のテキストボックス余白は変えられない
 
 - 確認: googleapis の `slides_v1` の型定義（discovery 由来）に、テキストの内側余白（inset / padding）を指定する項目はない。
 - 判断: 書き出し時に、既定の余白（左右 7.2pt・上下 3.6pt と想定）だけ箱を広げて補正する。値は `src/export/gslides/tokens.ts`。
-- **未検証**: 既定の余白の実際の値。サムネイル比較で校正する。
+- 検証: 左右 7.2pt・上下 3.6pt の補正で、見出し・本文・図のラベルの位置がプレビューと 0.2pt 以内で一致した。この値で確定。
 
 ### 反転スライドは行のかたまりを縦中央（y=201.4）に置く
 
@@ -86,9 +86,19 @@
 ### 画像の一時公開
 
 - 方式: Drive に `drive.file` スコープでアップロード → `anyone` の reader 権限 → `https://drive.google.com/uc?export=download&id=<id>` を `createImage` に渡す → 取り込み後にファイルを削除する。
-- **未検証**: Slides がこの URL から画像を取り込めるか。
+- 検証: 取り込めた（猫の画像、QR の data URL、スクリーンショット、コード画像）。書き出し後に `mzslide-tmp` の名前のファイルが Drive に残っていないことも確認した。
 
 ### ページサイズ
 
 - `presentations.create` のレスポンスの `pageSize` を書き出し時に表示する。
-- **未検証**: 9144000×5143500 EMU（720×405pt）になるか。
+- 検証: `presentations.create` の既定で 9144000×5143500 EMU（720×405pt）だった。ページサイズの変更は不要。
+
+### OAuth 同意画面はテストのまま使う（M0）
+
+- 本番環境への公開は、プライバシーポリシーと利用規約の URL を求められて止まった。M0 は「テスト」のまま、本人のアカウントをテストユーザーに入れて認可した。
+- 代償: 更新トークンが 7 日で失効する。失効したら `mzslide auth` をやり直す。公開するかは後で決める。
+- Slides API と Drive API は、プロジェクトで個別に有効化が必要（無効だと 403 `PERMISSION_DENIED`）。
+
+### スピーカーノートと段階表示
+
+- 検証: ノートは `speakerNotesObjectId` への `insertText` で入った。段階表示で展開した各コマには、同じノートが入る。

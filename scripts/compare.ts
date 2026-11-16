@@ -30,12 +30,15 @@ for (const f of pngs.sort()) {
   rows.push({ id, cols });
 }
 
+const find = (r: (typeof rows)[number], prefix: string) => r.cols.find((c) => c.label.startsWith(prefix));
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 400 } });
 const css = `body{margin:0;background:#333;color:#fff;font:14px sans-serif}.row{display:flex;gap:8px;padding:8px}.c{flex:1}.c img{width:100%;display:block}.c div{padding:2px 0}
 .ov{position:relative}.ov img+img{position:absolute;inset:0;mix-blend-mode:difference}`;
 for (const r of rows) {
-  const ovl = diff && r.cols.length >= 2 ? `<div class="c"><div>差分（元資料 − プレビュー）</div><div class="ov"><img src="${url(r.cols[0]!.src)}"><img src="${url(r.cols[1]!.src)}"></div></div>` : "";
+  const pair = (label: string, a?: { src: string }, b?: { src: string }) =>
+    a && b ? `<div class="c"><div>${label}</div><div class="ov"><img src="${url(a.src)}"><img src="${url(b.src)}"></div></div>` : "";
+  const ovl = diff ? pair("差分（元資料 − プレビュー）", find(r, "元資料"), find(r, "プレビュー")) + pair("差分（プレビュー − Google スライド）", find(r, "プレビュー"), find(r, "Google")) : "";
   const html = `<style>${css}</style><div class="row">${r.cols.map((c) => `<div class="c"><div>${c.label}</div><img src="${url(c.src)}"></div>`).join("")}${ovl}</div>`;
   const tmp = path.join(cmpDir, `_${r.id}.html`);
   await writeFile(tmp, html);
