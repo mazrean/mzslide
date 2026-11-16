@@ -94,65 +94,62 @@ export const Step = z.object({
 export type Step = z.infer<typeof Step>;
 
 // ---- スライド ----
-const Base = {
-  id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
-  outlineRef: z.string(),
+// 本文（SlideBody）: AI が書く部分。管理用の項目（id, outlineRef, locked, lintOverride, variants）は持たない
+const Common = {
   transition: z.string().optional(),
   notes: z.string().optional(),
   rationale: z.string().optional(),
-  locked: z.boolean().optional(),
-  lintOverride: z.array(z.string().regex(/^L\d{3}$/)).optional(),
   steps: z.array(Step).optional(),
 };
 
-export const TitleSlide = z.object({ ...Base, type: z.literal("title") });
-export const ProfileSlide = z.object({ ...Base, type: z.literal("profile"), topic: z.string().optional() });
-export const AgendaSlide = z.object({ ...Base, type: z.literal("agenda"), current: z.number().int().min(0) });
-export const SectionSlide = z.object({ ...Base, type: z.literal("section"), text: z.string() });
-export const InverseSlide = z.object({
-  ...Base,
+export const TitleBody = z.object({ ...Common, type: z.literal("title") });
+export const ProfileBody = z.object({ ...Common, type: z.literal("profile"), topic: z.string().optional() });
+export const AgendaBody = z.object({ ...Common, type: z.literal("agenda"), current: z.number().int().min(0) });
+export const SectionBody = z.object({ ...Common, type: z.literal("section"), text: z.string() });
+export const InverseBody = z.object({
+  ...Common,
   type: z.literal("inverse"),
   lines: z.array(z.string()).min(1),
 });
-export const ContentSlide = z.object({
-  ...Base,
+export const ContentBody = z.object({
+  ...Common,
   type: z.literal("content"),
   title: z.string(),
   lead: z.string().optional(),
   bullets: z.array(BulletItem).optional(),
   visual: Visual.optional(),
 });
-export const DiagramSlide = z.object({
-  ...Base,
+export const DiagramBody = z.object({
+  ...Common,
   type: z.literal("diagram"),
   title: z.string(),
   lead: z.string().optional(),
   bullets: z.array(BulletItem).optional(),
   diagram: Diagram,
 });
-export const CodeSlide = z.object({
-  ...Base,
+export const CodeBody = z.object({
+  ...Common,
   type: z.literal("code"),
   title: z.string(),
   lead: z.string().optional(),
   bullets: z.array(BulletItem).optional(),
   code: Code,
 });
-export const ScreenshotSlide = z.object({
-  ...Base,
+export const ScreenshotBody = z.object({
+  ...Common,
   type: z.literal("screenshot"),
   /** 省略時は「画像を指定」の枠を描く（スケルトン用。lint L070） */
   image: Image.optional(),
   caption: z.string().optional(),
 });
-export const SummarySlide = z.object({
-  ...Base,
+export const SummaryBody = z.object({
+  ...Common,
   type: z.literal("summary"),
   title: z.string().default("まとめ"),
   bullets: z.array(BulletItem).min(1),
 });
-export const PromoSlide = z.object({
-  ...Base,
+export const PromoBody = z.object({
+  ...Common,
   type: z.literal("promo"),
   title: z.string(),
   lead: z.string().optional(),
@@ -161,19 +158,40 @@ export const PromoSlide = z.object({
   url: z.string().optional(),
 });
 
-export const Slide = z.discriminatedUnion("type", [
-  TitleSlide,
-  ProfileSlide,
-  AgendaSlide,
-  SectionSlide,
-  InverseSlide,
-  ContentSlide,
-  DiagramSlide,
-  CodeSlide,
-  ScreenshotSlide,
-  SummarySlide,
-  PromoSlide,
-]);
+
+/** スライドの本文（型ごと） */
+export const SlideBody = z.discriminatedUnion("type", [TitleBody, ProfileBody, AgendaBody, SectionBody, InverseBody, ContentBody, DiagramBody, CodeBody, ScreenshotBody, SummaryBody, PromoBody]);
+export type SlideBody = z.infer<typeof SlideBody>;
+
+/** 管理用の項目 */
+const Managed = {
+  id: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/),
+  outlineRef: z.string(),
+  /** true なら再生成で上書きしない（GUI で手編集したら自動で true） */
+  locked: z.boolean().optional(),
+  lintOverride: z.array(z.string().regex(/^L\d{3}$/)).optional(),
+  /** 未採用の案 */
+  variants: z.array(SlideBody).optional(),
+  /** 分割の提案（GUI で承認すると、同じ outlineRef のスライドに置き換わる） */
+  proposedSplit: z.array(SlideBody).optional(),
+  /** 3 秒テストの結果（review が書く） */
+  review: z
+    .object({ pass: z.boolean(), perceived: z.string(), reason: z.string().optional(), at: z.string() })
+    .optional(),
+};
+
+export const TitleSlide = TitleBody.extend(Managed);
+export const ProfileSlide = ProfileBody.extend(Managed);
+export const AgendaSlide = AgendaBody.extend(Managed);
+export const SectionSlide = SectionBody.extend(Managed);
+export const InverseSlide = InverseBody.extend(Managed);
+export const ContentSlide = ContentBody.extend(Managed);
+export const DiagramSlide = DiagramBody.extend(Managed);
+export const CodeSlide = CodeBody.extend(Managed);
+export const ScreenshotSlide = ScreenshotBody.extend(Managed);
+export const SummarySlide = SummaryBody.extend(Managed);
+export const PromoSlide = PromoBody.extend(Managed);
+export const Slide = z.discriminatedUnion("type", [TitleSlide, ProfileSlide, AgendaSlide, SectionSlide, InverseSlide, ContentSlide, DiagramSlide, CodeSlide, ScreenshotSlide, SummarySlide, PromoSlide]);
 export type Slide = z.infer<typeof Slide>;
 export type SlideType = Slide["type"];
 

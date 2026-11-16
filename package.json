@@ -13,9 +13,11 @@
     "mzslide": "tsx src/cli/index.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "fetch:reference": "tsx scripts/fetch-reference.ts"
+    "fetch:reference": "tsx scripts/fetch-reference.ts",
+    "gen:schema": "tsx scripts/gen-schema.ts"
   },
   "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "^0.3.325",
     "@fontsource/arimo": "^5.3.0",
     "@fontsource/noto-sans-jp": "^5.3.1",
     "@fontsource/roboto-mono": "^5.3.0",
