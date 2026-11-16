@@ -74,7 +74,7 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
       if (s.visual) {
         const area = visualArea(b.bottom);
         if ("diagram" in s.visual) els.push(...(await diagramEls(s.id, s.visual.diagram, area, ctx)));
-        else if ("code" in s.visual) els.push(...layoutCode(s.visual.code, area, `${s.id}_code`));
+        else if ("code" in s.visual) els.push(...(await layoutCode(s.visual.code, area, `${s.id}_code`)));
         else if ("image" in s.visual) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.visual.image.src), area));
         else if ("icons" in s.visual) els.push(...(await diagramEls(s.id, iconsAsDiagram(s.visual.icons), area, ctx)));
       }
@@ -87,7 +87,7 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
     }
     case "code": {
       const b = layoutBody(s.id, s.lead, s.bullets ?? []);
-      const c = layoutCode(s.code, visualArea(b.bottom), `${s.id}_code`);
+      const c = await layoutCode(s.code, visualArea(b.bottom), `${s.id}_code`);
       return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...c, ...pageNum(s.id, ctx)] };
     }
     case "summary": {

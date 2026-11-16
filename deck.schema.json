@@ -1433,6 +1433,14 @@
               "color": {
                 "default": "red",
                 "$ref": "#/$defs/__schema30"
+              },
+              "labelAt": {
+                "default": "left",
+                "type": "string",
+                "enum": [
+                  "left",
+                  "below"
+                ]
               }
             },
             "required": [

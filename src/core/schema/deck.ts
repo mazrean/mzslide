@@ -69,6 +69,8 @@ export const Code = z.object({
         nth: z.number().int().min(1).optional(),
         label: z.string().optional(),
         color: ColorToken.default("red"),
+        /** ラベルの位置。left: コードの左（元資料の形）、below: 枠の下 */
+        labelAt: z.enum(["left", "below"]).default("left"),
       }),
     )
     .default([]),

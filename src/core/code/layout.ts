@@ -1,7 +1,8 @@
-// コードブロック → LayoutIR（SPEC §9）。M0 はハイライトなし（等幅・本文色）。shiki は M4。
-// 注釈は「等幅フォントの文字幅 × 列位置」で矩形を計算する。
-import type { Element } from "../layout/ir.js";
-import { zenkakuLength } from "../layout/measure.js";
+// コードブロック → LayoutIR（SPEC §9）。構文の色は shiki（テーマはトークンで決める）。
+// 注釈は「等幅フォントの文字幅 × 列位置」で矩形を計算する。ラベルはコードの左（同じ行）か枠の下。
+import { createHighlighter, type Highlighter } from "shiki";
+import type { Element, Run } from "../layout/ir.js";
+import { estimateWidth, zenkakuLength } from "../layout/measure.js";
 import { code as T, color } from "../layout/tokens.js";
 import type { Code } from "../schema/deck.js";
 
@@ -29,13 +30,36 @@ export function findMatch(src: string, match: string, nth?: number): { pos?: Ann
   return { pos };
 }
 
-export function layoutCode(c: Code, area: Rect, idPrefix: string): Element[] {
+let hl: Promise<Highlighter> | undefined;
+const loaded = new Set<string>();
+
+/** 1 行ずつの色付きの断片。未知の言語・失敗時は本文色だけ */
+async function tokenize(src: string, lang: string): Promise<{ text: string; color: string }[][]> {
+  const lines = src.replace(/\n$/, "").split("\n");
+  try {
+    hl ??= createHighlighter({ themes: [T.theme], langs: [] });
+    const h = await hl;
+    if (!loaded.has(lang)) {
+      await h.loadLanguage(lang as never);
+      loaded.add(lang);
+    }
+    return h.codeToTokensBase(lines.join("\n"), { lang: lang as never, theme: T.theme }).map((ts) => ts.map((t) => ({ text: t.content, color: t.color ?? color.text })));
+  } catch {
+    return lines.map((l) => [{ text: l, color: color.text }]);
+  }
+}
+
+export async function layoutCode(c: Code, area: Rect, idPrefix: string): Promise<Element[]> {
   const lines = c.src.replace(/\n$/, "").split("\n");
+  const toks = await tokenize(c.src, c.lang);
   const cw = T.size * T.charWidthEm;
   const maxCols = Math.max(...lines.map((l) => zenkakuLength(l) * 2));
-  const w = Math.min(area.w, maxCols * cw + T.padX * 2);
+  // 左に置くラベルの幅だけ、コードを右にずらして、全体を中央に置く
+  const left = c.annotate.filter((a) => a.label && a.labelAt === "left");
+  const leftW = left.length ? Math.max(...left.map((a) => estimateWidth(a.label!, T.annotLabelSize))) + T.annotLabelGap : 0;
+  const w = Math.min(area.w - leftW, maxCols * cw + T.padX * 2);
   const h = Math.min(area.h, lines.length * T.lineBox + T.padY * 2);
-  const x0 = area.x + (area.w - w) / 2;
+  const x0 = area.x + leftW + (area.w - leftW - w) / 2;
   const y0 = area.y;
   const els: Element[] = [
     { kind: "shape", id: `${idPrefix}_bg`, shape: "rect", x: x0, y: y0, w, h, fill: color[T.bg], stroke: { color: color[T.border], width: T.bgStroke } },
@@ -43,6 +67,8 @@ export function layoutCode(c: Code, area: Rect, idPrefix: string): Element[] {
   const focus = new Set(c.focus ?? []);
   lines.forEach((l, i) => {
     const dim = focus.size > 0 && !focus.has(i + 1);
+    const parts = toks[i]?.length ? toks[i]! : [{ text: l, color: color.text }];
+    const runs: Run[] = parts.filter((p) => p.text).map((p) => ({ text: p.text, font: "mono", size: T.size, color: dim ? color.gray : p.color }));
     els.push({
       kind: "text",
       id: `${idPrefix}_l${i}`,
@@ -53,7 +79,7 @@ export function layoutCode(c: Code, area: Rect, idPrefix: string): Element[] {
       h: T.lineBox,
       valign: "middle",
       singleLine: true,
-      paragraphs: [{ align: "left", lineHeight: T.lineBox, runs: [{ text: l || " ", font: "mono", size: T.size, color: dim ? color.gray : color.text }] }],
+      paragraphs: [{ align: "left", lineHeight: T.lineBox, runs: runs.length ? runs : [{ text: " ", font: "mono", size: T.size, color: color.text }] }],
     });
   });
   c.annotate.forEach((a, i) => {
@@ -62,17 +88,19 @@ export function layoutCode(c: Code, area: Rect, idPrefix: string): Element[] {
     const r = { x: x0 + T.padX + pos.col * cw - T.annotPad, y: y0 + T.padY + pos.line * T.lineBox, w: pos.len * cw + T.annotPad * 2, h: T.lineBox };
     els.push({ kind: "shape", id: `${idPrefix}_a${i}`, target: `annot:${i}`, shape: "rect", ...r, stroke: { color: color[a.color], width: T.annotStroke } });
     if (a.label) {
+      const atLeft = a.labelAt === "left";
+      const lw = atLeft ? leftW - T.annotLabelGap : T.annotLabelW;
       els.push({
         kind: "text",
         id: `${idPrefix}_al${i}`,
         target: `annot:${i}`,
-        x: r.x,
-        y: r.y + r.h,
-        w: T.annotLabelW,
+        x: atLeft ? x0 - leftW : r.x,
+        y: atLeft ? r.y : r.y + r.h,
+        w: lw,
         h: T.lineBox,
-        valign: "top",
+        valign: atLeft ? "middle" : "top",
         singleLine: true,
-        paragraphs: [{ align: "left", lineHeight: T.lineBox, runs: [{ text: a.label, font: "sans", size: T.annotLabelSize, color: color[a.color] }] }],
+        paragraphs: [{ align: atLeft ? "right" : "left", lineHeight: T.lineBox, runs: [{ text: a.label, font: "sans", size: T.annotLabelSize, color: color[a.color] }] }],
       });
     }
   });

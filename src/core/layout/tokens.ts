@@ -190,6 +190,10 @@ export const code = {
   charWidthEm: 0.6,
   bg: "codeBg" as ColorName,
   border: "gray" as ColorName,
+  /** 構文の色（shiki のテーマ）。元資料のコードは GitHub の明るいテーマに近い */
+  theme: "github-light",
+  /** 左に置く注釈ラベルとコードの間 */
+  annotLabelGap: 8,
 } as const;
 
 export const screenshot = {
