@@ -72,7 +72,8 @@ export async function runAgent(o: RunOptions): Promise<RunResult> {
   return res;
 }
 
-function toResult(out: ToolOutput) {
+/** ツールの結果 → MCP の CallToolResult（Agent SDK と stdio MCP サーバで共有） */
+export function toResult(out: ToolOutput) {
   return {
     content: [
       { type: "text" as const, text: out.text },

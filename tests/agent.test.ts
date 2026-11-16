@@ -160,3 +160,17 @@ describe("指示・補助指標・JSON", () => {
     expect(parseJson("なし")).toBeUndefined();
   });
 });
+
+describe("MCP サーバのツール", () => {
+  it("書いたスライドは sync_outline の後も残る。talk.md の変更が反映される", async () => {
+    const { mcpTools } = await import("../src/mcp/server.js");
+    const { session: s, dir } = await setup();
+    const tools = mcpTools(s);
+    const run = (n: string, a: object) => tools.find((t) => t.name === n)!.run(a as never);
+    await run("upsert_slide", { outlineRef: "c0.i0", slide: body });
+    await writeFile(path.join(dir, "talk.md"), talk.replace("- 主張: 一つ目", "- 例: 前に足した\n- 主張: 一つ目"));
+    const r = await run("sync_outline", {});
+    expect(r.text).toMatch(/追加（c0.i0）/);
+    expect(s.deck.slides.find((x) => x.outlineRef === "c0.i1")).toMatchObject({ lead: body.lead });
+  });
+});

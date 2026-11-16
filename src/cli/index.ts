@@ -26,6 +26,7 @@ const usage = `usage:
   mzslide gui <dir> [--port 5174]                   GUI を開く（http://127.0.0.1:5174。空のディレクトリなら雛形を作る）
   mzslide icons search <keyword...>                  アイコンを探す（素材集 → Iconify。許可したライセンスのみ）
   mzslide icons fetch <dir|deck.yaml>                Deck で使うアイコンを素材集（~/.config/mzslide/icons/）に取り込む
+  mzslide mcp <dir>                                  Claude Code 用の stdio MCP サーバ
   mzslide auth                                       Google OAuth（ブラウザでログイン）
   mzslide export <dir|deck.yaml> [--new] [--thumbnails]
                                                      Google スライドへ書き出し（error があれば書き出さない）
@@ -129,6 +130,11 @@ async function main() {
         return;
       }
       die("icons search | icons fetch");
+    }
+    case "mcp": {
+      const { startMcpServer } = await import("../mcp/server.js");
+      await startMcpServer(positionals[0] ?? die("dir が必要"));
+      return;
     }
     case "auth": {
       const { authorize } = await import("../export/auth/index.js");

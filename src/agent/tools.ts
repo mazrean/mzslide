@@ -26,6 +26,11 @@ export type ToolScope = {
   outlineRefs?: string[];
   /** 変更のたびに deck.yaml を保存する */
   autosave?: boolean;
+  /**
+   * 保存したスライドに項目のハッシュ（source）を付ける。付けると、アウトラインの同期で「生成済み」として残る。
+   * generate は合格したときだけ自分で付けるので false（MCP では true）
+   */
+  markSource?: boolean;
   /** Iconify への要求（テスト用に差し替える） */
   fetchImpl?: typeof fetch;
 };
@@ -79,6 +84,10 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
         allowed(outlineRef);
         await icons(slide);
         const s = session.upsert(outlineRef, slide);
+        if (scope.markSource) {
+          const hash = [...session.outline.preamble, ...session.outline.chapters.flatMap((c) => c.items)].find((i) => i.id === outlineRef)?.hash;
+          if (hash) s.source = hash;
+        }
         return after(s.id, `スライド ${s.id} を保存した`);
       },
     }),
