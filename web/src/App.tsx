@@ -169,7 +169,7 @@ export function App() {
           {outline && <OutlineEditor text={outline.text} changedLines={changedLines} onSave={saveOutline} onDirty={setDirty} onCursorLine={gotoLine} />}
         </section>
         <section className="center">
-          {slide && view && <Preview slideId={slide.id} version={view.version} onDeck={onDeck} onError={onError} />}
+          {slide && view && <Preview slide={slide} version={view.version} onDeck={onDeck} onError={onError} />}
           <div className="thumbs">
             {slides.map((s, i) => {
               const bad = view?.diagnostics.some((d) => d.slideId === s.id && d.severity === "error");

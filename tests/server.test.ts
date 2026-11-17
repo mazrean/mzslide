@@ -52,6 +52,17 @@ describe("サーバ", () => {
     expect(r.deck.slides.find((x: { id: string }) => x.id === s.id).locked).toBeUndefined();
     expect(r.canRedo).toBe(true);
   });
+  it("図の色: 変えると locked、undo で戻る。色トークン以外は 400", async () => {
+    const { deck } = (await get("/api/deck")) as { deck: Deck };
+    const d = deck.slides.find((x) => x.type === "content")!;
+    const slides = deck.slides.map((x) => (x.id === d.id ? { ...x, type: "diagram", title: "図", diagram: { direction: "down", nodes: [{ id: "a", label: "A", style: "box-gray" }], edges: [], groups: [], callouts: [] } } : x));
+    await send("PUT", "/api/deck", { deck: { ...deck, slides } });
+    expect((await send("PATCH", `/api/slides/${d.id}/color`, { kind: "nodes", index: 0, prop: "fillColor", value: "#fff" })).status).toBe(400);
+    let r = await (await send("PATCH", `/api/slides/${d.id}/color`, { kind: "nodes", index: 0, prop: "fillColor", value: "teal" })).json();
+    expect(r.deck.slides.find((x: { id: string }) => x.id === d.id)).toMatchObject({ locked: true, diagram: { nodes: [{ fillColor: "teal" }] } });
+    r = await (await send("POST", "/api/undo")).json();
+    expect(r.deck.slides.find((x: { id: string }) => x.id === d.id).diagram.nodes[0].fillColor).toBeUndefined();
+  });
   it("スキーマ違反は 400", async () => {
     const res = await send("PUT", "/api/deck", { deck: { meta: {}, slides: [] } });
     expect(res.status).toBe(400);

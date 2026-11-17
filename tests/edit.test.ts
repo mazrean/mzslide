@@ -54,3 +54,50 @@ describe("アイコンの差し替え（M4）", () => {
     expect(getField(d, fieldOf("d", "d_d_nl_n")!)).toBe("N");
   });
 });
+
+describe("図の要素の選択・色・文字", () => {
+  const s = {
+    id: "a",
+    outlineRef: "x",
+    type: "diagram" as const,
+    title: "t",
+    diagram: {
+      direction: "down" as const,
+      nodes: [
+        { id: "n1", label: "N1", style: "box-gray" },
+        { id: "n2", icon: "mdi:server", style: "plain" },
+      ],
+      edges: [{ from: "n1", to: "n2", label: "L", arrow: true, kind: "line" as const }, { from: "n2", to: "n1", arrow: true, kind: "line" as const }],
+      groups: [{ id: "g", label: "G", children: ["n1"], style: "dashed" as const }],
+      callouts: [{ target: "n1", text: "注意" }],
+    },
+  };
+  it("要素 ID から図の要素を引く（枠・文字・アイコン・線・グループ・吹き出し）", async () => {
+    const { diagramItemOf } = await import("../src/core/deck/edit.js");
+    expect(diagramItemOf(s, "a_d_n_n1")).toMatchObject({ kind: "nodes", index: 0, textElementId: "a_d_nl_n1" });
+    expect(diagramItemOf(s, "a_d_ni_n2")).toMatchObject({ kind: "nodes", index: 1 });
+    expect(diagramItemOf(s, "a_d_ni_n2")!.textElementId).toBeUndefined();
+    expect(diagramItemOf(s, "a_d_e0")).toMatchObject({ kind: "edges", index: 0, textElementId: "a_d_el0" });
+    expect(diagramItemOf(s, "a_d_e1")!.textElementId).toBeUndefined();
+    expect(diagramItemOf(s, "a_d_g_g")).toMatchObject({ kind: "groups", index: 0, textElementId: "a_d_gl_g" });
+    expect(diagramItemOf(s, "a_d_cb0")).toMatchObject({ kind: "callouts", index: 0, textElementId: "a_d_ct0" });
+    expect(diagramItemOf(s, "a_ttl")).toBeUndefined();
+    expect(diagramItemOf(s, "a_d_n_zz")).toBeUndefined();
+  });
+  it("グループの見出し・吹き出しの文字も、その場で書き換えられる", async () => {
+    const { fieldOf, getField, setField } = await import("../src/core/deck/edit.js");
+    expect(getField(s, fieldOf("a", "a_d_gl_g")!)).toBe("G");
+    expect(setField(s, fieldOf("a", "a_d_gl_g")!, "H").diagram.groups[0]!.label).toBe("H");
+    expect(setField(s, fieldOf("a", "a_d_ct0")!, "軽い").diagram.callouts[0]!.text).toBe("軽い");
+  });
+  it("色を変える・外す（色の項目でなければ例外）", async () => {
+    const { setColor, getColor, colorPropsOf } = await import("../src/core/deck/edit.js");
+    const t = setColor(s, "nodes", 0, "fillColor", "teal");
+    expect(getColor(t, "nodes", 0, "fillColor")).toBe("teal");
+    expect(getColor(s, "nodes", 0, "fillColor")).toBeUndefined();
+    expect("fillColor" in setColor(t, "nodes", 0, "fillColor", undefined).diagram.nodes[0]!).toBe(false);
+    expect(() => setColor(s, "nodes", 0, "label", "red")).toThrow();
+    expect(colorPropsOf("edges", s.diagram.edges[1]!).map(([p]) => p)).toEqual(["color"]);
+    expect(colorPropsOf("nodes", s.diagram.nodes[1]!).map(([p]) => p)).toEqual(["borderColor", "fillColor", "iconColor"]);
+  });
+});

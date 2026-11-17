@@ -71,6 +71,7 @@ export const api = {
   putDeck: (deck: Deck) => call<DeckView>("PUT", "/api/deck", { deck }),
   getField: (slideId: string, elementId: string) => call<{ value: string }>("GET", `/api/slides/${slideId}/field?elementId=${encodeURIComponent(elementId)}`),
   setField: (slideId: string, elementId: string, value: string) => call<DeckView>("PATCH", `/api/slides/${slideId}/field`, { elementId, value }),
+  setColor: (slideId: string, kind: string, index: number, prop: string, value: string | null) => call<DeckView>("PATCH", `/api/slides/${slideId}/color`, { kind, index, prop, value }),
   lock: (slideId: string, locked: boolean) => call<DeckView>("POST", `/api/slides/${slideId}/lock`, { locked }),
   adopt: (slideId: string, n: number) => call<DeckView>("POST", `/api/slides/${slideId}/variants/${n}/adopt`),
   split: (slideId: string, accept: boolean) => call<DeckView>("POST", `/api/slides/${slideId}/split`, { accept }),

@@ -12,7 +12,8 @@ import { loadAiConfig } from "../agent/config.js";
 import { reviewable, threeSecondTest } from "../agent/review.js";
 import { autoTypes, DeckSession } from "../agent/session.js";
 import { formatDiagnostic } from "../check/index.js";
-import { fieldOf, getField, setField } from "../core/deck/edit.js";
+import { colorProps, fieldOf, getField, setColor, setField, type DiagramKind } from "../core/deck/edit.js";
+import { colorNames } from "../core/layout/tokens.js";
 import { iconsDir } from "../icons/library.js";
 import { ensureDeckIcons, ensureIcon, iconFile, importLocalIcon, maxImportBytes, searchIcons } from "../icons/store.js";
 import { hasErrors } from "../core/lint/index.js";
@@ -199,6 +200,25 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     }
     state.snapshot();
     const next = setField(x, f, value);
+    if (!autoTypes.has(next.type)) next.locked = true;
+    s.replaceDeck({ ...s.deck, slides: s.deck.slides.map((y) => (y.id === x.id ? next : y)) });
+    await state.changed();
+    return c.json(await deckView());
+  });
+
+  /** 図の要素の色（プレビューで選んだ要素・プロパティの「図の色」） */
+  app.patch("/api/slides/:id/color", async (c) => {
+    const x = slideOr404(c.req.param("id"));
+    const { kind, index, prop, value } = await body<{ kind: DiagramKind; index: number; prop: string; value: string | null }>(c);
+    if (!Object.hasOwn(colorProps, kind) || !Number.isInteger(index)) throw new HttpError(400, "kind と index が必要");
+    if (value !== null && !(colorNames as string[]).includes(value)) throw new HttpError(400, `${value} は色トークンではない`);
+    let next;
+    try {
+      next = setColor(x, kind, index, prop, (value ?? undefined) as never);
+    } catch (e) {
+      throw new HttpError(400, (e as Error).message);
+    }
+    state.snapshot();
     if (!autoTypes.has(next.type)) next.locked = true;
     s.replaceDeck({ ...s.deck, slides: s.deck.slides.map((y) => (y.id === x.id ? next : y)) });
     await state.changed();

@@ -53,7 +53,8 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260p
 .cm-changed { background: #fff4d6; }
 
 .center { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.preview-inner { position: relative; overflow: hidden; }
+.preview-inner { position: relative; }
+.preview-clip { position: absolute; inset: 0; overflow: hidden; }
 .preview iframe { border: 0; transform-origin: 0 0; position: absolute; left: 0; top: 0; background: transparent; }
 .inline-edit { position: absolute; z-index: 2; border: 2px solid var(--teal); box-shadow: 0 4px 16px rgba(0,0,0,.2); font-size: 15px; resize: vertical; }
 .hint { color: var(--sub); font-size: 12px; margin: 4px 0 0; }
@@ -123,3 +124,8 @@ h4.inline, .hint.inline { display: inline; }
 .icon-import label.row { flex-direction: row; align-items: center; gap: 6px; }
 .icon-import .drop { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border: 1.5px dashed var(--line); border-radius: 6px; cursor: pointer; color: var(--sub); text-align: center; padding: 6px; }
 .icon-import .drop.over { border-color: var(--navy); }
+
+/* プレビューで選んだ図の要素と、色・文字の編集バー */
+.pick-box { position: absolute; border: 2px solid var(--teal); border-radius: 3px; pointer-events: none; }
+.pick-bar { position: absolute; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 420px; padding: 6px 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.18); font-size: 12px; }
+.pick-name { flex: 1 0 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--navy); }
