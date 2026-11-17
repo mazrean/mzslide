@@ -25,6 +25,8 @@ export const DiagramNode = z.object({
   id: z.string().regex(/^[A-Za-z0-9_-]+$/),
   label: z.string().optional(),
   icon: z.string().optional(),
+  /** アイコンの色（トークン名）。省略時は文字の色（plain なら本文の色） */
+  iconColor: ColorToken.optional(),
   style: NodeStyle.default("box-gray"),
   position: z.object({ row: GridPos, col: GridPos }).optional(),
 });
@@ -85,7 +87,7 @@ export const Image = z.object({
   alt: z.string().optional(),
 });
 
-export const Icons = z.object({ icons: z.array(z.object({ icon: z.string(), label: z.string().optional() })).min(1) });
+export const Icons = z.object({ icons: z.array(z.object({ icon: z.string(), label: z.string().optional(), iconColor: ColorToken.optional() })).min(1) });
 
 export const Visual = z.union([
   z.object({ diagram: Diagram }),

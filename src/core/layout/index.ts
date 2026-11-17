@@ -197,8 +197,10 @@ async function diagramEls(id: string, d: Parameters<typeof layoutDiagram>[0], ar
 }
 
 /** visual.icons は、アイコンを横に並べた図として描く */
-function iconsAsDiagram(icons: { icon: string; label?: string }[]): Diagram {
-  return Diagram.parse({ nodes: icons.map((ic, i) => ({ id: `i${i}`, icon: ic.icon, ...(ic.label ? { label: ic.label } : {}), style: "plain", position: { row: 0, col: i } })) });
+function iconsAsDiagram(icons: { icon: string; label?: string; iconColor?: T.ColorName }[]): Diagram {
+  return Diagram.parse({
+    nodes: icons.map((ic, i) => ({ id: `i${i}`, icon: ic.icon, ...(ic.label ? { label: ic.label } : {}), ...(ic.iconColor ? { iconColor: ic.iconColor } : {}), style: "plain", position: { row: 0, col: i } })),
+  });
 }
 
 function resolve(base: string, src: string) {

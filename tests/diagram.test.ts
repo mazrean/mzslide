@@ -62,6 +62,19 @@ describe("layoutDiagram（M4）", () => {
     const ok = await layoutDiagram(d, area, "x", (id, hex) => `/icons/${id}-${hex}.png`);
     expect(ok.elements.some((e) => e.kind === "image")).toBe(true);
   });
+  it("iconColor でアイコンの色を変えられる（省略時は文字の色）", async () => {
+    const asked: string[] = [];
+    const d = Diagram.parse({
+      nodes: [
+        { id: "a", icon: "mdi:server", label: "S", iconColor: "red" },
+        { id: "b", icon: "mdi:server", label: "S", style: "fill-navy" },
+        { id: "c", icon: "mdi:account", label: "U", style: "plain", iconColor: "teal" },
+      ],
+    });
+    await layoutDiagram(d, area, "x", (id, hex) => (asked.push(`${id} ${hex}`), `/icons/${id}.png`));
+    expect(asked).toEqual(["mdi:server #E33A19", "mdi:server #FFFFFF", "mdi:account #4BACC6"]);
+    expect(Diagram.safeParse({ nodes: [{ id: "a", icon: "mdi:server", iconColor: "#ff0000" }] }).success).toBe(false);
+  });
 });
 
 describe("アイコンの素材集", () => {

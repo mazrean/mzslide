@@ -106,6 +106,10 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260p
 .icon-hits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .icon-hits button { padding: 4px; line-height: 0; }
 .icon-fields img { vertical-align: middle; }
+.icon-fields li { margin-bottom: 2px; }
+.icon-color { display: inline-flex; align-items: center; gap: 3px; }
+.icon-color select { font: inherit; font-size: 12px; padding: 1px 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.icon-color .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--line); }
 .tabs.small button { font-size: 12px; padding: 2px 8px; }
 .icon-import { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .icon-import label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }

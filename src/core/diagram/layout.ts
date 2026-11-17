@@ -311,7 +311,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
     if (isIconPlain(n)) {
       // アイコンを上、ラベルを下に
       const size = T.icon.plainSize * scale;
-      const src = icons(n.icon!, color[T.labelColor]);
+      const src = icons(n.icon!, color[n.iconColor ?? T.labelColor]);
       if (!src) missingIcons.push(n.icon!);
       elements.push(iconEl(`${idPrefix}_ni_${n.id}`, src, { x: r.x + r.w / 2 - size / 2, y: r.y, w: size, h: size }, `node:${n.id}`));
       if (n.label) {
@@ -341,7 +341,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
       const gap = T.icon.gap * scale;
       const lw = n.label ? estimateWidth(n.label, labelSize) : 0;
       const x0 = r.x + (r.w - (is + gap + lw)) / 2;
-      const src = icons(n.icon, color[st.textColor]);
+      const src = icons(n.icon, color[n.iconColor ?? st.textColor]);
       if (!src) missingIcons.push(n.icon);
       elements.push(iconEl(`${idPrefix}_ni_${n.id}`, src, { x: x0, y: r.y + (r.h - is) / 2, w: is, h: is }, `node:${n.id}`));
       textBox = { x: x0 + is + gap, w: lw };

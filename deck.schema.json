@@ -1258,10 +1258,10 @@
                 "type": "boolean"
               },
               "color": {
-                "$ref": "#/$defs/__schema30"
+                "$ref": "#/$defs/__schema29"
               },
               "labelColor": {
-                "$ref": "#/$defs/__schema30"
+                "$ref": "#/$defs/__schema29"
               },
               "arrow": {
                 "default": true,
@@ -1359,6 +1359,9 @@
         "icon": {
           "type": "string"
         },
+        "iconColor": {
+          "$ref": "#/$defs/__schema29"
+        },
         "style": {
           "default": "box-gray",
           "type": "string",
@@ -1368,10 +1371,10 @@
           "type": "object",
           "properties": {
             "row": {
-              "$ref": "#/$defs/__schema29"
+              "$ref": "#/$defs/__schema30"
             },
             "col": {
-              "$ref": "#/$defs/__schema29"
+              "$ref": "#/$defs/__schema30"
             }
           },
           "required": [
@@ -1385,10 +1388,6 @@
       ]
     },
     "__schema29": {
-      "type": "number",
-      "minimum": 0
-    },
-    "__schema30": {
       "type": "string",
       "enum": [
         "bg",
@@ -1405,6 +1404,10 @@
         "link",
         "codeBg"
       ]
+    },
+    "__schema30": {
+      "type": "number",
+      "minimum": 0
     },
     "__schema31": {
       "type": "object",
@@ -1434,7 +1437,7 @@
               },
               "color": {
                 "default": "red",
-                "$ref": "#/$defs/__schema30"
+                "$ref": "#/$defs/__schema29"
               },
               "labelAt": {
                 "default": "left",
@@ -1486,6 +1489,9 @@
         },
         "label": {
           "type": "string"
+        },
+        "iconColor": {
+          "$ref": "#/$defs/__schema29"
         }
       },
       "required": [

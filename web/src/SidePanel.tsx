@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, iconThumb, slideLabel, type DeckView, type Diagnostic, type Slide } from "./api.js";
+import { color as tokenColor, colorNames, type ColorName } from "../../src/core/layout/tokens.js";
 import { Btn, Spinner, useAction, type ActionState } from "./ui.js";
 
 type Msg = { role: "user" | "assistant"; text: string };
@@ -235,7 +236,7 @@ function Props({ view, slide, onDeck, onError }: { view: DeckView; slide: Slide;
         </label>
       </section>
       {slide.type === "profile" && <ProfileFile view={view} onDeck={onDeck} onError={onError} />}
-      <Icons slide={slide} onDeck={onDeck} onError={onError} />
+      <Icons slide={slide} onSave={save} onDeck={onDeck} onError={onError} />
       <section>
         <h4>つなぎ</h4>
         <input value={transition} placeholder="では / でも / つまり" onChange={(e) => setTransition(e.target.value)} onBlur={() => transition !== (slide.transition ?? "") && save({ transition: transition || undefined })} />
@@ -293,16 +294,38 @@ function ProfileFile({ view, onDeck, onError }: { view: DeckView; onDeck: (v: De
 }
 
 /** スライドの中のアイコン（図のノード・visual.icons）と、要素 ID（その場編集と同じ命名） */
-function iconFields(s: Slide): { elementId: string; label: string; icon: string }[] {
-  const a = s as unknown as { diagram?: Dg; visual?: { diagram?: Dg; icons?: { icon: string; label?: string }[] } };
-  type Dg = { nodes: { id: string; label?: string; icon?: string }[] };
+type IconField = { elementId: string; label: string; icon: string; iconColor?: ColorName; withColor: (c: ColorName | undefined) => Partial<Slide> };
+
+/** スライドの中のアイコンと、色を変えたときのスライドの差分 */
+function iconFields(s: Slide): IconField[] {
+  type Item = { id?: string; label?: string; icon?: string; iconColor?: ColorName };
+  type Dg = { nodes: Item[] };
+  const a = s as unknown as { diagram?: Dg; visual?: { diagram?: Dg; icons?: Item[] } };
+  const set = (x: Item, c: ColorName | undefined): Item => {
+    const { iconColor: _c, ...rest } = x;
+    return c ? { ...rest, iconColor: c } : rest;
+  };
+  const out: IconField[] = [];
   const dg = a.diagram ?? a.visual?.diagram;
-  const out = (dg?.nodes ?? []).filter((n) => n.icon).map((n) => ({ elementId: `${s.id}_d_ni_${n.id}`, label: n.label ?? n.id, icon: n.icon! }));
-  (a.visual?.icons ?? []).forEach((ic, k) => out.push({ elementId: `${s.id}_d_ni_i${k}`, label: ic.label ?? `アイコン ${k + 1}`, icon: ic.icon }));
+  for (const n of dg?.nodes ?? []) {
+    if (!n.icon) continue;
+    const withColor = (c: ColorName | undefined): Partial<Slide> => {
+      const d = { ...dg!, nodes: dg!.nodes.map((m) => (m === n ? set(m, c) : m)) };
+      return (a.diagram ? { diagram: d } : { visual: { ...a.visual, diagram: d } }) as Partial<Slide>;
+    };
+    out.push({ elementId: `${s.id}_d_ni_${n.id}`, label: n.label ?? n.id ?? "", icon: n.icon, ...(n.iconColor ? { iconColor: n.iconColor } : {}), withColor });
+  }
+  (a.visual?.icons ?? []).forEach((ic, k) => {
+    const withColor = (c: ColorName | undefined): Partial<Slide> => ({ visual: { icons: a.visual!.icons!.map((m, j) => (j === k ? set(m, c) : m)) } }) as Partial<Slide>;
+    out.push({ elementId: `${s.id}_d_ni_i${k}`, label: ic.label ?? `アイコン ${k + 1}`, icon: ic.icon!, ...(ic.iconColor ? { iconColor: ic.iconColor } : {}), withColor });
+  });
   return out;
 }
 
-function Icons({ slide, onDeck, onError }: { slide: Slide; onDeck: (v: DeckView) => void; onError: (e: unknown) => void }) {
+/** アイコンに使える色（背景用のものは除く） */
+const iconColors = colorNames.filter((c) => !["bg", "codeBg", "textSub"].includes(c));
+
+function Icons({ slide, onSave, onDeck, onError }: { slide: Slide; onSave: (patch: Partial<Slide>, key: string) => Promise<void>; onDeck: (v: DeckView) => void; onError: (e: unknown) => void }) {
   const fields = iconFields(slide);
   const [target, setTarget] = useState<string | null>(null);
   const [mode, setMode] = useState<"search" | "import">("search");
@@ -324,6 +347,23 @@ function Icons({ slide, onDeck, onError }: { slide: Slide; onDeck: (v: DeckView)
           {fields.map((f) => (
             <li key={f.elementId}>
               <img src={iconThumb(f.icon)} alt="" width={18} height={18} onError={(e) => (e.currentTarget.style.visibility = "hidden")} /> {f.label}: <code>{f.icon}</code>{" "}
+              <span className="icon-color">
+                <i className="swatch" style={{ background: f.iconColor ? tokenColor[f.iconColor] : "transparent" }} />
+                <select
+                  value={f.iconColor ?? ""}
+                  title="アイコンの色"
+                  disabled={act.is(`color:${f.elementId}`) === "pending"}
+                  onChange={(e) => void act.run(`color:${f.elementId}`, () => onSave(f.withColor((e.target.value || undefined) as ColorName | undefined), `color:${f.elementId}`))}
+                >
+                  <option value="">既定の色</option>
+                  {iconColors.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+                {act.is(`color:${f.elementId}`) === "pending" && <Spinner />}
+              </span>{" "}
               <button
                 className="ghost"
                 onClick={() => {

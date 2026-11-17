@@ -377,7 +377,7 @@ diagram:
     - { id: permanent, label: permanent, style: box-green }
     - { id: slated, label: slated for removal, style: box-purple }
     - { id: removed, label: removed, style: box-orange }
-    - { id: user, icon: "mdi:account", label: クライアント }
+    - { id: user, icon: "mdi:account", label: クライアント, iconColor: navy }   # iconColor は省略可（文字の色）
   edges:
     - { from: new, to: permanent }
     - { from: new, to: slated }
