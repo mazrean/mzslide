@@ -3,6 +3,7 @@ import { api, connectEvents, slideLabel, type DeckView, type OutlineLine } from 
 import { OutlineEditor } from "./OutlineEditor.js";
 import { Preview } from "./Preview.js";
 import { SidePanel } from "./SidePanel.js";
+import { Btn, Spinner, useAction, useInflight } from "./ui.js";
 
 export function App() {
   const [view, setView] = useState<DeckView>();
@@ -19,6 +20,8 @@ export function App() {
     setView(v);
     setBusy(v.busy);
   }, []);
+  const act = useAction(onError);
+  const net = useInflight();
   const refresh = useCallback(() => api.deck().then(onDeck, onError), [onDeck, onError]);
 
   useEffect(() => {
@@ -68,17 +71,17 @@ export function App() {
     return outline.lines.filter((l) => refs.has(l.id)).map((l) => l.line);
   }, [view, outline, slides]);
 
-  const saveOutline = async (text: string) => {
-    try {
-      const r = await api.putOutline(text);
-      setOutline({ text, lines: r.lines });
-      onDeck(r);
-      setLog((l) => [...l, ...(r.changes.length ? r.changes : ["アウトラインを保存した（変更なし）"]), ...r.warnings.map((w) => `warn ${w.line}行: ${w.message}`)]);
-      setError("");
-    } catch (e) {
-      onError(e);
-    }
-  };
+  const saveOutline = (text: string) =>
+    act.run(
+      "outline",
+      () => api.putOutline(text),
+      (r) => {
+        setOutline({ text, lines: r.lines });
+        onDeck(r);
+        setLog((l) => [...l, ...(r.changes.length ? r.changes : ["アウトラインを保存した（変更なし）"]), ...r.warnings.map((w) => `warn ${w.line}行: ${w.message}`)]);
+        setError("");
+      },
+    );
 
   const gotoLine = (line: number) => {
     if (!outline) return;
@@ -97,24 +100,45 @@ export function App() {
         <b className="logo">mzslide</b>
         <span className="title">{view?.deck.meta.title}</span>
         <span className="spacer" />
-        {busy && <span className="busy">{busy}中…</span>}
-        <button className="ghost" disabled={!view?.canUndo} onClick={() => api.undo().then(onDeck, onError)} title="Ctrl+Z">
+        {net.count > 0 && !busy ? (
+          <span className="saving" role="status">
+            <Spinner />
+            通信中…
+          </span>
+        ) : net.justDone && !busy ? (
+          <span className="saving ok" role="status">
+            ✓ 保存した
+          </span>
+        ) : null}
+        {busy && (
+          <span className="busy" role="status">
+            <Spinner />
+            {busy}中…
+          </span>
+        )}
+        <Btn className="ghost" state={act.is("undo")} disabled={!view?.canUndo} onClick={() => act.run("undo", api.undo, onDeck)} title="Ctrl+Z">
           元に戻す
-        </button>
-        <button className="ghost" disabled={!view?.canRedo} onClick={() => api.redo().then(onDeck, onError)} title="Ctrl+Shift+Z">
+        </Btn>
+        <Btn className="ghost" state={act.is("redo")} disabled={!view?.canRedo} onClick={() => act.run("redo", api.redo, onDeck)} title="Ctrl+Shift+Z">
           やり直す
-        </button>
-        <button disabled={!!busy || dirty} onClick={() => api.generate().catch(onError)} title={dirty ? "アウトラインを保存してから" : ""}>
-          生成{pending ? `（未生成 ${pending}）` : ""}
-        </button>
-        <button
+        </Btn>
+        <Btn
+          state={busy === "生成" ? "pending" : act.is("gen")}
+          disabled={!!busy || dirty}
+          onClick={() => act.run("gen", () => api.generate())}
+          title={dirty ? "アウトラインを保存してから" : ""}
+        >
+          {busy === "生成" ? "生成中…" : `生成${pending ? `（未生成 ${pending}）` : ""}`}
+        </Btn>
+        <Btn
           className="primary"
+          state={busy === "書き出し" ? "pending" : act.is("export")}
           disabled={!!busy || errors > 0}
           title={errors ? `lint の error が ${errors} 件` : "Google スライドへ書き出す"}
-          onClick={() => api.exportDeck().then((r) => setExported(r.url), onError)}
+          onClick={() => act.run("export", api.exportDeck, (r) => setExported(r.url))}
         >
-          Google スライドへ書き出し
-        </button>
+          {busy === "書き出し" || act.is("export") === "pending" ? "書き出し中…" : "Google スライドへ書き出し"}
+        </Btn>
       </header>
       {(error || exported) && (
         <div className={`banner ${error ? "error" : "ok"}`}>
@@ -138,9 +162,9 @@ export function App() {
           <div className="pane-head">
             アウトライン（talk.md）{dirty && <span className="badge warn">未保存</span>}
             <span className="spacer" />
-            <button disabled={!dirty} onClick={() => document.dispatchEvent(new CustomEvent("mzslide:save-outline"))}>
-              保存（Ctrl+S）
-            </button>
+            <Btn state={act.is("outline")} disabled={!dirty} onClick={() => document.dispatchEvent(new CustomEvent("mzslide:save-outline"))}>
+              {act.is("outline") === "pending" ? "保存中…" : "保存（Ctrl+S）"}
+            </Btn>
           </div>
           {outline && <OutlineEditor text={outline.text} changedLines={changedLines} onSave={saveOutline} onDirty={setDirty} onCursorLine={gotoLine} />}
         </section>

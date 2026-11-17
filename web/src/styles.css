@@ -21,6 +21,15 @@ button {
 button.ghost { background: transparent; color: var(--navy); border-color: var(--line); }
 button.primary { background: var(--teal); border-color: var(--teal); }
 button:disabled { opacity: 0.45; cursor: default; }
+/* 通信中・完了（web/src/ui.tsx） */
+button.is-busy, button.is-busy:disabled { opacity: 0.85; cursor: progress; }
+.spin { display: inline-block; width: 0.9em; height: 0.9em; margin-right: 6px; vertical-align: -0.12em; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.7s linear infinite; }
+.icon-hits .spin { margin: 0; width: 24px; height: 24px; }
+.done-mark { margin-left: 6px; font-weight: bold; }
+.saving { display: inline-flex; align-items: center; color: var(--sub); font-size: 12px; }
+.saving.ok { color: var(--green); }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } }
 input, textarea { font: inherit; width: 100%; border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; background: #fff; }
 textarea.mono { font: 12px/1.4 ui-monospace, "Roboto Mono", monospace; }
 
@@ -82,6 +91,8 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260p
 .review .reason { color: var(--sub); font-size: 12px; margin-top: 2px; }
 .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .row input[type="checkbox"] { width: auto; }
+.row > input:not([type="checkbox"]) { flex: 1; min-width: 0; width: auto; }
+.row.nowrap { flex-wrap: nowrap; }
 .variants { display: flex; flex-direction: column; gap: 6px; }
 .variant { border: 1px solid var(--line); border-radius: 4px; padding: 6px; }
 .variant.on { border-color: var(--teal); }

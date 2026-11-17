@@ -17,7 +17,45 @@ export type OutlineLine = { id: string; line: number };
 
 export type ServerEvent = { type: "deck"; version: number } | { type: "log"; text: string } | { type: "busy"; task: string | null } | { type: "exported"; url: string };
 
+/** 書き込みの通信（GET 以外）の件数。ヘッダの「通信中…」に使う */
+export const inflight = (() => {
+  let n = 0;
+  let ok = true;
+  const ls = new Set<() => void>();
+  const emit = () => ls.forEach((f) => f());
+  return {
+    get: () => n,
+    lastOk: () => ok,
+    subscribe: (f: () => void) => {
+      ls.add(f);
+      return () => void ls.delete(f);
+    },
+    start: () => {
+      n++;
+      emit();
+    },
+    end: (success: boolean) => {
+      n--;
+      ok = success;
+      emit();
+    },
+  };
+})();
+
 async function call<T>(method: string, url: string, body?: unknown): Promise<T> {
+  if (method === "GET") return request<T>(method, url, body);
+  inflight.start();
+  let success = false;
+  try {
+    const r = await request<T>(method, url, body);
+    success = true;
+    return r;
+  } finally {
+    inflight.end(success);
+  }
+}
+
+async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
   const res = await fetch(url, {
     method,
     headers: body === undefined ? {} : { "content-type": "application/json" },

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, iconThumb, slideLabel, type DeckView, type Diagnostic, type Slide } from "./api.js";
+import { Btn, Spinner, useAction, type ActionState } from "./ui.js";
 
 type Msg = { role: "user" | "assistant"; text: string };
 type Props = { view: DeckView; slide: Slide; busy: string | null; onDeck: (v: DeckView) => void; onError: (e: unknown) => void };
@@ -10,7 +11,7 @@ export function SidePanel({ view, slide, busy, onDeck, onError }: Props) {
   const [tab, setTab] = useState<"ai" | "props">("ai");
   const ds = view.diagnostics.filter((d) => d.slideId === slide.id);
   const auto = autoTypes.has(slide.type);
-  const run = (f: () => Promise<DeckView>) => f().then(onDeck, onError);
+  const act = useAction(onError);
 
   return (
     <aside className="side">
@@ -39,7 +40,7 @@ export function SidePanel({ view, slide, busy, onDeck, onError }: Props) {
       </section>
       {tab === "ai" ? (
         <>
-          {!auto && <Variants slide={slide} onAdopt={(n) => run(() => api.adopt(slide.id, n))} />}
+          {!auto && <Variants slide={slide} state={(n) => act.is(`adopt${n}`)} onAdopt={(n) => act.run(`adopt${n}`, () => api.adopt(slide.id, n), onDeck)} />}
           {slide.proposedSplit && (
             <section>
               <h4>分割の提案（{slide.proposedSplit.length} 枚）</h4>
@@ -49,22 +50,28 @@ export function SidePanel({ view, slide, busy, onDeck, onError }: Props) {
                 ))}
               </ol>
               <div className="row">
-                <button onClick={() => run(() => api.split(slide.id, true))}>承認して分割</button>
-                <button className="ghost" onClick={() => run(() => api.split(slide.id, false))}>
+                <Btn state={act.is("split-yes")} disabled={act.any} onClick={() => act.run("split-yes", () => api.split(slide.id, true), onDeck)}>
+                  承認して分割
+                </Btn>
+                <Btn className="ghost" state={act.is("split-no")} disabled={act.any} onClick={() => act.run("split-no", () => api.split(slide.id, false), onDeck)}>
                   却下
-                </button>
+                </Btn>
               </div>
             </section>
           )}
           {!auto && <Chat key={slide.id} slide={slide} busy={busy} onDeck={onDeck} onError={onError} />}
           {!auto && (
             <section className="row">
-              <button disabled={!!busy || slide.locked} onClick={() => api.generate({ only: [slide.outlineRef], force: true }).catch(onError)}>
-                このスライドを再生成
-              </button>
-              <button className="ghost" disabled={!!busy} onClick={() => run(() => api.review(slide.id))}>
-                3 秒テスト
-              </button>
+              <Btn
+                state={busy === "生成" ? "pending" : act.is("regen")}
+                disabled={!!busy || slide.locked}
+                onClick={() => act.run("regen", () => api.generate({ only: [slide.outlineRef], force: true }))}
+              >
+                {busy === "生成" ? "生成中…" : "このスライドを再生成"}
+              </Btn>
+              <Btn className="ghost" state={act.is("review")} disabled={!!busy} onClick={() => act.run("review", () => api.review(slide.id), onDeck)}>
+                {act.is("review") === "pending" ? "3 秒テスト中…" : "3 秒テスト"}
+              </Btn>
             </section>
           )}
         </>
@@ -76,7 +83,7 @@ export function SidePanel({ view, slide, busy, onDeck, onError }: Props) {
 }
 
 function Lint({ ds, onDeck, onError }: { ds: Diagnostic[]; onDeck: (v: DeckView) => void; onError: (e: unknown) => void }) {
-  const [fetching, setFetching] = useState(false);
+  const act = useAction(onError);
   const [failed, setFailed] = useState<{ id: string; error: string }[]>([]);
   if (!ds.length) return <div className="lint ok">lint: 問題なし</div>;
   const missing = ds.some((d) => d.ruleId === "L061");
@@ -96,21 +103,17 @@ function Lint({ ds, onDeck, onError }: { ds: Diagnostic[]; onDeck: (v: DeckView)
         ))}
       </ul>
       {missing && (
-        <button
-          disabled={fetching}
-          onClick={() => {
-            setFetching(true);
-            api
-              .fetchDeckIcons()
-              .then((r) => {
-                setFailed(r.errors);
-                onDeck(r);
-              }, onError)
-              .finally(() => setFetching(false));
-          }}
+        <Btn
+          state={act.is("fetch")}
+          onClick={() =>
+            act.run("fetch", api.fetchDeckIcons, (r) => {
+              setFailed(r.errors);
+              onDeck(r);
+            })
+          }
         >
-          {fetching ? "取り込み中…" : "足りないアイコンを取り込む（Deck 全体）"}
-        </button>
+          {act.is("fetch") === "pending" ? "取り込み中…" : "足りないアイコンを取り込む（Deck 全体）"}
+        </Btn>
       )}
     </>
   );
@@ -120,7 +123,7 @@ function bodyLabel(b: { type: string } & Record<string, unknown>): string {
   return `${b.type}: ${slideLabel(b as unknown as Slide)}${typeof b.lead === "string" ? ` — ${b.lead}` : ""}`.replace(/\*\*/g, "");
 }
 
-function Variants({ slide, onAdopt }: { slide: Slide; onAdopt: (n: number) => void }) {
+function Variants({ slide, state, onAdopt }: { slide: Slide; state: (n: number) => ActionState; onAdopt: (n: number) => void }) {
   const vs = slide.variants ?? [];
   if (!vs.length) return null;
   return (
@@ -134,7 +137,9 @@ function Variants({ slide, onAdopt }: { slide: Slide; onAdopt: (n: number) => vo
           <div className="variant" key={i}>
             <b>{String.fromCharCode(66 + i)}</b> {bodyLabel(v as never)}
             {"rationale" in v && v.rationale && <div className="fix">{v.rationale}</div>}
-            <button onClick={() => onAdopt(i)}>この案にする</button>
+            <Btn state={state(i)} onClick={() => onAdopt(i)}>
+              この案にする
+            </Btn>
           </div>
         ))}
       </div>
@@ -142,12 +147,16 @@ function Variants({ slide, onAdopt }: { slide: Slide; onAdopt: (n: number) => vo
   );
 }
 
+const quickAsks = ["もっと短く", "図にして", "別案"];
+
 function Chat({ slide, busy, onDeck, onError }: { slide: Slide; busy: string | null; onDeck: (v: DeckView) => void; onError: (e: unknown) => void }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
   const [waiting, setWaiting] = useState(false);
+  const [asked, setAsked] = useState("");
   const send = async (m: string) => {
-    if (!m.trim()) return;
+    if (!m.trim() || waiting) return;
+    setAsked(m);
     const history = msgs;
     setMsgs([...history, { role: "user", text: m }]);
     setText("");
@@ -171,13 +180,18 @@ function Chat({ slide, busy, onDeck, onError }: { slide: Slide; busy: string | n
             {m.text}
           </div>
         ))}
-        {waiting && <div className="msg assistant">考え中…</div>}
+        {waiting && (
+          <div className="msg assistant">
+            <Spinner />
+            考え中…
+          </div>
+        )}
       </div>
       <div className="quick">
-        {["もっと短く", "図にして", "別案"].map((q) => (
-          <button key={q} className="ghost" disabled={waiting || !!busy || slide.locked} onClick={() => send(q)}>
+        {quickAsks.map((q) => (
+          <Btn key={q} className="ghost" state={waiting && asked === q ? "pending" : "idle"} disabled={waiting || !!busy || slide.locked} onClick={() => send(q)}>
             {q}
-          </button>
+          </Btn>
         ))}
       </div>
       <form
@@ -186,7 +200,12 @@ function Chat({ slide, busy, onDeck, onError }: { slide: Slide; busy: string | n
           void send(text);
         }}
       >
-        <input value={text} disabled={waiting || !!busy || slide.locked} placeholder={slide.locked ? "locked を外すと AI に頼める" : "このスライドへの指示"} onChange={(e) => setText(e.target.value)} />
+        <div className="row nowrap">
+          <input value={text} disabled={waiting || !!busy || slide.locked} placeholder={slide.locked ? "locked を外すと AI に頼める" : "このスライドへの指示"} onChange={(e) => setText(e.target.value)} />
+          <Btn state={waiting && !quickAsks.includes(asked) ? "pending" : "idle"} disabled={waiting || !!busy || slide.locked || !text.trim()}>
+            送る
+          </Btn>
+        </div>
       </form>
     </section>
   );
@@ -197,20 +216,22 @@ function Props({ view, slide, onDeck, onError }: { view: DeckView; slide: Slide;
   const [transition, setTransition] = useState(slide.transition ?? "");
   const [json, setJson] = useState(() => JSON.stringify(body(slide), null, 2));
   const [err, setErr] = useState("");
+  const act = useAction(onError);
   useEffect(() => {
     setNotes(slide.notes ?? "");
     setTransition(slide.transition ?? "");
     setJson(JSON.stringify(body(slide), null, 2));
   }, [slide]);
-  const save = (patch: Partial<Slide>) => {
+  const save = (patch: Partial<Slide>, key = "props") => {
     const slides = view.deck.slides.map((s) => (s.id === slide.id ? ({ ...s, ...patch } as Slide) : s));
-    api.putDeck({ ...view.deck, slides }).then(onDeck, onError);
+    return act.run(key, () => api.putDeck({ ...view.deck, slides }), onDeck);
   };
   return (
     <>
       <section>
         <label className="row">
-          <input type="checkbox" checked={!!slide.locked} onChange={(e) => api.lock(slide.id, e.target.checked).then(onDeck, onError)} /> locked（AI の再生成で上書きしない）
+          <input type="checkbox" checked={!!slide.locked} disabled={act.is("lock") === "pending"} onChange={(e) => act.run("lock", () => api.lock(slide.id, e.target.checked), onDeck)} /> locked（AI の再生成で上書きしない）
+          {act.is("lock") === "pending" && <Spinner />}
         </label>
       </section>
       {slide.type === "profile" && <ProfileFile view={view} onDeck={onDeck} onError={onError} />}
@@ -225,19 +246,20 @@ function Props({ view, slide, onDeck, onError }: { view: DeckView; slide: Slide;
         <h4>本文（JSON）</h4>
         <textarea className="mono" rows={14} value={json} onChange={(e) => setJson(e.target.value)} />
         {err && <div className="lint"><li className="error">{err}</li></div>}
-        <button
+        <Btn
+          state={act.is("body")}
           onClick={() => {
             try {
               setErr("");
               const b = JSON.parse(json) as Record<string, unknown>;
-              save({ ...b, type: slide.type } as Partial<Slide>);
+              void save({ ...b, type: slide.type } as Partial<Slide>, "body");
             } catch (e) {
               setErr((e as Error).message);
             }
           }}
         >
-          本文を保存
-        </button>
+          {act.is("body") === "pending" ? "保存中…" : "本文を保存"}
+        </Btn>
       </section>
     </>
   );
@@ -251,6 +273,7 @@ function body(s: Slide) {
 
 function ProfileFile({ view, onDeck, onError }: { view: DeckView; onDeck: (v: DeckView) => void; onError: (e: unknown) => void }) {
   const [v, setV] = useState(view.deck.meta.profile ?? "");
+  const act = useAction(onError);
   return (
     <section>
       <h4>プロフィールファイル（deck.yaml からの相対パス。空なら ~/.config/mzslide/profile.yaml）</h4>
@@ -259,11 +282,11 @@ function ProfileFile({ view, onDeck, onError }: { view: DeckView; onDeck: (v: De
         onSubmit={(e) => {
           e.preventDefault();
           const meta = { ...view.deck.meta, profile: v || undefined };
-          api.putDeck({ ...view.deck, meta }).then(onDeck, onError);
+          void act.run("set", () => api.putDeck({ ...view.deck, meta }), onDeck);
         }}
       >
         <input value={v} placeholder="../profile.yaml" onChange={(e) => setV(e.target.value)} />
-        <button>設定</button>
+        <Btn state={act.is("set")}>設定</Btn>
       </form>
     </section>
   );
@@ -287,6 +310,7 @@ function Icons({ slide, onDeck, onError }: { slide: Slide; onDeck: (v: DeckView)
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<{ id: string; source: "local" | "iconify"; license: string }[]>([]);
   const [done, setDone] = useState("");
+  const act = useAction(onError);
   const close = () => {
     setTarget(null);
     setImportOnly(false);
@@ -346,28 +370,35 @@ function Icons({ slide, onDeck, onError }: { slide: Slide; onDeck: (v: DeckView)
                 className="row"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  api.searchIcons(q).then((r) => setHits(r.hits), onError);
+                  if (q.trim()) void act.run("search", () => api.searchIcons(q), (r) => setHits(r.hits));
                 }}
               >
                 <input value={q} placeholder="英語のキーワード（例: server database）" onChange={(e) => setQ(e.target.value)} />
-                <button>検索</button>
+                <Btn state={act.is("search") === "pending" ? "pending" : "idle"}>検索</Btn>
               </form>
+              {act.is("search") === "done" && !hits.length && <div className="hint">見つからない（別の英語のキーワードで）</div>}
               <div className="icon-hits">
-                {hits.map((h) => (
-                  <button
-                    key={h.id}
-                    className="ghost"
-                    title={`${h.id}（${h.source === "local" ? "素材集" : "Iconify"}、${h.license}）`}
-                    onClick={() =>
-                      api.setField(slide.id, target, h.id).then((v) => {
-                        close();
-                        onDeck(v);
-                      }, onError)
-                    }
-                  >
-                    <img src={iconThumb(h.id, h.source)} alt={h.id} width={24} height={24} />
-                  </button>
-                ))}
+                {hits.map((h) => {
+                  const st = act.is(`pick:${h.id}`);
+                  return (
+                    <button
+                      key={h.id}
+                      className={`ghost${st === "pending" ? " is-busy" : ""}`}
+                      disabled={act.any}
+                      aria-busy={st === "pending"}
+                      title={`${h.id}（${h.source === "local" ? "素材集" : "Iconify"}、${h.license}）`}
+                      onClick={() =>
+                        act.run(`pick:${h.id}`, () => api.setField(slide.id, target, h.id), (v) => {
+                          setDone(`${h.id} に差し替えた`);
+                          close();
+                          onDeck(v);
+                        })
+                      }
+                    >
+                      {st === "pending" ? <Spinner /> : <img src={iconThumb(h.id, h.source)} alt={h.id} width={24} height={24} />}
+                    </button>
+                  );
+                })}
               </div>
             </>
           ) : (
@@ -525,7 +556,9 @@ function IconImport({
         <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} /> 同じ名前があれば置き換える
       </label>
       <div className="row">
-        <button disabled={!ready || sending}>{sending ? "取り込み中…" : target ? "取り込んで差し替え" : "取り込む"}</button>
+        <Btn state={sending ? "pending" : "idle"} disabled={!ready}>
+          {sending ? "取り込み中…" : target ? "取り込んで差し替え" : "取り込む"}
+        </Btn>
         <button type="button" className="ghost" onClick={onCancel}>
           やめる
         </button>
