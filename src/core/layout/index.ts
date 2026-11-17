@@ -188,7 +188,7 @@ function visualArea(bodyBottom: number) {
 async function diagramEls(id: string, d: Parameters<typeof layoutDiagram>[0], area: ReturnType<typeof visualArea>, ctx: Ctx) {
   const r = await layoutDiagram(d, area, `${id}_d`, ctx.icons);
   for (const icon of new Set(r.missingIcons)) {
-    ctx.diagnostics.push(diag("L061", id, "diagram", `アイコン ${icon} が素材集にない`, "mzslide icons fetch で取り込むか、search_icons で別のアイコンを選ぶ"));
+    ctx.diagnostics.push(diag("L061", id, "diagram", `アイコン ${icon} が素材集にない`, "GUI の「足りないアイコンを取り込む」か mzslide icons fetch で取り込む。持ち込み素材は GUI のプロパティ → アイコン → 持ち込む。別のアイコンなら search_icons"));
   }
   if (r.labelSize < T.diagram.minLabelSize) {
     ctx.diagnostics.push(diag("L031", id, "diagram", `図の文字が ${r.labelSize.toFixed(1)}pt まで縮小される（${T.diagram.minLabelSize}pt まで）`, "図を分割するか、段階表示にする"));

@@ -44,6 +44,9 @@ export const api = {
   chat: (slideId: string, message: string, history: { role: "user" | "assistant"; text: string }[]) =>
     call<DeckView & { text: string }>("POST", `/api/slides/${slideId}/chat`, { message, history }),
   searchIcons: (q: string) => call<{ hits: { id: string; source: "local" | "iconify"; license: string; attribution?: string }[] }>("GET", `/api/icons/search?q=${encodeURIComponent(q)}`),
+  importIcon: (b: { name: string; license: string; source?: string; memo?: string; keywords?: string[]; recolor?: boolean; replace?: boolean; data?: string; url?: string; slideId?: string; elementId?: string }) =>
+    call<DeckView & { id: string }>("POST", "/api/icons/import", b),
+  fetchDeckIcons: () => call<DeckView & { errors: { id: string; error: string }[] }>("POST", "/api/icons/fetch-deck"),
   review: (slideId: string) => call<DeckView>("POST", `/api/slides/${slideId}/review`),
   exportDeck: () => call<{ url: string }>("POST", "/api/export"),
 };
@@ -86,3 +89,7 @@ export function slideLabel(s: Slide): string {
       return s.title;
   }
 }
+
+/** アイコンのサムネイル URL。素材集のものはサーバから、Iconify のものは Iconify から */
+export const iconThumb = (id: string, source: "local" | "iconify" = id.startsWith("local:") ? "local" : "iconify") =>
+  source === "local" ? `/api/icons/file?id=${encodeURIComponent(id)}` : `https://api.iconify.design/${id.replace(":", "/")}.svg`;

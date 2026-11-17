@@ -14,7 +14,7 @@ import { autoTypes, DeckSession } from "../agent/session.js";
 import { formatDiagnostic } from "../check/index.js";
 import { fieldOf, getField, setField } from "../core/deck/edit.js";
 import { iconsDir } from "../icons/library.js";
-import { ensureIcon, searchIcons } from "../icons/store.js";
+import { ensureDeckIcons, ensureIcon, iconFile, importLocalIcon, maxImportBytes, searchIcons } from "../icons/store.js";
 import { hasErrors } from "../core/lint/index.js";
 import { outlineIndex, OutlineError, parseOutline } from "../core/outline/parse.js";
 import { Deck, Slide } from "../core/schema/deck.js";
@@ -348,6 +348,61 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     const q = (c.req.query("q") ?? "").split(/[,\s]+/).filter(Boolean);
     if (!q.length) throw new HttpError(400, "q が必要");
     return c.json({ hits: await searchIcons(q, { limit: 24 }) });
+  });
+
+  /** 素材集のアイコン（サムネイル用） */
+  app.get("/api/icons/file", async (c) => {
+    const f = await iconFile(c.req.query("id") ?? "");
+    if (!f) throw new HttpError(404, "素材集にない");
+    return c.body(new Uint8Array(await readFile(f)), 200, { "content-type": f.endsWith(".png") ? "image/png" : "image/svg+xml", "cache-control": "no-store", "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'" });
+  });
+
+  /** 持ち込みアイコンの取り込み（ファイルは base64、または URL）。slideId と elementId があれば、そのアイコンを差し替える */
+  app.post("/api/icons/import", async (c) => {
+    const b = await body<{ name: string; license: string; source?: string; memo?: string; keywords?: string[]; recolor?: boolean; replace?: boolean; data?: string; url?: string; slideId?: string; elementId?: string }>(c);
+    if (typeof b.name !== "string" || typeof b.license !== "string") throw new HttpError(400, "name と license が必要");
+    if (b.data !== undefined && (typeof b.data !== "string" || b.data.length > Math.ceil((maxImportBytes * 4) / 3) + 8)) throw new HttpError(400, "ファイルが大きすぎる");
+    // 差し替え先は、取り込む前に確かめる（だめなら素材集を変えない）
+    const target = b.slideId && b.elementId ? (() => {
+      const x = slideOr404(b.slideId!);
+      const f = fieldOf(x.id, b.elementId!);
+      if (!f || f.kind !== "icon" || getField(x, f) === undefined) throw new HttpError(400, `${b.elementId} はアイコンではない`);
+      return { x, f };
+    })() : undefined;
+    let entry;
+    try {
+      entry = await importLocalIcon({
+        name: b.name,
+        license: b.license,
+        ...(b.source ? { source: b.source } : {}),
+        ...(b.memo ? { memo: b.memo } : {}),
+        ...(Array.isArray(b.keywords) ? { keywords: b.keywords.filter((k) => typeof k === "string") } : {}),
+        ...(b.recolor !== undefined ? { recolor: !!b.recolor } : {}),
+        ...(b.replace ? { replace: true } : {}),
+        ...(b.data ? { data: Buffer.from(b.data, "base64") } : {}),
+        ...(b.url ? { url: b.url } : {}),
+      });
+    } catch (e) {
+      throw new HttpError(400, (e as Error).message);
+    }
+    if (target) {
+      const { x, f } = target;
+      await ensureIcon(entry.id, { countUse: true });
+      state.snapshot();
+      const next = setField(x, f, entry.id);
+      if (!autoTypes.has(next.type)) next.locked = true;
+      s.replaceDeck({ ...s.deck, slides: s.deck.slides.map((y) => (y.id === x.id ? next : y)) });
+    }
+    // 素材集が変わると描画も変わる（置き換え・L061 の解消）
+    await state.changed();
+    return c.json({ id: entry.id, ...(await deckView()) });
+  });
+
+  /** Deck で使っているのに素材集にないアイコンを、まとめて取り込む（CLI の icons fetch と同じ） */
+  app.post("/api/icons/fetch-deck", async (c) => {
+    const errors = await ensureDeckIcons(s.deck);
+    await state.changed();
+    return c.json({ errors, ...(await deckView()) });
   });
 
   /** 画像。Deck・プロフィール・アイコンの素材集のディレクトリの下だけ */

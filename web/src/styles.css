@@ -94,3 +94,10 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260p
 .quick { display: flex; gap: 4px; margin-bottom: 6px; }
 .icon-hits { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .icon-hits button { padding: 4px; line-height: 0; }
+.icon-fields img { vertical-align: middle; }
+.tabs.small button { font-size: 12px; padding: 2px 8px; }
+.icon-import { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.icon-import label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.icon-import label.row { flex-direction: row; align-items: center; gap: 6px; }
+.icon-import .drop { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border: 1.5px dashed var(--line); border-radius: 6px; cursor: pointer; color: var(--sub); text-align: center; padding: 6px; }
+.icon-import .drop.over { border-color: var(--navy); }

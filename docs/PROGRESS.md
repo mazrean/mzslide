@@ -44,6 +44,7 @@
 - [x] AI: `search_icons` ツール。使うアイコンは保存の前に取り込む（ライセンスがだめなら保存しない）。実際に 2 項目を生成して確かめた（`search_icons` を 2 回呼び、`style: code`・`kind: block`・グループを使った図ができた。lint・3 秒テストとも 2/2 合格、推定 $1.09、`evals/gen-m4/`）
 - [x] MCP サーバ（`mzslide mcp <dir>`、Claude Code 用）。ツールは generate と共有し、`sync_outline` を足した
 - [x] GUI: プロパティでアイコンの差し替え（M3 の残り）
+- [x] GUI: アイコンの取り込み。持ち込み素材（SVG / PNG のドロップか URL、ライセンス・出典・メモを記録）と、L061 のときの一括取り込み。ブラウザで確かめた（作業用のコピーと設定ディレクトリで）
 - [x] 既知の問題の修正: 小さい図は拡大して縦も中央に。線のラベルがノードに重ならないよう、ノードの間隔を広げる
 - [x] 受け入れ（機械で確かめた分）: `fixtures/m4/deck.yaml` で 3 枚（Kessoku の注釈付きコード、kanata の構成図、mTLS の比較）を作り、lint は error なし。Google スライドにも書き出して、プレビューとほぼ同じ見た目になることを確かめた（確認後に削除）。元資料との違いは docs/DECISIONS.md
 - [ ] 受け入れ（ユーザーの判断）: 「再現できている」か — 比べた画像は `pnpm mzslide build fixtures/m4`（アイコンは先に `pnpm mzslide icons fetch fixtures/m4`）
