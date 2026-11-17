@@ -27,6 +27,12 @@ export const DiagramNode = z.object({
   icon: z.string().optional(),
   /** アイコンの色（トークン名）。省略時は文字の色（plain なら本文の色） */
   iconColor: ColorToken.optional(),
+  /** 文字の色。省略時は style の色（box・plain は灰、fill・dark は白、code は本文の色） */
+  textColor: ColorToken.optional(),
+  /** 枠線の色。style に枠がなくても付く。省略時は style の色 */
+  borderColor: ColorToken.optional(),
+  /** 塗りの色。省略時は style の色（box・plain・code は塗りなし／白） */
+  fillColor: ColorToken.optional(),
   style: NodeStyle.default("box-gray"),
   position: z.object({ row: GridPos, col: GridPos }).optional(),
 });
@@ -50,8 +56,19 @@ export const DiagramGroup = z.object({
   label: z.string().optional(),
   children: z.array(z.string()),
   style: z.enum(["dashed", "solid"]).default("dashed"),
+  /** 枠線の色。省略時は gray */
+  color: ColorToken.optional(),
+  /** 見出しの色。省略時は gray */
+  labelColor: ColorToken.optional(),
 });
-export const Callout = z.object({ target: z.string(), text: z.string() });
+export const Callout = z.object({
+  target: z.string(),
+  text: z.string(),
+  /** 吹き出しの塗り。省略時は navy */
+  color: ColorToken.optional(),
+  /** 文字の色。省略時は white */
+  textColor: ColorToken.optional(),
+});
 
 export const Diagram = z.object({
   direction: z.enum(["down", "right"]).default("down"),

@@ -27,7 +27,9 @@
 - `inverse`（紺地に白文字）: 問いかけ・感情・強い主張。1〜2 行、1 行 18 字まで。問い → 答えなら「Q. …」「A. …」の 2 行にし、`steps: [{}, {reveal: ["line:2"]}]` で答えを後から出す。
 - `diagram`: 手順・構成・流れ。`direction` は `right` か `down`。ノードの `style` は `box-gray`（既定）、`box-navy`、`box-orange`、`box-purple`、`fill-navy`、`fill-purple`、`fill-orange`、`dark`、`plain`、`code`（コマンドを等幅で見せる）。色は意味の区別（例: Control Plane は purple、Worker Node は orange）にだけ使う。
   - 位置は `position: {row, col}` で揃えられる（0.5 刻み。2 つの列の間に置くなら `col: 0.5`）。座標は書かない。
-  - ノードの `icon` に、`search_icons` で見つけた id を書くと、文字の左にアイコンが付く。`style: plain` + `icon` なら、アイコンを大きく描き、ラベルをその下に置く（人・サーバーなどの登場人物）。アイコンの色は `iconColor`（色トークン名: navy, red, gray, green, purple, orange, teal, white など）で変えられる。省略時は文字と同じ色。色は意味の区別（例: 信頼できない側を red）にだけ使う。
+  - ノードの `icon` に、`search_icons` で見つけた id を書くと、文字の左にアイコンが付く。`style: plain` + `icon` なら、アイコンを大きく描き、ラベルをその下に置く（人・サーバーなどの登場人物）。アイコンの色は `iconColor`（色トークン名: navy, red, gray, green, purple, orange, teal, white など）で変えられる。省略時は文字と同じ色。
+  - 色の個別指定（どれも色トークン名。省略時は style の色）: ノードの `textColor`・`borderColor`・`fillColor`・`iconColor`、線の `color`・`labelColor`、グループの `color`（枠）・`labelColor`（見出し）、吹き出しの `color`（塗り）・`textColor`。
+  - 色は意味の区別（例: 信頼できない側を red）にだけ使う。まず `style` で表し、足りないときだけ個別に指定する。文字と背景が同じ系統の色にならないようにする。
   - 線（`edges`）: `route: elbow`（木構造の枝分かれ）、`arrow: false`（矢じりなし）、`kind: block`（「コマンド → 結果」のような大きな流れの太い矢印）、`labelColor: red`（「信頼不可」など注意のラベル）。同じ 2 つのノードの往復は自動で上下にずれる。
   - `groups` は点線の枠（`label` で名前）。線の端にグループの id も書ける（例: コマンド → クラスタ全体）。
   - `callouts: [{target, text}]` で、ノードの下に吹き出しで一言添えられる。

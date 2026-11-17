@@ -75,6 +75,27 @@ describe("layoutDiagram（M4）", () => {
     expect(asked).toEqual(["mdi:server #E33A19", "mdi:server #FFFFFF", "mdi:account #4BACC6"]);
     expect(Diagram.safeParse({ nodes: [{ id: "a", icon: "mdi:server", iconColor: "#ff0000" }] }).success).toBe(false);
   });
+  it("ノードの文字・枠・塗り、グループの枠・見出し、吹き出しの色を変えられる", async () => {
+    const d = Diagram.parse({
+      nodes: [
+        { id: "a", label: "**A**", textColor: "red", borderColor: "teal", fillColor: "white" },
+        { id: "b", label: "B", style: "code", borderColor: "orange" },
+        { id: "c", label: "C" },
+      ],
+      groups: [{ id: "g", label: "G", children: ["a", "b"], color: "purple", labelColor: "navy" }],
+      callouts: [{ target: "c", text: "注意", color: "red", textColor: "white" }],
+    });
+    const r = await layoutDiagram(d, area, "x");
+    const by = (id: string) => r.elements.find((e) => e.id === id) as ShapeEl & { paragraphs?: { runs: { color: string }[] }[] };
+    expect(by("x_n_a")).toMatchObject({ fill: "#FFFFFF", stroke: { color: "#4BACC6" } });
+    expect(by("x_nl_a").paragraphs![0]!.runs[0]!.color).toBe("#E33A19");
+    expect(by("x_n_b").stroke!.color).toBe("#F79646");
+    expect(by("x_n_c").stroke!.color).toBe("#777777");
+    expect(by("x_g_g").stroke!.color).toBe("#8064A2");
+    expect(by("x_gl_g").paragraphs![0]!.runs[0]!.color).toBe("#111F4D");
+    expect(by("x_cb0").fill).toBe("#E33A19");
+    expect(by("x_cp0").fill).toBe("#E33A19");
+  });
 });
 
 describe("アイコンの素材集", () => {

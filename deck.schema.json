@@ -1314,6 +1314,12 @@
                   "dashed",
                   "solid"
                 ]
+              },
+              "color": {
+                "$ref": "#/$defs/__schema29"
+              },
+              "labelColor": {
+                "$ref": "#/$defs/__schema29"
               }
             },
             "required": [
@@ -1333,6 +1339,12 @@
               },
               "text": {
                 "type": "string"
+              },
+              "color": {
+                "$ref": "#/$defs/__schema29"
+              },
+              "textColor": {
+                "$ref": "#/$defs/__schema29"
               }
             },
             "required": [
@@ -1360,6 +1372,15 @@
           "type": "string"
         },
         "iconColor": {
+          "$ref": "#/$defs/__schema29"
+        },
+        "textColor": {
+          "$ref": "#/$defs/__schema29"
+        },
+        "borderColor": {
+          "$ref": "#/$defs/__schema29"
+        },
+        "fillColor": {
           "$ref": "#/$defs/__schema29"
         },
         "style": {

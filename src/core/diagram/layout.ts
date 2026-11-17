@@ -129,6 +129,20 @@ async function place(d: Diagram): Promise<Placed[]> {
   });
 }
 
+/** style に、ノードごとの色の指定（textColor・borderColor・fillColor）を重ねる */
+function nodeStyle(n: Node): ReturnType<typeof styleOf> & { emphasis: ColorName } {
+  const st = styleOf(n.style);
+  const textColor = n.textColor ?? st.textColor;
+  return {
+    ...st,
+    textColor,
+    ...(n.borderColor ? { stroke: n.borderColor } : {}),
+    ...(n.fillColor ? { fill: n.fillColor } : {}),
+    // **強調** の色: 文字色を指定したらそれに合わせる。なければ白地の文字は navy、色地は白
+    emphasis: n.textColor ?? (textColor === "white" ? "white" : "navy"),
+  };
+}
+
 function styleOf(style: string): { stroke?: ColorName; fill?: ColorName; textColor: ColorName; round: boolean; strokeWidth?: number } {
   if (style === "plain") return { textColor: T.labelColor, round: false };
   if (style === "dark") return { fill: "navy", textColor: "white", round: true };
@@ -195,14 +209,14 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
       y: b.y,
       w: b.x2 - b.x,
       h: b.y2 - b.y,
-      stroke: { color: color[T.edgeColor], width: T.group.stroke, dashed: g.style === "dashed" },
+      stroke: { color: color[g.color ?? T.edgeColor], width: T.group.stroke, dashed: g.style === "dashed" },
     });
     if (g.label) {
       elements.push(
         textLine(
           `${idPrefix}_gl_${g.id}`,
           g.label,
-          { size: labelSize, color: "gray" },
+          { size: labelSize, color: g.labelColor ?? T.group.labelColor },
           { x: b.x + T.group.labelInset, cy: b.y + T.group.pad * scale * T.groupLabelDrop + (labelSize * T.lineBoxRatio) / 2, w: b.x2 - b.x - T.group.labelInset * 2, lineBox: labelSize * T.lineBoxRatio },
           "left",
           `group:${g.id}`,
@@ -307,7 +321,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
   // ノード
   for (const n of d.nodes) {
     const r = rects.get(n.id)!;
-    const st = styleOf(n.style);
+    const st = nodeStyle(n);
     if (isIconPlain(n)) {
       // アイコンを上、ラベルを下に
       const size = T.icon.plainSize * scale;
@@ -353,7 +367,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
         textLine(
           `${idPrefix}_nl_${n.id}`,
           label,
-          { size: labelSize, color: st.textColor, emphasisColor: st.textColor === "white" ? "white" : "navy" },
+          { size: labelSize, color: st.textColor, emphasisColor: st.emphasis },
           // 枠より広い見えない箱にして、Slides 側で字幅が広くても折り返さないようにする
           // 等幅の字は行の高さが大きいので、code の箱は枠より高くする（はみ出し検出の誤検知を避ける）
           n.icon ? { x: textBox.x, cy: r.y + r.h / 2, w: textBox.w + slack, lineBox: r.h } : { x: r.x - slack, cy: r.y + r.h / 2, w: r.w + slack * 2, lineBox: n.style === "code" ? Math.max(r.h, labelSize * T.codeNode.lineBoxRatio) : r.h },
@@ -376,9 +390,11 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
     const cx = Math.min(Math.max(t.x + t.w / 2, area.x + w / 2), area.x + area.w - w / 2);
     const y = t.y + t.h + T.callout.gap * scale + p;
     const target = `callout:${i}`;
-    elements.push({ kind: "shape", id: `${idPrefix}_cp${i}`, target, shape: "triangle", x: t.x + t.w / 2 - p, y: y - p, w: p * 2, h: p + 0.5, fill: color[T.callout.fill] });
-    elements.push({ kind: "shape", id: `${idPrefix}_cb${i}`, target, shape: "rect", x: cx - w / 2, y, w, h, fill: color[T.callout.fill] });
-    elements.push(textLine(`${idPrefix}_ct${i}`, c.text, { size, color: T.callout.color, emphasisColor: "white" }, { x: cx - w / 2, cy: y + h / 2, w, lineBox: lb }, "center", target));
+    const fill = color[c.color ?? T.callout.fill];
+    const tc = c.textColor ?? T.callout.color;
+    elements.push({ kind: "shape", id: `${idPrefix}_cp${i}`, target, shape: "triangle", x: t.x + t.w / 2 - p, y: y - p, w: p * 2, h: p + 0.5, fill });
+    elements.push({ kind: "shape", id: `${idPrefix}_cb${i}`, target, shape: "rect", x: cx - w / 2, y, w, h, fill });
+    elements.push(textLine(`${idPrefix}_ct${i}`, c.text, { size, color: tc, emphasisColor: tc }, { x: cx - w / 2, cy: y + h / 2, w, lineBox: lb }, "center", target));
   });
 
   const all = [...rects.values()];

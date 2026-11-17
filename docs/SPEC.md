@@ -396,6 +396,7 @@ diagram:
 - `plain`（枠なし）、`box-<color>`（枠線のみ 2pt）、`fill-<color>`（塗り＋白文字、角丸）、`dark`（navy 塗り＋白文字）
 - 線: 既定は gray 1.5pt ＋矢印。`dashed`、`color: red`（または steps の highlight で赤）
 - 色は §7.2 のトークン名のみ。HEX 直接指定は禁止
+- 個別の色（省略時は style の色）: ノード `textColor` / `borderColor` / `fillColor` / `iconColor`、線 `color` / `labelColor`、グループ `color`（枠）/ `labelColor`、吹き出し `color`（塗り）/ `textColor`
 
 ### 8.3 レイアウト
 

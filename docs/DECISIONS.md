@@ -323,6 +323,10 @@
 - ノードと `visual.icons` の項目に `iconColor`（色トークン名）を足した。省略時は今までどおり文字の色（box は gray 系の文字色、fill は白、plain は本文の色）。HEX は受け付けない（§8.2）。
 - 塗り直しは素材集の単色 SVG（`currentColor`）にだけ効く。持ち込みで「塗り直す」を外したものは、元の色のまま。
 - AI には system.md で `iconColor` を教えた（意味の区別にだけ使う）。GUI ではプロパティのアイコン一覧に色の選択を付けた（変えるとスライドは locked）。
+- 図の残りの固定色も個別に変えられるようにした: ノード `textColor`・`borderColor`・`fillColor`、グループ `color`（枠）・`labelColor`、吹き出し `color`（塗り）・`textColor`。線の `color`・`labelColor` は前からある。どれも省略時は style の色で、`style` の意味（box / fill / code）はそのまま。
+  - `borderColor` は枠のない style（fill・plain）にも枠を付ける。`textColor` を指定したら **強調** も同じ色にする（指定がなければ今までどおり、白地は navy、色地は白）。
+  - GUI はプロパティの「図の色」（折りたたみ）で、要素ごとに選べる。
+  - 図の外（見出し・本文・強調・反転スライド・コードの枠や配色・ページ番号）は、テーマとしてトークンに固定したまま。本文の部分的な色は `{red:}` だけ。
 
 ### GUI の通信中表示
 

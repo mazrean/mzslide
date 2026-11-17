@@ -237,6 +237,7 @@ function Props({ view, slide, onDeck, onError }: { view: DeckView; slide: Slide;
       </section>
       {slide.type === "profile" && <ProfileFile view={view} onDeck={onDeck} onError={onError} />}
       <Icons slide={slide} onSave={save} onDeck={onDeck} onError={onError} />
+      <DiagramColors slide={slide} onSave={save} />
       <section>
         <h4>つなぎ</h4>
         <input value={transition} placeholder="では / でも / つまり" onChange={(e) => setTransition(e.target.value)} onBlur={() => transition !== (slide.transition ?? "") && save({ transition: transition || undefined })} />
@@ -320,6 +321,99 @@ function iconFields(s: Slide): IconField[] {
     out.push({ elementId: `${s.id}_d_ni_i${k}`, label: ic.label ?? `アイコン ${k + 1}`, icon: ic.icon!, ...(ic.iconColor ? { iconColor: ic.iconColor } : {}), withColor });
   });
   return out;
+}
+
+type DgItem = Record<string, unknown> & { id?: string; label?: string; from?: string; to?: string; target?: string; text?: string };
+type Dg = { nodes: DgItem[]; edges: DgItem[]; groups: DgItem[]; callouts: DgItem[] };
+
+/** 図の要素ごとに、変えられる色の項目 */
+const colorProps: Record<keyof Dg, [string, string][]> = {
+  nodes: [
+    ["textColor", "文字"],
+    ["borderColor", "枠"],
+    ["fillColor", "塗り"],
+  ],
+  edges: [
+    ["color", "線"],
+    ["labelColor", "ラベル"],
+  ],
+  groups: [
+    ["color", "枠"],
+    ["labelColor", "見出し"],
+  ],
+  callouts: [
+    ["color", "塗り"],
+    ["textColor", "文字"],
+  ],
+};
+const kindLabel: Record<keyof Dg, string> = { nodes: "ノード", edges: "線", groups: "グループ", callouts: "吹き出し" };
+
+function itemName(kind: keyof Dg, x: DgItem): string {
+  if (kind === "edges") return `${x.from} → ${x.to}${x.label ? `（${x.label}）` : ""}`;
+  if (kind === "callouts") return `${x.text}（→ ${x.target}）`;
+  return String(x.label || x.id);
+}
+
+/** 図の色（ノード・線・グループ・吹き出し）。既定は style の色。変えるとスライドは locked */
+function DiagramColors({ slide, onSave }: { slide: Slide; onSave: (patch: Partial<Slide>, key: string) => Promise<void> }) {
+  const a = slide as unknown as { diagram?: Dg; visual?: { diagram?: Dg } };
+  const dg = a.diagram ?? a.visual?.diagram;
+  const [pending, setPending] = useState<string | null>(null);
+  if (!dg) return null;
+  const change = (kind: keyof Dg, k: number, prop: string, v: string) => {
+    const items = (dg[kind] ?? []).map((x, j) => {
+      if (j !== k) return x;
+      const { [prop]: _old, ...rest } = x;
+      return v ? { ...rest, [prop]: v } : rest;
+    });
+    const d = { ...dg, [kind]: items };
+    const key = `dc:${kind}:${k}:${prop}`;
+    setPending(key);
+    void onSave((a.diagram ? { diagram: d } : { visual: { ...a.visual, diagram: d } }) as Partial<Slide>, key).finally(() => setPending(null));
+  };
+  const kinds = (Object.keys(colorProps) as (keyof Dg)[]).filter((kind) => (dg[kind] ?? []).length);
+  return (
+    <section>
+      <details>
+        <summary>
+          <h4 className="inline">図の色</h4> <span className="hint inline">（既定は style の色）</span>
+        </summary>
+        {kinds.map((kind) => (
+          <div key={kind} className="dc-kind">
+            <div className="dc-head">{kindLabel[kind]}</div>
+            {(dg[kind] ?? []).map((x, k) => (
+              <div key={k} className="dc-row">
+                <span className="dc-name" title={itemName(kind, x)}>
+                  {itemName(kind, x)}
+                </span>
+                {colorProps[kind]
+                  .filter(([prop]) => !(kind === "edges" && prop === "labelColor" && !x.label) && !(kind === "groups" && prop === "labelColor" && !x.label))
+                  .map(([prop, name]) => {
+                    const key = `dc:${kind}:${k}:${prop}`;
+                    const v = (x[prop] as ColorName | undefined) ?? "";
+                    return (
+                      <label key={prop} className="icon-color">
+                        {name}
+                        <i className="swatch" style={{ background: v ? tokenColor[v] : "transparent" }} />
+                        <select value={v} disabled={pending !== null} onChange={(e) => change(kind, k, prop, e.target.value)}>
+                          <option value="">既定</option>
+                          {iconColors.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                        {pending === key && <Spinner />}
+                      </label>
+                    );
+                  })}
+              </div>
+            ))}
+          </div>
+        ))}
+      </details>
+    </section>
+  );
 }
 
 /** アイコンに使える色（背景用のものは除く） */

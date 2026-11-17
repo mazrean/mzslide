@@ -158,7 +158,7 @@ export const diagram = {
   layerSpacing: 33.4,
   /** 角丸の半径（短辺に対する比） */
   roundRatio: 0.16,
-  group: { pad: 10, labelInset: 4, stroke: 1.5 },
+  group: { pad: 10, labelInset: 4, stroke: 1.5, labelColor: "gray" as ColorName },
   /** ノードの中のアイコン（ノードの高さ比）と、文字との間隔。plain のアイコンノードはアイコンを上、文字を下に置く */
   icon: { inBox: 0.72, gap: 5, plainSize: 48, plainLabelSize: 11, plainLabelGap: 2 },
   /** style: code（コマンドなどを等幅で見せる枠）。他のノードと幅をそろえない */

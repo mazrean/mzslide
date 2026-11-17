@@ -109,6 +109,13 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260p
 .icon-fields li { margin-bottom: 2px; }
 .icon-color { display: inline-flex; align-items: center; gap: 3px; }
 .icon-color select { font: inherit; font-size: 12px; padding: 1px 2px; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.dc-kind { margin-top: 6px; }
+.dc-head { font-size: 12px; font-weight: bold; color: var(--sub); }
+.dc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.dc-name { flex: 1 0 100%; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-row .icon-color { font-size: 12px; }
+summary { cursor: pointer; }
+h4.inline, .hint.inline { display: inline; }
 .icon-color .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--line); }
 .tabs.small button { font-size: 12px; padding: 2px 8px; }
 .icon-import { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
