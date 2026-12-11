@@ -9,6 +9,7 @@ import { libraryIconResolver } from "../../icons/store.js";
 import { diag, type Diagnostic } from "../lint/index.js";
 import { Diagram, type BulletItem, type Deck, type Profile, type Slide } from "../schema/deck.js";
 import { expandSteps, type StepState } from "../steps/expand.js";
+import { chartEls } from "./chart.js";
 import { fitContain, imageSize } from "./image-size.js";
 import type { DeckIR, Element, SlideIR } from "./ir.js";
 import { textLine } from "./text.js";
@@ -80,6 +81,7 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
         else if ("code" in s.visual) els.push(...(await layoutCode(s.visual.code, area, `${s.id}_code`)));
         else if ("image" in s.visual) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.visual.image.src), area));
         else if ("icons" in s.visual) els.push(...(await diagramEls(s.id, iconsAsDiagram(s.visual.icons), area, ctx)));
+        else if ("chart" in s.visual) els.push(...chartEls(`${s.id}_chart`, s.visual.chart, area));
         else if ("component" in s.visual) els.push(...componentEls(s.id, s.visual.component, area, ctx));
       }
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };

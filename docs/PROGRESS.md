@@ -71,3 +71,9 @@
 - [x] 部品（Web Component）: `visual.component` と `component` 型、Deck の `components/`、同梱の `mz-counter`、トークンの CSS 変数、`mz-play` / `mz-stop`、保存で読み直し、L080（SPEC §17）
 - [x] 確認: `fixtures/motion` の 25 コマで動き終わり＝直接開いたコマ。部品の作成・編集での読み直し、部品内のボタンではめくらない
 - [ ] GUI から部品を選ぶ・属性を直す（今は deck.yaml に書く）
+
+## 題材の調査（2026-12-11）
+
+- [x] `--source`（generate・gui）、`mzslide research`、`research.md`、横棒グラフ（SPEC §11.7）
+- [x] 確認: mzslide 自身を題材に、調査 → 実験（各 20 回の計測）→ 構成図と横棒グラフの生成（lint・3 秒テスト 2/2）。チャットで Bash が動き、`.env` は Read・Grep とも読めない
+- [ ] GUI から `--source` を選ぶ・調べ直す（今は起動時の引数と CLI）

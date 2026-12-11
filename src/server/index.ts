@@ -17,11 +17,12 @@ import { iconsDir } from "../icons/library.js";
 import { ensureDeckIcons, ensureIcon, iconFile, importLocalIcon, maxImportBytes, searchIcons } from "../icons/store.js";
 import { outlineIndex, OutlineError, parseOutline } from "../core/outline/parse.js";
 import { Deck, Slide } from "../core/schema/deck.js";
+import type { SourceAccess } from "../agent/source.js";
 import { openRenderer, type Renderer } from "../render/png/index.js";
 import { emojiFontFile, fontFile, previewHtml } from "./preview.js";
 import { presentHtml } from "./present.js";
 
-export type ServerOptions = { dir: string; port?: number; webDist?: string; log?: (s: string) => void };
+export type ServerOptions = { dir: string; port?: number; webDist?: string; /** 題材のディレクトリ（AI が読む・試す） */ source?: SourceAccess; log?: (s: string) => void };
 
 type Event = { type: "deck"; version: number } | { type: "log"; text: string } | { type: "busy"; task: string | null };
 
@@ -52,6 +53,7 @@ export class AppState {
     readonly session: DeckSession,
     readonly renderer: Renderer,
     readonly log: (s: string) => void,
+    readonly source?: SourceAccess,
   ) {}
 
   on(f: (e: Event) => void) {
@@ -314,7 +316,7 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     const { only, force } = await body<{ only?: string[]; force?: boolean }>(c);
     state.snapshot();
     void state
-      .task("生成", () => runGeneration(s, { ...(only ? { only } : {}), force: !!force, log: (t) => state.emit({ type: "log", text: t }) }))
+      .task("生成", () => runGeneration(s, { ...(only ? { only } : {}), force: !!force, ...(state.source ? { source: state.source } : {}), log: (t) => state.emit({ type: "log", text: t }) }))
       .then(async (r) => {
         state.emit({ type: "log", text: `生成: ${r.summary.ok}/${r.summary.items} 件が lint を通過、3 秒テスト ${r.summary.passed}/${r.summary.reviewed} 合格` });
         await state.changed();
@@ -327,7 +329,7 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     const x = slideOr404(c.req.param("id"));
     const { message, history } = await body<{ message: string; history?: { role: "user" | "assistant"; text: string }[] }>(c);
     state.snapshot();
-    const r = await state.task("チャット", () => chatSlide(s, x.id, message, history ?? []));
+    const r = await state.task("チャット", () => chatSlide(s, x.id, message, history ?? [], state.source));
     await state.changed();
     return c.json({ text: r.ok ? r.text : `失敗: ${r.error}`, ...(await deckView()) });
   });
@@ -560,7 +562,7 @@ export async function startServer(o: ServerOptions): Promise<{ server: ServerTyp
   await ensureDeck(o.dir, log);
   const renderer = await openRenderer();
   const session = await DeckSession.open(o.dir, { renderer });
-  const state = new AppState(session, renderer, log);
+  const state = new AppState(session, renderer, log, o.source);
   state.on((e) => {
     if (e.type === "log") log(e.text);
   });

@@ -17,6 +17,8 @@ export const AiConfig = z.object({
   concurrency: z.number().int().min(1).max(4).default(2),
   /** 1 項目あたりのターン上限 */
   maxTurns: z.number().int().default(30),
+  /** 題材の調査（--source）のターン上限 */
+  researchMaxTurns: z.number().int().default(80),
 });
 export type AiConfig = z.infer<typeof AiConfig>;
 

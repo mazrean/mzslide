@@ -184,6 +184,24 @@ export const diagram = {
   lineBoxRatio: 1.4,
 } as const;
 
+/** 横棒グラフ。行の高さは領域を本数で割り、maxRow で頭打ち */
+export const chart = {
+  labelSize: 18,
+  valueSize: 18,
+  lineBox: 25,
+  maxRow: 56,
+  /** 棒の太さ（行の高さ比） */
+  barRatio: 0.55,
+  /** ラベルの列の幅の上限（領域の幅比） */
+  maxLabelRatio: 0.35,
+  gap: 10,
+  /** 幅の見積もりの余裕（見積もりは実際の字幅と少しずれる） */
+  textSlack: 1.15,
+  bar: "gray" as ColorName,
+  highlight: "navy" as ColorName,
+  text: "text" as ColorName,
+} as const;
+
 /** 線の矢じり（HTML 描画）。Google スライドの FILL_ARROW に近い大きさ */
 export const arrow = { lenPerWidth: 4.5, minLen: 6, halfRatio: 0.45 } as const;
 
@@ -279,6 +297,7 @@ export const tokens = {
   agenda,
   profile,
   diagram,
+  chart,
   code,
   screenshot,
   arrow,

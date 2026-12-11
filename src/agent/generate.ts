@@ -12,10 +12,12 @@ import type { Slide } from "../core/schema/deck.js";
 import { openRenderer } from "../render/png/index.js";
 import { loadAiConfig, type AiConfig } from "./config.js";
 import { pool } from "./pool.js";
+import { readResearch, runResearch } from "./research.js";
 import { reviewable, threeSecondTest, type Verdict } from "./review.js";
 import { saveEval } from "./run-review.js";
 import { runAgent } from "./sdk.js";
 import { autoTypes, DeckSession } from "./session.js";
+import { sourcePrompt, type SourceAccess } from "./source.js";
 import { deckTools, lintText } from "./tools.js";
 
 export type GenerateOptions = {
@@ -28,6 +30,10 @@ export type GenerateOptions = {
   /** スケルトンを作るときの meta.profile */
   profile?: string;
   evalName?: string;
+  /** 題材のディレクトリ。research.md がなければ、生成の前に調べて作る */
+  source?: SourceAccess;
+  /** research.md があっても調べ直す */
+  research?: boolean;
   log?: (s: string) => void;
 };
 
@@ -47,15 +53,19 @@ export type ItemResult = {
 /** 作り直しの上限: lint エラー 3 回（§11.3-6）と 3 秒テスト不合格 2 回（§11.3-8）を合わせて */
 const MAX_ATTEMPTS = 3;
 
+/** deck.yaml がなければ、talk.md からスケルトンを作る */
+export async function ensureDeck(dir: string, profile?: string, log: (s: string) => void = (t) => console.error(t)) {
+  const deckFile = path.join(dir, "deck.yaml");
+  if (existsSync(deckFile)) return;
+  const { outline } = parseOutline(await readFile(path.join(dir, "talk.md"), "utf8"));
+  const skel = buildSkeleton(outline, { ...(profile ? { profile } : {}) });
+  await writeFile(deckFile, `# mzslide が管理する Deck（手で編集してもよい）\n${YAML.stringify(skel, { lineWidth: 0 })}`);
+  log(`スケルトンを作った: ${deckFile}`);
+}
+
 export async function generateDeck(dir: string, opts: GenerateOptions = {}) {
   const log = opts.log ?? ((s: string) => console.error(s));
-  const deckFile = path.join(dir, "deck.yaml");
-  if (!existsSync(deckFile)) {
-    const { outline } = parseOutline(await readFile(path.join(dir, "talk.md"), "utf8"));
-    const skel = buildSkeleton(outline, { ...(opts.profile ? { profile: opts.profile } : {}) });
-    await writeFile(deckFile, `# mzslide が管理する Deck（手で編集してもよい）\n${YAML.stringify(skel, { lineWidth: 0 })}`);
-    log(`スケルトンを作った: ${deckFile}`);
-  }
+  await ensureDeck(dir, opts.profile, log);
   const renderer = await openRenderer();
   try {
     const session = await DeckSession.open(dir, { renderer });
@@ -87,29 +97,36 @@ export async function runGeneration(session: DeckSession, opts: GenerateOptions 
   const skipped = session.deck.slides.filter((s) => s.locked && reviewable(s) && s.source !== sourceOf(s.outlineRef));
   for (const s of skipped) log(`warn ${s.id}: locked だがアウトラインが変わっている（${s.outlineRef}）`);
 
-  const results = await pool(targets, cfg.concurrency, (s) => generateItem(session, s.id, cfg, opts.review ?? true, log, sourceOf(s.outlineRef)));
+  let researchCostUsd = 0;
+  if (opts.source && targets.length) {
+    if (opts.research || (await readResearch(session)) === undefined) researchCostUsd = (await runResearch(session, opts.source, log)).costUsd;
+    else log("research.md を使う（調べ直すなら消すか --research）");
+  }
+
+  const results = await pool(targets, cfg.concurrency, (s) => generateItem(session, s.id, cfg, opts.review ?? true, log, sourceOf(s.outlineRef), opts.source));
   const summary = {
     items: results.length,
     ok: results.filter((r) => r.ok).length,
     lintClean: results.filter((r) => r.lintErrors === 0).length,
     reviewed: results.filter((r) => r.verdict).length,
     passed: results.filter((r) => r.verdict?.pass).length,
-    costUsd: results.reduce((n, r) => n + r.costUsd, 0),
+    costUsd: results.reduce((n, r) => n + r.costUsd, researchCostUsd),
   };
   const file = await saveEval(opts.evalName ?? path.basename(session.loaded.dir), "generate", { dir: session.loaded.dir, config: cfg, summary, results });
   return { results, summary, file };
 }
 
-async function generateItem(session: DeckSession, slideId: string, cfg: AiConfig, review: boolean, log: (s: string) => void, source?: string): Promise<ItemResult> {
+async function generateItem(session: DeckSession, slideId: string, cfg: AiConfig, review: boolean, log: (s: string) => void, source?: string, access?: SourceAccess): Promise<ItemResult> {
   const s0 = session.slide(slideId);
   const ref = s0.outlineRef;
   const res: ItemResult = { slideId, outlineRef: ref, attempts: 0, ok: false, lintErrors: 0, claim: "", costUsd: 0, toolCalls: [] };
   const tools = deckTools(session, { outlineRefs: [ref], autosave: true });
   const system = await systemPrompt();
+  const material: Material = { research: await readResearch(session), source: access };
   let feedback = "";
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     res.attempts = attempt;
-    const r = await runAgent({ system, prompt: itemPrompt(session, slideId, feedback), tools, model: cfg.generate, maxTurns: cfg.maxTurns });
+    const r = await runAgent({ system, prompt: itemPrompt(session, slideId, feedback, material), tools, ...(access ? { source: { access, exec: false } } : {}), model: cfg.generate, maxTurns: cfg.maxTurns });
     res.costUsd += r.costUsd;
     res.toolCalls.push(r.toolCalls);
     res.claim = r.text.trim().split("\n").pop() ?? "";
@@ -161,8 +178,11 @@ export async function systemPrompt(): Promise<string> {
 
 const itemLine = (i: OutlineItem) => `${i.label}: ${i.text}${i.answer ? ` → ${i.answer}` : ""}`;
 
+/** アウトライン以外の材料 */
+export type Material = { research?: string; source?: SourceAccess };
+
 /** 1 項目分の指示（§11.3-1: 項目・子項目・前後の項目・論理ラベル） */
-export function itemPrompt(session: DeckSession, slideId: string, feedback = ""): string {
+export function itemPrompt(session: DeckSession, slideId: string, feedback = "", material: Material = {}): string {
   const s = session.slide(slideId);
   const o = session.outline;
   const at = outlineIndex(o).get(s.outlineRef);
@@ -177,6 +197,8 @@ export function itemPrompt(session: DeckSession, slideId: string, feedback = "")
   }
   lines.push("", "# 前後の項目（文脈。変更しない）", `- 前: ${prev ?? "（なし）"}`, `- 次: ${next ?? "（なし）"}`);
   lines.push("", "今のスライドはスケルトン（文言を切り詰めただけ）。get_slide で見てから作り直す。title は章名やトーク名の繰り返しにせず、その 1 枚の話題にする。");
+  if (material.source) lines.push("", "# 題材（事実として使える）", sourcePrompt(material.source));
+  if (material.research) lines.push("", "# 調査結果（research.md。事実として使える。担当の項目に関係するものだけを選ぶ）", "<research>", material.research.trim(), "</research>");
   if (feedback) lines.push("", "# 前回の結果", feedback);
   return lines.join("\n");
 }

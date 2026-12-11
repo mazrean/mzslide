@@ -1,7 +1,9 @@
 // Claude Agent SDK の薄い包み。認証は `claude login`（サブスク）を使い、ANTHROPIC_API_KEY は設定・要求しない（§11.1）。
-// - 組み込みツールはすべて無効（tools: []）。Deck の変更は専用ツール経由だけ
+// - 組み込みツールは既定ですべて無効（tools: []）。source を渡したときだけ、題材を読む・試すツールを使える（source.ts）
+//   どちらでも Deck の変更は専用ツール経由だけ
 // - settingSources: [] で、ユーザー・プロジェクトの設定や CLAUDE.md を読み込まない（生成文に混ざらないように）
 import { createSdkMcpServer, query, tool, type SDKUserMessage } from "@anthropic-ai/claude-agent-sdk";
+import { sourceOptions, type SourceAccess } from "./source.js";
 import type { ToolDef, ToolOutput } from "./tools.js";
 
 export const SERVER = "mzslide";
@@ -24,6 +26,8 @@ export type RunOptions = {
   model?: string;
   maxTurns?: number;
   signal?: AbortSignal;
+  /** 題材のディレクトリを読ませる。exec ならコマンドも（auto mode） */
+  source?: { access: SourceAccess; exec: boolean };
 };
 
 export async function runAgent(o: RunOptions): Promise<RunResult> {
@@ -46,12 +50,16 @@ export async function runAgent(o: RunOptions): Promise<RunResult> {
         systemPrompt: o.system,
         tools: [],
         settingSources: [],
+        ...(o.source ? sourceOptions(o.source.access, o.source.exec) : {}),
         ...(server ? { mcpServers: { [SERVER]: server }, allowedTools: tools.map((t) => `mcp__${SERVER}__${t.name}`) } : {}),
         ...(o.model ? { model: o.model } : {}),
         maxTurns: o.maxTurns ?? 20,
         abortController,
       },
     })) {
+      if (m.type === "system" && m.subtype === "init" && o.source && m.permissionMode !== "auto") {
+        console.error(`warn: auto mode を使えない（${m.permissionMode}）。コマンドの実行などは拒否される`);
+      }
       if (m.type === "assistant") {
         for (const b of m.message.content) if (b.type === "tool_use") res.toolCalls.push(b.name.replace(`mcp__${SERVER}__`, ""));
       }

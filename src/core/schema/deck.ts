@@ -106,6 +106,17 @@ export const Image = z.object({
 
 export const Icons = z.object({ icons: z.array(z.object({ icon: z.string(), label: z.string().optional(), iconColor: ColorToken.optional() })).min(1) });
 
+/** 横棒グラフ。0 から始まる棒の長さで値を比べる */
+export const Chart = z.object({
+  /** 値の後ろに付ける単位（ms、%、倍 など） */
+  unit: z.string().optional(),
+  items: z
+    .array(z.object({ label: z.string(), value: z.number().min(0), /** 主張の棒（1 本だけ目立たせる） */ highlight: z.boolean().optional() }))
+    .min(2)
+    .max(6),
+});
+export type Chart = z.infer<typeof Chart>;
+
 /**
  * ユーザーが用意する部品（Web Component）。<deckDir>/components/<name>.js か、同梱の部品（src/render/html/components/）。
  * name はカスタム要素の名前で、ファイル名にもなる（英小文字・数字・ハイフン。ハイフンを 1 つ以上）。
@@ -121,12 +132,13 @@ export const Component = z.object({
 export type Component = z.infer<typeof Component>;
 
 /** AI が書ける visual（部品は含めない。AI は見た目を決めない） */
-export const AiVisual = z.union([z.object({ diagram: Diagram }), z.object({ code: Code }), z.object({ image: Image }), Icons]);
+export const AiVisual = z.union([z.object({ diagram: Diagram }), z.object({ code: Code }), z.object({ image: Image }), Icons, z.object({ chart: Chart })]);
 export const Visual = z.union([
   z.object({ diagram: Diagram }),
   z.object({ code: Code }),
   z.object({ image: Image }),
   Icons,
+  z.object({ chart: Chart }),
   z.object({ component: Component }),
 ]);
 

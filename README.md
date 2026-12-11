@@ -18,6 +18,7 @@ pnpm mzslide skeleton fixtures/godebug --out /tmp/deck.yaml  # talk.md からス
 pnpm mzslide lint fixtures/godebug --render     # lint（はみ出し検出つき）
 pnpm mzslide gui path/to/talk-dir            # GUI（http://127.0.0.1:5174）。空のディレクトリなら雛形を作る
 pnpm mzslide generate path/to/talk-dir       # AI でスライドを生成（talk.md → deck.yaml）
+pnpm mzslide generate path/to/talk-dir --source path/to/repo  # 題材のコード・memory を読み、実験してから生成
 pnpm mzslide review path/to/talk-dir         # 3 秒テスト（結果は evals/）
 pnpm mzslide build fixtures/godebug              # PNG を fixtures/godebug/out/ に出力（はみ出し検出つき）
 pnpm mzslide ir fixtures/godebug                 # LayoutIR を JSON で出力
@@ -41,6 +42,15 @@ ai:
 ```
 
 GUI を使う前に `pnpm build:web` で画面をビルドする（開発中は `pnpm dev`）。
+
+## 題材のコードから作る（`--source`）
+
+`generate` と `gui` に `--source <dir>` を付けると、AI がそのディレクトリのコードと Claude Code の memory を読み、コマンドで実験できる（付けなければ何も読まない）。
+
+- 生成の前に 1 回だけ調べて、結果を `<talk-dir>/research.md` に残す。直してから生成し直してもよい
+- 調べ直すとき: `generate --research`、または `mzslide research <talk-dir> --source <dir>`（調査だけ）
+- GUI のチャットでも「実際に測って図にして」のように頼める
+- コマンドの許可は Claude Code の auto mode と同じ。サンドボックスはない
 
 ## アイコン
 

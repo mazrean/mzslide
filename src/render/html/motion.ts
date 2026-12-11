@@ -45,7 +45,8 @@ export function motionAttrs(s: SlideIR): Map<string, MotionAttrs> {
       // 別のスライドとは対応させないもの:
       // - 吹き出し・コードの注釈: 番号は指す相手と関係ない
       // - 箇条書き: 別のスライドの n 番目は別の話。印は形が同じなので、対応させると印だけが飛ぶ
-      if (/^(callout|annot|bullet):/.test(target ?? "")) key = `${s.slideId}:${local}`;
+      // - グラフ: 別のスライドの n 本目は別の値
+      if (/^chart_/.test(local) || /^(callout|annot|bullet):/.test(target ?? "")) key = `${s.slideId}:${local}`;
       out.set(e.id, { key: uniq(key), ...(target ? { target } : {}) });
     }
   };

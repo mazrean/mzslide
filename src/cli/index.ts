@@ -20,10 +20,14 @@ const usage = `usage:
                                                      PNG をレンダリング（lint とはみ出し検出つき）
   mzslide ir <dir|deck.yaml>                         LayoutIR を JSON で出力
   mzslide generate <dir> [--only <outlineRef,...>] [--force] [--no-review]
+                   [--source <dir>] [--research]
                                                      AI でスライドを生成（talk.md → deck.yaml）
+                                                     --source: 題材のディレクトリ。AI がコード・memory を読み、実験した結果を
+                                                     research.md に残してから作る（--research で調べ直す）
+  mzslide research <dir> --source <dir>              調査だけを行い、research.md を作り直す
   mzslide review <dir|deck.yaml> [--only <slideId,...>] [--write]
                                                      3 秒テスト（結果は evals/ に保存。--write で deck.yaml にも）
-  mzslide gui <dir> [--port 5174]                   GUI を開く（http://127.0.0.1:5174。空のディレクトリなら雛形を作る）
+  mzslide gui <dir> [--port 5174] [--source <dir>]  GUI を開く（http://127.0.0.1:5174。空のディレクトリなら雛形を作る）
   mzslide icons search <keyword...>                  アイコンを探す（素材集 → Iconify。許可したライセンスのみ）
   mzslide icons fetch <dir|deck.yaml>                Deck で使うアイコンを素材集（~/.config/mzslide/icons/）に取り込む
   mzslide mcp <dir>                                  Claude Code 用の stdio MCP サーバ
@@ -44,8 +48,11 @@ async function main() {
       "no-review": { type: "boolean" },
       name: { type: "string" },
       port: { type: "string" },
+      source: { type: "string" },
+      research: { type: "boolean" },
     },
   });
+  const openSource = async () => (values.source ? (await import("../agent/source.js")).openSource(values.source) : undefined);
   switch (cmd) {
     case "skeleton": {
       const dir = positionals[0] ?? die("dir が必要");
@@ -85,7 +92,10 @@ async function main() {
     case "generate": {
       const dir = positionals[0] ?? die("dir が必要");
       const { generateDeck } = await import("../agent/generate.js");
+      const source = await openSource();
+      if (values.research && !source) die("--research には --source が必要");
       const { summary, file } = await generateDeck(dir, {
+        ...(source ? { source, research: !!values.research } : {}),
         only: values.only?.split(","),
         force: !!values.force,
         review: !values["no-review"],
@@ -93,6 +103,17 @@ async function main() {
         ...(values.name ? { evalName: values.name } : {}),
       });
       console.log(`生成: ${summary.ok}/${summary.items} 件が lint を通過、3 秒テスト ${summary.passed}/${summary.reviewed} 合格。推定 $${summary.costUsd.toFixed(2)} → ${file}`);
+      return;
+    }
+    case "research": {
+      const dir = positionals[0] ?? die("dir が必要");
+      const source = (await openSource()) ?? die("--source が必要");
+      const { ensureDeck } = await import("../agent/generate.js");
+      const { runResearch } = await import("../agent/research.js");
+      const { DeckSession } = await import("../agent/session.js");
+      await ensureDeck(dir, values.profile);
+      const { file, costUsd } = await runResearch(await DeckSession.open(dir), source, (t) => console.error(t));
+      console.log(`${file}（推定 $${costUsd.toFixed(2)}）`);
       return;
     }
     case "review": {
@@ -105,7 +126,8 @@ async function main() {
       const dir = positionals[0] ?? die("dir が必要");
       const { startServer } = await import("../server/index.js");
       const port = values.port ? Number(values.port) : 5174;
-      const { url } = await startServer({ dir, port });
+      const source = await openSource();
+      const { url } = await startServer({ dir, port, ...(source ? { source } : {}) });
       console.log(`GUI: ${url}`);
       return;
     }

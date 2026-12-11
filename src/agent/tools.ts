@@ -59,7 +59,7 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
   const tools = [
     def({
       name: "get_outline",
-      description: "アウトライン（talk.md）の木を ID 付きで返す。事実はここにあるものだけを使う",
+      description: "アウトライン（talk.md）の木を ID 付きで返す",
       input: {},
       run: async () => ({ text: outlineText(session) }),
     }),
@@ -157,7 +157,7 @@ export function lintText(ds: Diagnostic[]): string {
   return ds.length ? `lint:\n${ds.map(formatDiagnostic).join("\n")}` : "lint: 問題なし";
 }
 
-function outlineText(session: DeckSession): string {
+export function outlineText(session: DeckSession): string {
   const o = session.outline;
   const item = (i: { id: string; label: string; text: string; answer?: string; children: string[] }) =>
     [`- [${i.id}] ${i.label}: ${i.text}${i.answer ? ` → ${i.answer}` : ""}`, ...i.children.map((c) => `    - ${c}`)].join("\n");
