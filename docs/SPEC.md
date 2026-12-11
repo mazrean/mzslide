@@ -262,7 +262,7 @@ type SlideBase = {
 | `diagram` | `title`, `lead?`, `diagram`, `steps?` | 下記 |
 | `code` | `title`, `lead?`, `bullets?`, `code` | コードは 12 行以内 |
 | `screenshot` | `image`, `caption?` | 全面表示 |
-| `component` | `title?`, `component: {name, props}` | 専用の部品（§17）。title がなければ全面。AI は生成しない |
+| `component` | `title?`, `component: {name, props}` | 専用の部品（§17）。title がなければ全面（右上に QR があれば、その下から）。AI は生成しない |
 | `summary` | `bullets` | 最大 5 項目、2 段まで |
 | `promo` | `title`, `bullets`, `image?`, `url?` | 末尾のみ |
 
@@ -355,7 +355,11 @@ export const color = {
 
 **`agenda`**: 項目ごとに、番号（20pt、navy）＋縦線（gray、1pt、高さ 30pt）＋項目名（20pt）。現在の章は navy の太字、それ以外は text。縦方向に等間隔で中央に置く。
 
-**`profile`**: 左上に名前（28pt、navy）とルビ（10pt）、左中央にアバター（`w=110`）、右に箇条書き、その下に QR（`w=75`）とハンドル名。
+**`profile`**: 2 段組。左に QR の白いカード（`w=216`）と、その下に navy の角丸のハンドル名（X のロゴ付き）。右に円いアバター（`w=100`）・ルビ（16pt）・名前（46pt、navy、太字）、その下に箇条書き。
+
+**連絡先の QR**: `profile.yaml` に `qr` があれば、`profile` 以外の全スライドの右上に QR の白いカード（`w=78`、スライドの約 11%）とハンドル名（11pt）を置く。値はトークン `qr`。
+- 見出し・本文の行は QR の手前まで。届く長い行があれば、その行が QR の下に来るまで本文を下げる（文字は縮めない）。図などは QR の下から、`screenshot` の画像は QR の左に収める。見出しのない `component` の枠は QR の下から。
+- 発表モードでは、自己紹介の大きな QR が右上へ動いてつながる（要素 ID をそろえてある）。
 
 ### 7.5 レイアウトエンジン
 
@@ -685,7 +689,7 @@ HTML の表現力を使うが、デザインのルールは変えない。
 ```yaml
 - type: content            # 下半分に置く（diagram や image と同じ場所）
   visual: { component: { name: mz-counter, props: { value: 2080, label: フォロワー, goal: 2000 } } }
-- type: component          # 見出しの下いっぱい。title を省くと全面
+- type: component          # 見出しの下いっぱい。title を省くと全面（QR があればその下から）
   title: 投票の結果
   component: { name: demo-bars, props: { values: "Go:42,Rust:30" } }
   steps: [{}, {}]          # 段階の番号が部品の data-step に入る

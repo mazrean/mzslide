@@ -43,6 +43,8 @@ export type ShapeEl = Box & MotionHint & {
   target?: string;
   shape: "rect" | "roundRect" | "ellipse" | "downArrow" | "rightArrow" | "triangle";
   fill?: string;
+  /** roundRect の角の半径（pt）。省略時は短辺に対する比（トークン diagram.roundRatio） */
+  radius?: number;
   stroke?: { color: string; width: number; dashed?: boolean };
 };
 
@@ -66,6 +68,8 @@ export type ImageEl = Box & MotionHint & {
   src: string;
   /** 記号（§18）の id。スライドをまたいで同じ記号をつなぐ */
   symbol?: string;
+  /** 円く切り抜く（箱いっぱいに広げ、はみ出した分は切る） */
+  round?: boolean;
   /** 段階表示の dim など（省略時 1） */
   opacity?: number;
 };

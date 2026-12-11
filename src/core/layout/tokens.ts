@@ -122,15 +122,42 @@ export const agenda = {
   numW: 60,
 } as const;
 
+/**
+ * 自己紹介。左に QR のカードとハンドル名、右にアバター・名前・箇条書きの 2 段組（参考: https://cp-20.github.io/regex-calc/#2 ）。
+ * 左右の段は上端（card.y）と下端（pill の下端）をそろえ、全体を縦の中央に置く
+ */
 export const profile = {
-  name: { x: 40.1, cy: 38.2, size: 35, color: "navy" as ColorName },
-  ruby: { x: 40.74, w: 134.46, cy: 19.4, size: 16, lineBox: 22, color: "text" as ColorName },
-  avatar: { x: 103.5, y: 134.3, w: 171.21, h: 171.21 },
-  bulletsX: 274.73 - 103.5,
-  qr: { x: 311.07, y: 231.39, w: 116.72 },
-  handle: { x: 305.88, w: 127.13, cy: 367, size: 18, lineBox: 25, color: "text" as ColorName },
-  /** QR コードの余白（モジュール数） */
-  qrMargin: 4,
+  /** QR のカード。pad は白い余白（QR の読み取りに要る） */
+  card: { x: 70, y: 70, w: 216, pad: 22, radius: 20 },
+  /** ハンドル名。カードの下に、カードと中央をそろえる */
+  pill: { y: 302, h: 32, padX: 16, size: 18, fill: "navy" as ColorName, color: "white" as ColorName },
+  /** 右の段の左端。QR がなければ本文の左端 */
+  x: 326,
+  /** アバター: 縁（ring）の円の中に、円く切り抜いて置く */
+  avatar: { y: 70, w: 100, ring: 4, gap: 18 },
+  ruby: { cy: 92, size: 16, lineBox: 22, color: "text" as ColorName },
+  /** 名前の中心。ルビがなければアバターと中央をそろえる（cyAlone） */
+  name: { cy: 128, cyAlone: 120, size: 46, lineBox: 56, color: "navy" as ColorName },
+  bulletsTop: 198,
+} as const;
+
+/** 自己紹介以外の全スライドの右上に置く、連絡先（X）の QR */
+export const qr = {
+  /** カードの幅は、スライドの約 11%（参考資料と同じくらい）。pad は白い余白で、QR のセル 3 つ以上 */
+  card: { x: 632, y: 8, w: 78, pad: 8, radius: 9 },
+  stroke: 1.5,
+  fill: "white" as ColorName,
+  color: "navy" as ColorName,
+  /** ハンドル名: カードの左、見出しの上の余白に右寄せ */
+  handle: { gap: 8, cy: 11.5, size: 11, lineBox: 14, color: "text" as ColorName },
+  /** カードと本文などとの間隔 */
+  gap: 6,
+  /** PNG にするときの、QR のセル 1 つの大きさ（px） */
+  cellPx: 20,
+  /** アイコン（X のロゴ）の、文字サイズに対する大きさと、文字との間隔 */
+  icon: { size: 0.95, gap: 0.35 },
+  /** 文字幅の見積もりの余裕（本文が QR に届くかの判定と、ハンドル名の箱） */
+  textSlack: 1.08,
 } as const;
 
 export const diagram = {
@@ -312,6 +339,7 @@ export const tokens = {
   inverse,
   agenda,
   profile,
+  qr,
   diagram,
   symbol,
   recall,

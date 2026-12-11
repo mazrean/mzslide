@@ -76,7 +76,7 @@ function shape(e: ShapeEl, m?: MotionAttrs): string {
     ? `<polygon transform="translate(${pad} ${pad})" points="${poly[e.shape]}" ${common}/>`
     : e.shape === "ellipse"
       ? `<ellipse cx="${pad + e.w / 2}" cy="${pad + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" ${common}/>`
-      : `<rect x="${pad}" y="${pad}" width="${e.w}" height="${e.h}"${e.shape === "roundRect" ? ` rx="${Math.min(e.w, e.h) * diagram.roundRatio}"` : ""} ${common}/>`;
+      : `<rect x="${pad}" y="${pad}" width="${e.w}" height="${e.h}"${e.shape === "roundRect" ? ` rx="${e.radius ?? Math.min(e.w, e.h) * diagram.roundRatio}"` : ""} ${common}/>`;
   return `<svg class="g" data-id="${esc(e.id)}"${mo(m)} data-shape="${e.shape}" style="left:${n(e.x - pad)};top:${n(e.y - pad)}" width="${n(e.w + pad * 2)}" height="${n(e.h + pad * 2)}" viewBox="0 0 ${e.w + pad * 2} ${e.h + pad * 2}">${inner}</svg>`;
 }
 
@@ -108,7 +108,7 @@ function line(e: LineEl, m?: MotionAttrs): string {
 
 function image(e: ImageEl, opt: HtmlOptions, m?: MotionAttrs): string {
   const url = urlOf(e.src, opt);
-  return `<img class="i" data-id="${esc(e.id)}"${mo(m)} src="${esc(url)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}${e.opacity !== undefined ? `;opacity:${e.opacity}` : ""}">`;
+  return `<img class="i" data-id="${esc(e.id)}"${mo(m)} src="${esc(url)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}${e.round ? ";border-radius:50%;object-fit:cover" : ""}${e.opacity !== undefined ? `;opacity:${e.opacity}` : ""}">`;
 }
 
 const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()).replace(/[^a-z0-9-]/g, "");

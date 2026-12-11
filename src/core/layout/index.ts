@@ -8,11 +8,13 @@ import { layoutDiagram, type IconResolver } from "../diagram/layout.js";
 import { libraryIconResolver } from "../../icons/store.js";
 import { diag, type Diagnostic } from "../lint/index.js";
 import { Diagram, type BulletItem, type Deck, type Profile, type Slide } from "../schema/deck.js";
+import { plainText } from "../schema/inline.js";
 import { expandSteps, type StepState } from "../steps/expand.js";
 import { symbolPng, symbolResolver } from "../../icons/symbol.js";
 import { decorateLabels, iconOnly, recallSource, symbolIdOf, uniqueSymbols, withSymbols } from "../symbols/index.js";
 import { chartEls } from "./chart.js";
 import { fitContain, imageSize } from "./image-size.js";
+import { estimateWidth } from "./measure.js";
 import type { DeckIR, Element, SlideIR } from "./ir.js";
 import { textLine } from "./text.js";
 import * as T from "./tokens.js";
@@ -29,7 +31,7 @@ export type LayoutContext = {
   icons?: IconResolver;
 };
 
-type Ctx = LayoutContext & { deck: Deck; page: number; diagnostics: LayoutDiagnostic[]; icons: IconResolver };
+type Ctx = LayoutContext & { deck: Deck; page: number; diagnostics: LayoutDiagnostic[]; icons: IconResolver; qr?: Qr };
 
 export type LayoutDiagnostic = Diagnostic;
 
@@ -42,13 +44,15 @@ export async function layoutDeck(deck: Deck, lc: LayoutContext): Promise<LayoutR
   const library = lc.icons ?? (await libraryIconResolver());
   const symbols = deck.symbols ?? [];
   const icons = symbolResolver(symbols, library);
+  const qr = await makeQr(lc.profile);
   for (const s of deck.slides) {
     const states = expandSteps(s.steps);
     for (const [step, state] of states.entries()) {
       page++;
-      const ctx: Ctx = { ...lc, deck, page, diagnostics, icons };
+      const ctx: Ctx = { ...lc, deck, page, diagnostics, icons, ...(qr ? { qr } : {}) };
       const laid = await layoutSlide(s, ctx);
       const { background } = laid;
+      if (qr && s.type !== "profile") laid.elements.push(...cornerQr(s.id, qr, background));
       const elements = uniqueSymbols(decorateLabels(laid.elements, symbols, (x, onDark) => symbolPng(x, library, onDark)));
       slides.push({
         id: states.length > 1 ? `${s.id}_${step}` : s.id,
@@ -75,12 +79,12 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
     case "section":
       return { background: C[T.inverse.bg], elements: layoutInverse(s.id, [s.text]) };
     case "agenda":
-      return { background: bg, elements: [...header(s.id, "目次"), ...layoutAgenda(s.id, ctx.deck.meta.chapters, s.current), ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...header(s.id, "目次", ctx), ...layoutAgenda(s.id, ctx.deck.meta.chapters, s.current), ...pageNum(s.id, ctx)] };
     case "profile":
       return { background: bg, elements: [...(await layoutProfile(s.id, ctx)), ...pageNum(s.id, ctx)] };
     case "content": {
-      const els = [...header(s.id, s.title)];
-      const b = layoutBody(s.id, s.lead, s.bullets ?? []);
+      const els = [...header(s.id, s.title, ctx)];
+      const b = layoutBody(s.id, s.lead, s.bullets ?? [], { avoid: keepOut(ctx) });
       els.push(...b.elements);
       const { area, recall } = await withRecall(s, b.bottom, !!s.visual, ctx);
       if (s.visual) {
@@ -96,25 +100,25 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
     case "diagram": {
-      const b = layoutBody(s.id, s.lead, s.bullets ?? []);
+      const b = layoutBody(s.id, s.lead, s.bullets ?? [], { avoid: keepOut(ctx) });
       const { area, recall } = await withRecall(s, b.bottom, true, ctx);
       const d = await diagramEls(s.id, s.diagram, area, ctx);
-      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...d, ...recall, ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...header(s.id, s.title, ctx), ...b.elements, ...d, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "code": {
-      const b = layoutBody(s.id, s.lead, s.bullets ?? []);
+      const b = layoutBody(s.id, s.lead, s.bullets ?? [], { avoid: keepOut(ctx) });
       const { area, recall } = await withRecall(s, b.bottom, true, ctx);
       const c = await layoutCode(s.code, area, `${s.id}_code`);
-      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...c, ...recall, ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...header(s.id, s.title, ctx), ...b.elements, ...c, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "summary": {
-      const b = layoutBody(s.id, undefined, s.bullets);
+      const b = layoutBody(s.id, undefined, s.bullets, { avoid: keepOut(ctx) });
       const { recall } = await withRecall(s, b.bottom, false, ctx);
-      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...recall, ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...header(s.id, s.title, ctx), ...b.elements, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "promo": {
-      const b = layoutBody(s.id, s.lead, s.bullets);
-      const els = [...header(s.id, s.title), ...b.elements];
+      const b = layoutBody(s.id, s.lead, s.bullets, { avoid: keepOut(ctx) });
+      const els = [...header(s.id, s.title, ctx), ...b.elements];
       let bottom = b.bottom;
       if (s.url) {
         const u = T.promo;
@@ -122,16 +126,18 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
         els.push(textLine(`${s.id}_url`, s.url, { size: u.urlSize, color: u.urlColor }, { x: T.body.l1.textX, cy: bottom + u.lineBox / 2, w: T.body.right - T.body.l1.textX, lineBox: u.lineBox }));
         bottom += u.lineBox;
       }
-      if (s.image) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), visualArea(bottom)));
+      if (s.image) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), visualArea(bottom, ctx)));
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
     case "component": {
-      const els = s.title ? header(s.id, s.title) : [];
-      const area = s.title ? visualArea(T.body.top - T.visual.gap) : { x: 0, y: 0, w: T.canvas.w, h: T.canvas.h };
+      const els = s.title ? header(s.id, s.title, ctx) : [];
+      const area = s.title ? visualArea(T.body.top - T.visual.gap, ctx) : fullArea(ctx);
       return { background: bg, elements: [...els, ...componentEls(s.id, s.component, area, ctx), ...pageNum(s.id, ctx)] };
     }
     case "screenshot": {
-      const b = T.screenshot.box;
+      const k = keepOut(ctx);
+      // 画像は右上の QR の左に収める
+      const b = k ? { ...T.screenshot.box, w: k.left - T.screenshot.box.x } : T.screenshot.box;
       const P = T.screenshot.placeholder;
       const els: Element[] = s.image
         ? [imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), b)]
@@ -146,11 +152,25 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
 
 // ---- 共通部品 ----
 
-function header(id: string, title: string): Element[] {
+/** 右上の QR のために空ける場所（左端と下端） */
+type KeepOut = { left: number; bottom: number };
+
+function keepOut(ctx: Ctx): KeepOut | undefined {
+  const c = T.qr.card;
+  return ctx.qr ? { left: c.x - T.qr.gap, bottom: c.y + c.w + T.qr.gap } : undefined;
+}
+
+/** 見出しのない部品の枠。右上の QR があれば、その下から */
+function fullArea(ctx: Ctx) {
+  const y = keepOut(ctx)?.bottom ?? 0;
+  return { x: 0, y, w: T.canvas.w, h: T.canvas.h - y };
+}
+
+function header(id: string, title: string, ctx?: Ctx): Element[] {
   const h = T.header;
   return [
     { kind: "shape", id: `${id}_mk`, shape: "rect", ...h.marker, fill: C.navy },
-    textLine(`${id}_ttl`, title, { size: h.title.size, color: h.title.color }, { x: h.title.x, cy: h.title.cy, w: T.body.right - h.title.x, lineBox: h.title.h }),
+    textLine(`${id}_ttl`, title, { size: h.title.size, color: h.title.color }, { x: h.title.x, cy: h.title.cy, w: ((ctx && keepOut(ctx)?.left) ?? T.body.right) - h.title.x, lineBox: h.title.h }),
   ];
 }
 
@@ -169,15 +189,40 @@ function pageNum(id: string, ctx: Ctx): Element[] {
   ];
 }
 
-/** リード文と箇条書き。返り値の bottom は最後の行ボックスの下端 */
-export function layoutBody(id: string, lead: string | undefined, bullets: BulletItem[], dx = 0): { elements: Element[]; bottom: number } {
+/**
+ * リード文と箇条書き。返り値の bottom は最後の行ボックスの下端。
+ * avoid（右上の QR）に届く長い行があれば、その行が QR の下に来るまで本文全体を下げる（文字は縮めない）
+ */
+export function layoutBody(id: string, lead: string | undefined, bullets: BulletItem[], opt: { dx?: number; top?: number; avoid?: KeepOut } = {}): { elements: Element[]; bottom: number } {
   const B = T.body;
   const els: Element[] = [];
   const block = `${id}_body`;
+  const { dx = 0, avoid } = opt;
   const left = B.left + dx;
-  let y = B.top;
+  const inkTop = (top: number, lv: { center: number; size: number }) => top + lv.center - lv.size / 2;
+  let y = opt.top ?? B.top;
+  if (avoid) {
+    let at = y;
+    let shift = 0;
+    const row = (text: string, x: number, lv: { center: number; size: number; advance: number }) => {
+      const reach = x + dx + estimateWidth(plainText(text), lv.size) * T.qr.textSlack;
+      if (reach > avoid.left) shift = Math.max(shift, avoid.bottom - inkTop(at, lv));
+      at += lv.advance;
+    };
+    if (lead) {
+      row(lead, B.lead.x, B.lead);
+      at += B.lead.gapAfter;
+    }
+    for (const b of bullets) {
+      row(typeof b === "string" ? b : b.text, B.l1.textX, B.l1);
+      if (typeof b !== "string") for (const c of b.children ?? []) row(c, B.l2.textX, B.l2);
+    }
+    y += shift;
+  }
+  /** 行の右端。QR の横の行は QR の手前まで（見積もりが外れて届いたら L020 で分かる） */
+  const rightOf = (lv: { center: number; size: number }) => (avoid && inkTop(y, lv) < avoid.bottom ? avoid.left : B.right);
   if (lead) {
-    const t = textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.center, w: B.right - B.lead.x - dx, lineBox: B.lead.advance });
+    const t = textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.center, w: rightOf(B.lead) - B.lead.x - dx, lineBox: B.lead.advance });
     els.push(t);
     y += B.lead.advance + B.lead.gapAfter;
   }
@@ -188,7 +233,7 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
     const mid = `${id}_bm${key.replace(".", "_")}`;
     const mx = left + m.first - m.gap - m.size;
     els.push({ kind: "shape", id: mid, target, shape: m.shape, x: mx, y: cy + m.bottom - m.size, w: m.size, h: m.size, fill: C[m.color] });
-    const t = textLine(`${id}_b${key.replace(".", "_")}`, text, { size: lv.size, color: lv.color }, { x: lv.textX + dx, cy, w: B.right - lv.textX - dx, lineBox: lv.advance }, "left", target);
+    const t = textLine(`${id}_b${key.replace(".", "_")}`, text, { size: lv.size, color: lv.color }, { x: lv.textX + dx, cy, w: rightOf(lv) - lv.textX - dx, lineBox: lv.advance }, "left", target);
     els.push(t);
     y += lv.advance;
   };
@@ -202,9 +247,9 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
   return { elements: els, bottom: y };
 }
 
-function visualArea(bodyBottom: number): { x: number; y: number; w: number; h: number } {
+function visualArea(bodyBottom: number, ctx: Ctx): { x: number; y: number; w: number; h: number } {
   const v = T.visual;
-  const y = bodyBottom + v.gap;
+  const y = Math.max(bodyBottom + v.gap, keepOut(ctx)?.bottom ?? 0);
   return { x: v.left, y, w: v.right - v.left, h: v.bottom - y };
 }
 
@@ -213,7 +258,7 @@ function visualArea(bodyBottom: number): { x: number; y: number; w: number; h: n
  * 文字が小さくなりすぎるときは、記号のあるノードを記号だけにする
  */
 async function withRecall(s: Slide, bodyBottom: number, hasMain: boolean, ctx: Ctx): Promise<{ area: ReturnType<typeof visualArea>; recall: Element[] }> {
-  const area = visualArea(bodyBottom);
+  const area = visualArea(bodyBottom, ctx);
   const src = recallSource(ctx.deck, s);
   // 使えない指定（src.error）は lint L091 で知らせる
   if (!src || "error" in src || !("recall" in s) || !s.recall) return { area, recall: [] };
@@ -358,6 +403,54 @@ function layoutAgenda(id: string, chapters: string[], current: number): Element[
   return els;
 }
 
+// ---- 連絡先の QR（自己紹介では大きく、ほかの全スライドでは右上に） ----
+
+/** X のロゴ（24×24） */
+const X_LOGO = "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z";
+
+type Qr = { png: string; label: string; x: boolean };
+
+async function makeQr(p: Profile | undefined): Promise<Qr | undefined> {
+  if (!p?.qr) return undefined;
+  // 余白はカードの白で取る
+  const png = await QRCode.toBuffer(p.qr.url, { margin: 0, scale: T.qr.cellPx, errorCorrectionLevel: "M", color: { dark: C[T.qr.color], light: C[T.qr.fill] } });
+  return { png: `data:image/png;base64,${png.toString("base64")}`, label: p.qr.label, x: p.qr.icon === "x" };
+}
+
+/** 白いカードに載せた QR。背景が紺のスライドでも、白い余白で読み取れる */
+function qrCard(id: string, q: Qr, c: { x: number; y: number; w: number; pad: number; radius: number }): Element[] {
+  const w = c.w - c.pad * 2;
+  return [
+    { kind: "shape", id: `${id}_qrcard`, shape: "roundRect", x: c.x, y: c.y, w: c.w, h: c.w, radius: c.radius, fill: C[T.qr.fill], stroke: { color: C[T.qr.color], width: T.qr.stroke } },
+    { kind: "image", id: `${id}_qr`, src: q.png, x: c.x + c.pad, y: c.y + c.pad, w, h: w },
+  ];
+}
+
+/** X のロゴとハンドル名を 1 行に並べる。幅は見積もりで決める */
+function qrHandle(id: string, q: Qr, st: { size: number; color: T.ColorName; lineBox: number; cy: number }, left: (w: number) => number): { elements: Element[]; x: number; w: number } {
+  const I = T.qr.icon;
+  const tw = estimateWidth(q.label, st.size);
+  const iw = q.x ? st.size * (I.size + I.gap) : 0;
+  const w = iw + tw;
+  const x = left(w);
+  const elements: Element[] = [];
+  if (q.x) {
+    const s = st.size * I.size;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${C[st.color]}" d="${X_LOGO}"/></svg>`;
+    elements.push({ kind: "image", id: `${id}_qrx`, src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`, x, y: st.cy - s / 2, w: s, h: s });
+  }
+  elements.push(textLine(`${id}_handle`, q.label, st, { x: x + iw, cy: st.cy, w: tw * T.qr.textSlack, lineBox: st.lineBox }));
+  return { elements, x, w };
+}
+
+/** 右上の QR */
+function cornerQr(id: string, q: Qr, background: string): Element[] {
+  const c = T.qr.card;
+  const h = T.qr.handle;
+  const color = background === C.bg ? h.color : T.inverse.color;
+  return [...qrCard(id, q, c), ...qrHandle(id, q, { ...h, color }, (w) => c.x - h.gap - w).elements];
+}
+
 async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
   const p = ctx.profile;
   const P = T.profile;
@@ -365,15 +458,26 @@ async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
     ctx.diagnostics.push(diag("L001", id, "", "profile.yaml が見つからない", "~/.config/mzslide/profile.yaml を作るか、meta.profile で指定する"));
     return header(id, "(profile 未設定)");
   }
-  const els: Element[] = [...header(id, p.name)];
-  if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x: P.ruby.x, cy: P.ruby.cy, w: P.ruby.w, lineBox: P.ruby.lineBox }, "center"));
-  if (p.avatar) els.push(imageEl(`${id}_avatar`, resolve(ctx.profileDir ?? ctx.baseDir, p.avatar), P.avatar));
-  els.push(...layoutBody(id, undefined, p.bullets, P.bulletsX).elements);
-  if (p.qr) {
-    const png = await QRCode.toBuffer(p.qr.url, { margin: P.qrMargin, width: 512, errorCorrectionLevel: "M" });
-    els.push({ kind: "image", id: `${id}_qr`, src: `data:image/png;base64,${png.toString("base64")}`, x: P.qr.x, y: P.qr.y, w: P.qr.w, h: P.qr.w });
-    els.push(textLine(`${id}_handle`, p.qr.label, { size: P.handle.size, color: P.handle.color }, { x: P.handle.x, cy: P.handle.cy, w: P.handle.w, lineBox: P.handle.lineBox }, "center"));
+  const els: Element[] = [];
+  if (ctx.qr) {
+    els.push(...qrCard(id, ctx.qr, P.card));
+    const L = P.pill;
+    const cx = P.card.x + P.card.w / 2;
+    const h = qrHandle(id, ctx.qr, { size: L.size, color: L.color, lineBox: L.h, cy: L.y + L.h / 2 }, (w) => cx - w / 2);
+    els.push({ kind: "shape", id: `${id}_pill`, shape: "roundRect", x: h.x - L.padX, y: L.y, w: h.w + L.padX * 2, h: L.h, radius: L.h / 2, fill: C[L.fill] }, ...h.elements);
   }
+  const x = ctx.qr ? P.x : T.body.left;
+  let nx = x;
+  if (p.avatar) {
+    const A = P.avatar;
+    els.push({ kind: "shape", id: `${id}_avring`, shape: "ellipse", x, y: A.y, w: A.w, h: A.w, fill: C[T.qr.fill], stroke: { color: C[T.qr.color], width: T.qr.stroke } });
+    els.push({ kind: "image", id: `${id}_avatar`, src: resolve(ctx.profileDir ?? ctx.baseDir, p.avatar), x: x + A.ring, y: A.y + A.ring, w: A.w - A.ring * 2, h: A.w - A.ring * 2, round: true });
+    nx += A.w + A.gap;
+  }
+  const w = T.body.right - nx;
+  if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x: nx, cy: P.ruby.cy, w, lineBox: P.ruby.lineBox }));
+  els.push(textLine(`${id}_name`, p.name, { size: P.name.size, color: P.name.color, bold: true }, { x: nx, cy: p.ruby ? P.name.cy : P.name.cyAlone, w, lineBox: P.name.lineBox }));
+  els.push(...layoutBody(id, undefined, p.bullets, { dx: x - T.body.left, top: P.bulletsTop }).elements);
   return els;
 }
 
