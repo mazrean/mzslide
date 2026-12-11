@@ -2,7 +2,16 @@
 
 mazrean の登壇スライドを、本人のアウトラインから生成し、手直しして、そのまま発表するツール。仕様は [docs/SPEC.md](docs/SPEC.md)。判断の記録は [docs/DECISIONS.md](docs/DECISIONS.md)。
 
-## セットアップ
+## npx で使う
+
+```sh
+npx -p mzslide playwright install chromium   # 初回だけ（PNG 化に使う）
+npx mzslide gui path/to/talk-dir
+```
+
+Node.js 22 以上が要る。コマンドは下の「使い方」と同じ（`pnpm mzslide` を `npx mzslide` に読み替える）。
+
+## セットアップ（開発）
 
 ```sh
 pnpm install
@@ -76,7 +85,7 @@ GUI からも取り込める（プロパティタブ → アイコン）:
 ## Claude Code から使う（MCP）
 
 ```sh
-claude mcp add mzslide -- /path/to/mzslide/node_modules/.bin/tsx /path/to/mzslide/src/cli/index.ts mcp /path/to/talk-dir
+claude mcp add mzslide -- npx -y mzslide mcp /path/to/talk-dir
 ```
 
 `get_outline`・`upsert_slide`・`render_slide`・`search_icons`・`sync_outline` などのツールが使える（GUI・generate と同じもの）。
@@ -114,3 +123,7 @@ promo:
 ```
 
 ラベル（`問い` `主張` `説明` `例` `比較` `手順` `問題` `解決` `手応え` `画面` `まとめ`）でスライドの型が決まる。ラベルなしは `説明`。
+
+## 公開する
+
+`v1.2.3` の形の tag を push すると、GitHub Actions がその番号で npm に公開する（`.github/workflows/publish.yml`）。

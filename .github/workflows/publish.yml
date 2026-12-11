@@ -1,0 +1,34 @@
+name: Publish to npm
+
+# v1.2.3 のような tag を push すると、その番号で npm に公開する（package.json の version は使わない）
+on:
+  push:
+    tags: ["v*.*.*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm の認証（Trusted Publishing）。トークンの secret は要らない
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.6.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24 # Trusted Publishing には npm 11.5.1 以上が要る
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+      # v1.2.3-beta.1 のような試作版は latest にしない。ビルドは prepack で走る
+      - run: |
+          tag=latest
+          case "$GITHUB_REF_NAME" in *-*) tag=next ;; esac
+          npm publish --tag "$tag"
