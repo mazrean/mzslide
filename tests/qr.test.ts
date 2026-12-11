@@ -49,11 +49,11 @@ describe("連絡先の QR", () => {
     for (const s of slides) {
       if (s.type === "profile") continue;
       for (const e of flatten(s.elements)) {
-        if (e.kind === "line" || /_(qr|qrcard)$/.test(e.id)) continue;
+        if (e.kind === "line" || /_(qr\w*|handle)$/.test(e.id)) continue;
         // 1 行の文字は、箱ではなく見積もった幅で見る（箱は右端まである）
         const centered = e.kind === "text" && e.paragraphs[0]!.align !== "left";
         const w = e.kind === "text" && !centered ? estimateWidth(e.paragraphs[0]!.runs.map((r) => r.text).join(""), e.paragraphs[0]!.runs[0]!.size) : e.w;
-        const hit = e.x < c.x + c.w && e.x + w > c.x && e.y < c.y + c.w && e.y + e.h > c.y;
+        const hit = e.x < c.x + c.w && e.x + w > c.x && e.y < c.y + c.w + c.band && e.y + e.h > c.y;
         expect(hit, e.id).toBe(false);
       }
     }

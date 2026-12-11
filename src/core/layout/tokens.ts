@@ -123,45 +123,48 @@ export const agenda = {
 } as const;
 
 /**
- * 自己紹介。左に大きな円いアバター（主役）、右に名前・ハンドル名と小さめの QR、その下に箇条書き。
+ * 自己紹介。左に大きな円いアバター（主役）、右に名前と QR の札（qr と同じ作り）、その下に箇条書き。
  * 左右とも、全体を縦の中央に置く
  */
 export const profile = {
   /** アバター: 縁（ring）の円の中に、円く切り抜いて置く */
-  avatar: { x: 50, y: 77, w: 250, ring: 6 },
+  avatar: { x: 50, y: 77, w: 250, ring: 6, stroke: 1.5, fill: "white" as ColorName, border: "navy" as ColorName },
   /** 右の段の左端。アバターがなければ本文の左端 */
   x: 328,
-  /** QR のカード。名前の右。pad は白い余白（QR の読み取りに要る） */
-  card: { x: 582, y: 66, w: 108, pad: 11, radius: 11 },
-  /** 名前と QR の間隔 */
+  /** QR の札。名前の右 */
+  card: { x: 582, y: 62, w: 108, pad: 11, radius: 11, border: 2, band: 22, size: 15 },
+  /** 名前と札の間隔 */
   gap: 12,
-  ruby: { cy: 78, size: 16, lineBox: 22, color: "text" as ColorName },
-  /** 名前の中心。ルビがなければ cyAlone */
-  name: { cy: 112, cyAlone: 98, size: 46, lineBox: 56, color: "navy" as ColorName },
-  /** ハンドル名。下端を QR のカードとそろえる */
-  pill: { y: 144, h: 30, padX: 14, size: 16, fill: "navy" as ColorName, color: "white" as ColorName },
-  bulletsTop: 200,
+  ruby: { cy: 100, size: 16, lineBox: 22, color: "text" as ColorName },
+  /** 名前の中心。ルビがなければ札と中央をそろえる（cyAlone） */
+  name: { cy: 136, cyAlone: 127, size: 46, lineBox: 56, color: "navy" as ColorName },
+  bulletsTop: 206,
 } as const;
 
-/** 自己紹介以外の全スライドの右上に置く、連絡先（X）の QR */
+/**
+ * 連絡先（X）の QR の札。自己紹介以外の全スライドの右上に置く。
+ * 紺の札 1 枚に、QR（白地、真ん中にロゴ）とアカウント名（下の帯）を収めて、ひとまとまりに見せる
+ */
 export const qr = {
-  /** カードの幅は、スライドの約 11%（参考資料と同じくらい）。pad は白い余白で、QR のセル 3 つ以上 */
-  card: { x: 632, y: 8, w: 78, pad: 8, radius: 9 },
-  stroke: 1.5,
+  /** w は札の幅（スライドの約 11%）。pad は札の端から QR まで、border は紺の縁、band は帯の高さ、size はアカウント名の文字 */
+  card: { x: 632, y: 6, w: 78, pad: 8, radius: 8, border: 1.5, band: 16, size: 11 },
   fill: "white" as ColorName,
   color: "navy" as ColorName,
-  /** ハンドル名: カードの左、見出しの上の余白に右寄せ */
-  handle: { gap: 8, cy: 11.5, size: 11, lineBox: 14, color: "text" as ColorName },
-  /** カードと本文などとの間隔 */
+  handleColor: "white" as ColorName,
+  /** 紺のスライドで、札の輪郭を見せる線 */
+  outline: { color: "white" as ColorName, width: 1 },
+  /** 真ん中のロゴ（X のアプリのアイコンと同じ、濃い四角に白い X）: 白地・四角・ロゴの大きさ（QR の幅に対する比） */
+  logo: { bg: 0.24, tile: 0.22, size: 0.145, radiusRatio: 0.22 },
+  /** 帯のロゴ: 大きさと、アカウント名との間隔（文字サイズ比） */
+  bandLogo: { size: 0.9, gap: 0.25 },
+  /** 帯の左右の余白（札の端から）。アカウント名が長ければ、収まる大きさまで縮める */
+  bandPadX: 4,
+  /** 札と本文などとの間隔 */
   gap: 6,
   /** PNG にするときの、QR のセル 1 つの大きさ（px） */
   cellPx: 20,
-  /** アイコン（X のロゴ）の、文字サイズに対する大きさと、文字との間隔 */
-  icon: { size: 0.95, gap: 0.35 },
-  /** 文字幅の見積もりの余裕（本文が QR に届くかの判定と、ハンドル名の箱） */
+  /** 文字幅の見積もりの余裕（本文が QR に届くかの判定と、アカウント名） */
   textSlack: 1.08,
-  /** ハンドル名の見積もりの補正（@ と英数字だけの実測）。ラベルの左右の余白をそろえる */
-  handleSlack: 1.04,
 } as const;
 
 export const diagram = {
