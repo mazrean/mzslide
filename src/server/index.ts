@@ -1,5 +1,6 @@
 // GUI のサーバ（Hono）。127.0.0.1 だけで待ち受ける。Deck の変更はすべてここを通し、zod と lint で検査してから保存する。
-import { existsSync, watch, type FSWatcher } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, type FSWatcher, readFileSync, statSync, watch } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +21,7 @@ import { ensureDeckIcons, ensureIcon, iconFile, importLocalIcon, maxImportBytes,
 import { outlineIndex, OutlineError, parseOutline } from "../core/outline/parse.js";
 import { Deck, Slide } from "../core/schema/deck.js";
 import type { SourceAccess } from "../agent/source.js";
+import { deckHtml } from "../render/html/index.js";
 import { openRenderer, type Renderer } from "../render/png/index.js";
 import { emojiFontFile, fontFile, previewHtml } from "./preview.js";
 import { presentHtml } from "./present.js";
@@ -52,7 +54,8 @@ export class AppState {
   private undoStack: Snapshot[] = [];
   private redoStack: Snapshot[] = [];
   private listeners = new Set<(e: Event) => void>();
-  private thumbs = new Map<string, { version: number; png: Buffer }>();
+  private thumbs = new Map<string, { key: string; png: Promise<Buffer> }>();
+  private layouting?: ReturnType<DeckSession["layout"]>;
 
   constructor(
     readonly session: DeckSession,
@@ -135,13 +138,27 @@ export class AppState {
     return this.redoStack.length > 0;
   }
 
+  /** 絵が変わったスライドだけ描き直す（更新のたびに全部描くと、ブラウザの同時接続を塞ぎ、プレビューの画像が遅れる） */
   async thumb(slideId: string): Promise<Buffer> {
+    // サムネイルは一度に全部要求されるので、レイアウトは共有する
+    const { ir } = await (this.layouting ??= this.session.layout().finally(() => (this.layouting = undefined)));
+    const sub = { ...ir, slides: ir.slides.filter((x) => x.slideId === slideId) };
+    // 部品の中身は HTML に含まれる。画像はパスだけなので、更新時刻も見る
+    const times: number[] = [];
+    const html = deckHtml(sub, {
+      fontCss: [],
+      imageUrl: (src) => {
+        if (!src.startsWith("data:")) times.push(statSync(src, { throwIfNoEntry: false })?.mtimeMs ?? 0);
+        return src;
+      },
+    });
+    const key = createHash("sha1").update(JSON.stringify([html, times])).digest("hex");
     const c = this.thumbs.get(slideId);
-    if (c && c.version === this.version) return c.png;
-    const { ir } = await this.session.layout();
-    const { pngs } = await this.renderer.render(ir, [slideId], { scale: 0.5 });
-    const png = pngs[pngs.length - 1]?.png ?? Buffer.alloc(0);
-    this.thumbs.set(slideId, { version: this.version, png });
+    if (c?.key === key) return c.png;
+    const png = this.renderer.render(ir, [slideId], { scale: 0.5 }).then(({ pngs }) => pngs.at(-1)?.png ?? Buffer.alloc(0));
+    const entry = { key, png };
+    this.thumbs.set(slideId, entry);
+    png.catch(() => this.thumbs.get(slideId) === entry && this.thumbs.delete(slideId));
     return png;
   }
 
@@ -166,6 +183,18 @@ export class HttpError extends Error {
   ) {
     super(message);
   }
+}
+
+/** プレビューの画像の URL。アイコン・記号は小さいので埋め込む（ほかの通信が混んでいても、文字と同時に出るように） */
+function previewAsset(src: string): string {
+  if (src.endsWith(".png") && path.resolve(src).startsWith(path.resolve(iconsDir()) + path.sep)) {
+    try {
+      return `data:image/png;base64,${readFileSync(src).toString("base64")}`;
+    } catch {
+      // 消えていたら、下の URL（404）にする
+    }
+  }
+  return `/api/asset?p=${encodeURIComponent(src)}`;
 }
 
 export function createApp(state: AppState, opts: { webDist?: string; /** テスト用に差し替える */ merge?: (s: DeckSession, ids: string[]) => Promise<unknown> } = {}) {
@@ -408,7 +437,7 @@ export function createApp(state: AppState, opts: { webDist?: string; /** テス�
   app.get("/api/preview/:id", async (c) => {
     const x = slideOr404(c.req.param("id"));
     const { ir } = await s.layout();
-    return c.html(previewHtml(ir, x.id, (src) => `/api/asset?p=${encodeURIComponent(src)}`));
+    return c.html(previewHtml(ir, x.id, previewAsset));
   });
 
   app.get("/api/thumb/:id", async (c) => {
