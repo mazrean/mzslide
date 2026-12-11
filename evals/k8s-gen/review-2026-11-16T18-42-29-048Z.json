@@ -1,0 +1,368 @@
+{
+  "dir": "fixtures/k8s/out/gen",
+  "model": "haiku",
+  "judgeModel": "sonnet",
+  "summary": {
+    "total": 14,
+    "passed": 14,
+    "rate": 1,
+    "costUsd": 0.1104594
+  },
+  "verdicts": [
+    {
+      "slideId": "s_8bd8d0be",
+      "outlineRef": "p.i0",
+      "metrics": {
+        "chars": 48,
+        "emphasis": 2,
+        "elements": 2
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"Kubernetesは、コンテナを複数のマシンにまたがってクラスタ化して管理するツールである。\", \"firstLook\": \"左上の大きな見出し「kubernetesとは」\", \"needsReading\": [\"サブタイトル「コンテナをクラスタ化して管理するツール」の『クラスタ化』の意味\", \"「マシンを跨いだコンテナ管理」の具体的な意味\", \"「Control Plane・Worker Node」という構成要素の名称と役割\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"受け取った主張「コンテナを複数マシンにまたがってクラスタ化して管理するツール」は、意図した主張「コンテナをクラスタ化して管理するツール」と中身で一致している。『クラスタ化』の詳細や Control Plane・Worker Node の役割は補足であり、主張の理解には必須ではない。\"}"
+      },
+      "costUsd": 0.0082146,
+      "viewer": {
+        "claim": "Kubernetesは、コンテナを複数のマシンにまたがってクラスタ化して管理するツールである。",
+        "firstLook": "左上の大きな見出し「kubernetesとは」",
+        "needsReading": [
+          "サブタイトル「コンテナをクラスタ化して管理するツール」の『クラスタ化』の意味",
+          "「マシンを跨いだコンテナ管理」の具体的な意味",
+          "「Control Plane・Worker Node」という構成要素の名称と役割"
+        ]
+      },
+      "pass": true,
+      "reason": "受け取った主張「コンテナを複数マシンにまたがってクラスタ化して管理するツール」は、意図した主張「コンテナをクラスタ化して管理するツール」と中身で一致している。『クラスタ化』の詳細や Control Plane・Worker Node の役割は補足であり、主張の理解には必須ではない。"
+    },
+    {
+      "slideId": "s_2f1f7ccc",
+      "outlineRef": "p.i1",
+      "metrics": {
+        "chars": 29,
+        "emphasis": 2,
+        "elements": 1
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"複数のコンポーネントが連携して動作する仕組みがあるが、手動でのクラスタ構築は手間だ。\", \"firstLook\": \"左上の大きな紺色の見出し「コンポーネントの連携」\", \"needsReading\": [\"「手動でのクラスタ構築は手間」の箇条書き\", \"中央の「コンポーネント」3つと矢印による連携の流れ\", \"紫とオレンジの枠色の違い（意味は見ただけでは分からない）\", \"「クラスタ」が何を指すか\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"聴衆は「複数のコンポーネントが連携して動作する」という意図した主張を受け取れている。補足の「手動構築は手間」まで含めて受け取られているが、これは不合格の理由にならない。\"}"
+      },
+      "costUsd": 0.0074869,
+      "viewer": {
+        "claim": "複数のコンポーネントが連携して動作する仕組みがあるが、手動でのクラスタ構築は手間だ。",
+        "firstLook": "左上の大きな紺色の見出し「コンポーネントの連携」",
+        "needsReading": [
+          "「手動でのクラスタ構築は手間」の箇条書き",
+          "中央の「コンポーネント」3つと矢印による連携の流れ",
+          "紫とオレンジの枠色の違い（意味は見ただけでは分からない）",
+          "「クラスタ」が何を指すか"
+        ]
+      },
+      "pass": true,
+      "reason": "聴衆は「複数のコンポーネントが連携して動作する」という意図した主張を受け取れている。補足の「手動構築は手間」まで含めて受け取られているが、これは不合格の理由にならない。"
+    },
+    {
+      "slideId": "s_7f674916",
+      "outlineRef": "p.i2",
+      "metrics": {
+        "chars": 40,
+        "emphasis": 3,
+        "elements": 2
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"mazrean/kanataは、macでk8sクラスタを自動構築するもので、Apple Containerを使い、起動したコンテナ分のリソースだけを使う。\", \"firstLook\": \"左上の大きなタイトル「mazrean/kanata」\", \"needsReading\": [\"「Apple Container」が何を指すか\", \"「起動コンテナ分のリソースのみ使用」が何を意味するか\", \"「k8s」の略称\", \"「mac」と「k8sクラスタ」が太字になっている理由\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"受け取った主張は「macでk8sクラスタを自動構築するツール」という意図と中身で一致している。Apple Containerやリソース使用の補足まで含めて受け取られているが、不合格の対象ではない。「Apple Container」などが分かりにくい点も補足の細部であり、主張の理解には影響しない。\"}"
+      },
+      "costUsd": 0.0080902,
+      "viewer": {
+        "claim": "mazrean/kanataは、macでk8sクラスタを自動構築するもので、Apple Containerを使い、起動したコンテナ分のリソースだけを使う。",
+        "firstLook": "左上の大きなタイトル「mazrean/kanata」",
+        "needsReading": [
+          "「Apple Container」が何を指すか",
+          "「起動コンテナ分のリソースのみ使用」が何を意味するか",
+          "「k8s」の略称",
+          "「mac」と「k8sクラスタ」が太字になっている理由"
+        ]
+      },
+      "pass": true,
+      "reason": "受け取った主張は「macでk8sクラスタを自動構築するツール」という意図と中身で一致している。Apple Containerやリソース使用の補足まで含めて受け取られているが、不合格の対象ではない。「Apple Container」などが分かりにくい点も補足の細部であり、主張の理解には影響しない。"
+    },
+    {
+      "slideId": "s_13e5a1ab",
+      "outlineRef": "p.i3",
+      "metrics": {
+        "chars": 18,
+        "emphasis": 1,
+        "elements": 0
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"今日のテーマはk8sクラスタ構築入門ではなく、kubelet自作入門である。\", \"firstLook\": \"中央の濃紺の塗りつぶしボックス「◯ kubelet自作入門」\", \"needsReading\": [\"「kubelet」が何を指すか（スライド上に説明がない）\", \"「自作」が何を作るという意味か（サブタイトルを読んで判断する必要がある）\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"受け取った主張は「クラスタ構築ではなくkubelet自作入門」で、意図した主張と中身が一致している。視線も中央の強調ボックス「kubelet自作入門」に向かっており、対比も伝わっている。「kubelet」の説明がないことは、主張の理解を妨げる読み込み必須の要素とまでは言えない。\"}"
+      },
+      "costUsd": 0.0080439,
+      "viewer": {
+        "claim": "今日のテーマはk8sクラスタ構築入門ではなく、kubelet自作入門である。",
+        "firstLook": "中央の濃紺の塗りつぶしボックス「◯ kubelet自作入門」",
+        "needsReading": [
+          "「kubelet」が何を指すか（スライド上に説明がない）",
+          "「自作」が何を作るという意味か（サブタイトルを読んで判断する必要がある）"
+        ]
+      },
+      "pass": true,
+      "reason": "受け取った主張は「クラスタ構築ではなくkubelet自作入門」で、意図した主張と中身が一致している。視線も中央の強調ボックス「kubelet自作入門」に向かっており、対比も伝わっている。「kubelet」の説明がないことは、主張の理解を妨げる読み込み必須の要素とまでは言えない。"
+    },
+    {
+      "slideId": "s_9399e47f",
+      "outlineRef": "p.i4",
+      "metrics": {
+        "chars": 44,
+        "emphasis": 3,
+        "elements": 2
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"kanataの仕組みは、kubeletを自作の代替物に置き換えるものである。\", \"firstLook\": \"左上の大きな「kanataの仕組み」のタイトル\", \"needsReading\": [\"「自作」の太字が示す、代替物を自作するという点\", \"「virtual-kubelet」の太字の用語（スライド内に説明がない）\", \"kubeletの役割「コンテナ構築の担当」の説明\", \"「kanata」が何を指すか（スライド上に説明がない）\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"聴衆が受け取った主張「kubeletを自作の代替物に置き換える」は意図した主張と一致している。virtual-kubeletの用語やkanataの定義は補足であり、主張の理解には必須ではない。\"}"
+      },
+      "costUsd": 0.007562,
+      "viewer": {
+        "claim": "kanataの仕組みは、kubeletを自作の代替物に置き換えるものである。",
+        "firstLook": "左上の大きな「kanataの仕組み」のタイトル",
+        "needsReading": [
+          "「自作」の太字が示す、代替物を自作するという点",
+          "「virtual-kubelet」の太字の用語（スライド内に説明がない）",
+          "kubeletの役割「コンテナ構築の担当」の説明",
+          "「kanata」が何を指すか（スライド上に説明がない）"
+        ]
+      },
+      "pass": true,
+      "reason": "聴衆が受け取った主張「kubeletを自作の代替物に置き換える」は意図した主張と一致している。virtual-kubeletの用語やkanataの定義は補足であり、主張の理解には必須ではない。"
+    },
+    {
+      "slideId": "s_4c9b6889",
+      "outlineRef": "c0.i0",
+      "metrics": {
+        "chars": 41,
+        "emphasis": 3,
+        "elements": 2
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"kubeletの開発には Control Plane が必要で、少なくとも4コンポーネントは必須、できればローカルに用意したい。\", \"firstLook\": \"大きく表示されたタイトル「kubeletの接続先」と、その下の「開発にはControl Planeが必要」の太字部分\", \"needsReading\": [\"「4コンポーネント」の具体的な中身（スライドには列挙されていない）\", \"「ローカル」が何を指すか（ローカル環境に用意したいという意味だと文脈から読む必要がある）\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"聴衆は「開発には Control Plane が必要」という意図した主張をそのまま受け取れている。「4コンポーネントの中身」や「ローカル」の読み取りは補足の細部で、主張の理解には影響しない。\"}"
+      },
+      "costUsd": 0.0074965,
+      "viewer": {
+        "claim": "kubeletの開発には Control Plane が必要で、少なくとも4コンポーネントは必須、できればローカルに用意したい。",
+        "firstLook": "大きく表示されたタイトル「kubeletの接続先」と、その下の「開発にはControl Planeが必要」の太字部分",
+        "needsReading": [
+          "「4コンポーネント」の具体的な中身（スライドには列挙されていない）",
+          "「ローカル」が何を指すか（ローカル環境に用意したいという意味だと文脈から読む必要がある）"
+        ]
+      },
+      "pass": true,
+      "reason": "聴衆は「開発には Control Plane が必要」という意図した主張をそのまま受け取れている。「4コンポーネントの中身」や「ローカル」の読み取りは補足の細部で、主張の理解には影響しない。"
+    },
+    {
+      "slideId": "s_9d4fe0d9",
+      "outlineRef": "c0.i1",
+      "metrics": {
+        "chars": 45,
+        "emphasis": 2,
+        "elements": 2
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"開発用クラスタは既存のクラスタ構築ツールに頼るのが手軽で、kanataの初期開発ではkindを使い、kanataを使ってもよい\", \"firstLook\": \"左上の大きなタイトル「開発用クラスタの用意」\", \"needsReading\": [\"「既存のクラスタ構築ツール」の具体例\", \"「kind」が何のツールか\", \"「kanata」が何を指すか\", \"「当然kanataを使ってもよい」の「当然」が何を意味するか\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"受け取った主張「開発用クラスタは既存のクラスタ構築ツールに頼るのが手軽」は意図した主張と中身で一致している。kind や kanata の詳細が読まないと分からないのは補足の部分であり、主張の理解には影響しない。\"}"
+      },
+      "costUsd": 0.0078445,
+      "viewer": {
+        "claim": "開発用クラスタは既存のクラスタ構築ツールに頼るのが手軽で、kanataの初期開発ではkindを使い、kanataを使ってもよい",
+        "firstLook": "左上の大きなタイトル「開発用クラスタの用意」",
+        "needsReading": [
+          "「既存のクラスタ構築ツール」の具体例",
+          "「kind」が何のツールか",
+          "「kanata」が何を指すか",
+          "「当然kanataを使ってもよい」の「当然」が何を意味するか"
+        ]
+      },
+      "pass": true,
+      "reason": "受け取った主張「開発用クラスタは既存のクラスタ構築ツールに頼るのが手軽」は意図した主張と中身で一致している。kind や kanata の詳細が読まないと分からないのは補足の部分であり、主張の理解には影響しない。"
+    },
+    {
+      "slideId": "s_bf0a0904",
+      "outlineRef": "c1.i0",
+      "metrics": {
+        "chars": 46,
+        "emphasis": 3,
+        "elements": 3
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"kubeletは API Server へ HTTP リクエストで通信するのが基本で、REST API と mTLS による認証・暗号化を使う\", \"firstLook\": \"タイトル直下の大きな「HTTPリクエスト」（太字・濃色）\", \"needsReading\": [\"「データ形式はProtoBuf」（小さい字の副項目。文字が小さく視線が向きにくい）\", \"「REST API」「mTLS」の太字強調の意味（見出しだけでは何を強調しているか分かりにくい）\", \"「API Server」「kubelet」が何を指すかの前提知識（スライドだけでは文脈が補足されない）\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"聴衆は「kubeletは API Server へ HTTP リクエストで通信するのが基本」と受け取っており、意図した主張と中身が一致している。REST API や mTLS まで含めて受け取られたのは補足であり不合格要因ではない。ProtoBuf が読まれにくいことも補足の細部なので問題ない。\"}"
+      },
+      "costUsd": 0.0078337,
+      "viewer": {
+        "claim": "kubeletは API Server へ HTTP リクエストで通信するのが基本で、REST API と mTLS による認証・暗号化を使う",
+        "firstLook": "タイトル直下の大きな「HTTPリクエスト」（太字・濃色）",
+        "needsReading": [
+          "「データ形式はProtoBuf」（小さい字の副項目。文字が小さく視線が向きにくい）",
+          "「REST API」「mTLS」の太字強調の意味（見出しだけでは何を強調しているか分かりにくい）",
+          "「API Server」「kubelet」が何を指すかの前提知識（スライドだけでは文脈が補足されない）"
+        ]
+      },
+      "pass": true,
+      "reason": "聴衆は「kubeletは API Server へ HTTP リクエストで通信するのが基本」と受け取っており、意図した主張と中身が一致している。REST API や mTLS まで含めて受け取られたのは補足であり不合格要因ではない。ProtoBuf が読まれにくいことも補足の細部なので問題ない。"
+    },
+    {
+      "slideId": "s_3672ec6f",
+      "outlineRef": "c1.i1",
+      "metrics": {
+        "chars": 48,
+        "emphasis": 3,
+        "elements": 2
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"mTLSではクライアントも証明書を持ち、クライアントが誰かも証明される。また、kubeletにも証明書の設定が必要になる。\", \"firstLook\": \"サブタイトルの太字「クライアントも証明書」\", \"needsReading\": [\"「違い」の比較対象であるTLS側の内容（スライドにはmTLS側しか書かれていない）\", \"「kubelet」が何であるか（用語の説明がない）\", \"kubeletに証明書が必要な理由（記載がない）\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"聴衆が受け取った主張は「mTLSではクライアントも証明書を持つ」で、意図した主張と中身が一致している。視線も太字の「クライアントも証明書」に最初に向いている。TLS側の内容やkubeletの説明が読み取れないのは補足の部分で、主張の理解には影響しないため不合格にしない。\"}"
+      },
+      "costUsd": 0.0082965,
+      "viewer": {
+        "claim": "mTLSではクライアントも証明書を持ち、クライアントが誰かも証明される。また、kubeletにも証明書の設定が必要になる。",
+        "firstLook": "サブタイトルの太字「クライアントも証明書」",
+        "needsReading": [
+          "「違い」の比較対象であるTLS側の内容（スライドにはmTLS側しか書かれていない）",
+          "「kubelet」が何であるか（用語の説明がない）",
+          "kubeletに証明書が必要な理由（記載がない）"
+        ]
+      },
+      "pass": true,
+      "reason": "聴衆が受け取った主張は「mTLSではクライアントも証明書を持つ」で、意図した主張と中身が一致している。視線も太字の「クライアントも証明書」に最初に向いている。TLS側の内容やkubeletの説明が読み取れないのは補足の部分で、主張の理解には影響しないため不合格にしない。"
+    },
+    {
+      "slideId": "s_a760df27",
+      "outlineRef": "c2.i0",
+      "metrics": {
+        "chars": 37,
+        "emphasis": 1,
+        "elements": 3
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"Pod作成までは3つの通信（Node登録、Pod割り当て監視、Podステータス更新）で進む。\", \"firstLook\": \"左上の大きな濃紺のタイトル「Pod作成までの通信フロー」\", \"needsReading\": [\"矢印が示す順序（上から下へ進むこと）\", \"「3つの通信」という数の意味（小見出しの太字でしか示されていない）\", \"Node登録の「(起動時)」という条件\", \"各ボックスの通信元と通信先（コンポーネント名が見えない）\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"聴衆は「Pod作成までは3つの通信（Node登録、Pod割り当て監視、Podステータス更新）で進む」と受け取っており、意図した主張「3つの通信でPod作成まで進む」と中身が一致している。順序や「起動時」の条件、通信元・先が読み取れないのは補足の細部であり、主張の理解には影響しない。\"}"
+      },
+      "costUsd": 0.0082265,
+      "viewer": {
+        "claim": "Pod作成までは3つの通信（Node登録、Pod割り当て監視、Podステータス更新）で進む。",
+        "firstLook": "左上の大きな濃紺のタイトル「Pod作成までの通信フロー」",
+        "needsReading": [
+          "矢印が示す順序（上から下へ進むこと）",
+          "「3つの通信」という数の意味（小見出しの太字でしか示されていない）",
+          "Node登録の「(起動時)」という条件",
+          "各ボックスの通信元と通信先（コンポーネント名が見えない）"
+        ]
+      },
+      "pass": true,
+      "reason": "聴衆は「Pod作成までは3つの通信（Node登録、Pod割り当て監視、Podステータス更新）で進む」と受け取っており、意図した主張「3つの通信でPod作成まで進む」と中身が一致している。順序や「起動時」の条件、通信元・先が読み取れないのは補足の細部であり、主張の理解には影響しない。"
+    },
+    {
+      "slideId": "s_af1ad33a",
+      "outlineRef": "c2.i1",
+      "metrics": {
+        "chars": 27,
+        "emphasis": 3,
+        "elements": 1
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"Worker Nodeは起動時にkubeletがAPI Serverへ登録され、登録後にPodが割り当て可能になる。\", \"firstLook\": \"左上の大きなタイトル「Node登録(起動時)」\", \"needsReading\": [\"「POST /api/v1/nodes」(小さい文字で、HTTPメソッドとエンドポイントだと読み取る必要がある)\", \"箇条書き「登録後、Podが割り当て可能に」\", \"サブタイトル「Worker Nodeをクラスタに登録」\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"聴衆は「Worker Nodeがクラスタ(API Server)に登録され、その後Podが割り当て可能になる」と受け取っており、意図した主張「Worker Nodeをクラスタに登録」と中身で一致している。細部のAPIエンドポイントが読み取れなくても主張の理解には影響しない。\"}"
+      },
+      "costUsd": 0.0079252,
+      "viewer": {
+        "claim": "Worker Nodeは起動時にkubeletがAPI Serverへ登録され、登録後にPodが割り当て可能になる。",
+        "firstLook": "左上の大きなタイトル「Node登録(起動時)」",
+        "needsReading": [
+          "「POST /api/v1/nodes」(小さい文字で、HTTPメソッドとエンドポイントだと読み取る必要がある)",
+          "箇条書き「登録後、Podが割り当て可能に」",
+          "サブタイトル「Worker Nodeをクラスタに登録」"
+        ]
+      },
+      "pass": true,
+      "reason": "聴衆は「Worker Nodeがクラスタ(API Server)に登録され、その後Podが割り当て可能になる」と受け取っており、意図した主張「Worker Nodeをクラスタに登録」と中身で一致している。細部のAPIエンドポイントが読み取れなくても主張の理解には影響しない。"
+    },
+    {
+      "slideId": "s_28217567",
+      "outlineRef": "c2.i2",
+      "metrics": {
+        "chars": 39,
+        "emphasis": 3,
+        "elements": 3
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"Pod割り当ては、HTTP/2 streamingでGET /api/v1/podsを受信して監視し、通知が来たらPodを構築する。\", \"firstLook\": \"左上の大見出し「Pod割り当て監視」\", \"needsReading\": [\"GET /api/v1/pods（小さな灰色の子項目）\", \"通知が来たらPodを構築（灰色の本文）\", \"Podの割り当てを監視（サブタイトル）\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"聴衆は「Podの割り当てを監視する」という主張を正しく受け取っており、意図と一致している。補足（HTTP/2 streaming、通知でPod構築）まで含めて理解されているが、これは不合格の理由にならない。\"}"
+      },
+      "costUsd": 0.0074672,
+      "viewer": {
+        "claim": "Pod割り当ては、HTTP/2 streamingでGET /api/v1/podsを受信して監視し、通知が来たらPodを構築する。",
+        "firstLook": "左上の大見出し「Pod割り当て監視」",
+        "needsReading": [
+          "GET /api/v1/pods（小さな灰色の子項目）",
+          "通知が来たらPodを構築（灰色の本文）",
+          "Podの割り当てを監視（サブタイトル）"
+        ]
+      },
+      "pass": true,
+      "reason": "聴衆は「Podの割り当てを監視する」という主張を正しく受け取っており、意図と一致している。補足（HTTP/2 streaming、通知でPod構築）まで含めて理解されているが、これは不合格の理由にならない。"
+    },
+    {
+      "slideId": "s_469a0ee7",
+      "outlineRef": "c2.i3",
+      "metrics": {
+        "chars": 16,
+        "emphasis": 2,
+        "elements": 0
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"Podの状態変更は、API Serverの /status エンドポイントへ PATCH リクエストを送って通知する\", \"firstLook\": \"左上の赤枠で囲まれた「PATCH」\", \"needsReading\": [\"タイトルと副題の「Podの状態変更をAPI Serverに通知」\", \"パス中の <ns> と <name> がプレースホルダーであること\", \"オレンジ枠の「/status」がサブリソースを指すこと\", \"「/api/v1/namespaces/…」という URL の構成\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"受け取った主張は「Podの状態変更を /status への PATCH で API Server に通知する」で、意図した主張（Podの状態変更をAPI Serverに通知）と中身が一致している。PATCH と /status は補足の細部だが主張と矛盾せず、プレースホルダーや URL 構成が読めなくても主張の理解には影響しない。\"}"
+      },
+      "costUsd": 0.007932,
+      "viewer": {
+        "claim": "Podの状態変更は、API Serverの /status エンドポイントへ PATCH リクエストを送って通知する",
+        "firstLook": "左上の赤枠で囲まれた「PATCH」",
+        "needsReading": [
+          "タイトルと副題の「Podの状態変更をAPI Serverに通知」",
+          "パス中の <ns> と <name> がプレースホルダーであること",
+          "オレンジ枠の「/status」がサブリソースを指すこと",
+          "「/api/v1/namespaces/…」という URL の構成"
+        ]
+      },
+      "pass": true,
+      "reason": "受け取った主張は「Podの状態変更を /status への PATCH で API Server に通知する」で、意図した主張（Podの状態変更をAPI Serverに通知）と中身が一致している。PATCH と /status は補足の細部だが主張と矛盾せず、プレースホルダーや URL 構成が読めなくても主張の理解には影響しない。"
+    },
+    {
+      "slideId": "s_5af6083e",
+      "outlineRef": "c3",
+      "metrics": {
+        "chars": 45,
+        "emphasis": 4,
+        "elements": 3
+      },
+      "raw": {
+        "viewer": "{\"claim\": \"kubeletを自作する要点は、開発用クラスタは既存ツールで手軽に用意でき、API ServerとはmTLSのHTTPで通信し、3つの通信でPod作成まで進むことだ。\", \"firstLook\": \"左上のタイトル「kubelet自作の要点」\", \"needsReading\": [\"「既存ツール」が何を指すか\", \"「mTLS」「HTTP」の意味\", \"「3つの通信」の内訳\", \"「Pod作成まで進む」の具体的な流れ\"]}",
+        "judge": "{\"pass\": true, \"reason\": \"受け取った主張が、既存ツールで開発用クラスタを用意する・API ServerとmTLSのHTTPで通信する・3つの通信でPod作成まで進む、という意図した3点とほぼ一致している。「既存ツール」の具体名や3つの通信の内訳は補足の細部であり、主張の理解には影響しない。\"}"
+      },
+      "costUsd": 0.0080397,
+      "viewer": {
+        "claim": "kubeletを自作する要点は、開発用クラスタは既存ツールで手軽に用意でき、API ServerとはmTLSのHTTPで通信し、3つの通信でPod作成まで進むことだ。",
+        "firstLook": "左上のタイトル「kubelet自作の要点」",
+        "needsReading": [
+          "「既存ツール」が何を指すか",
+          "「mTLS」「HTTP」の意味",
+          "「3つの通信」の内訳",
+          "「Pod作成まで進む」の具体的な流れ"
+        ]
+      },
+      "pass": true,
+      "reason": "受け取った主張が、既存ツールで開発用クラスタを用意する・API ServerとmTLSのHTTPで通信する・3つの通信でPod作成まで進む、という意図した3点とほぼ一致している。「既存ツール」の具体名や3つの通信の内訳は補足の細部であり、主張の理解には影響しない。"
+    }
+  ]
+}

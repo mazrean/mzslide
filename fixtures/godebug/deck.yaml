@@ -1,0 +1,201 @@
+# Go 1.27からのGODEBUG（https://speakerdeck.com/mazrean/go127party）の再現用 Deck。
+# 文言は元の .pptx から取った。元資料にあってスキーマにない要素（脚注 [n]、表）は省いている（docs/DECISIONS.md）。
+meta:
+  title: Go 1.27からのGODEBUG
+  event: Go 1.27 リリースパーティ
+  author: "@mazrean"
+  profile: ./profile.yaml
+  chapters: [ GODEBUGとは, GODEBUG削除ポリシー策定, これからの注意点, まとめ ]
+slides:
+  - { id: s01, type: title, outlineRef: meta }
+  - { id: s02, type: profile, outlineRef: meta }
+  - id: s03
+    type: inverse
+    outlineRef: "p.i0"
+    lines: [ "GODEBUG知っている✋" ]
+  - id: s04
+    type: inverse
+    outlineRef: "p.i1"
+    lines: [ "1.27でGODEBUGフラグが", "いくつか消えるのに気が付いた✋" ]
+  - { id: s05, type: agenda, outlineRef: "c0", current: 1 }
+  - id: s06
+    type: content
+    outlineRef: "c0.i0"
+    title: Go 1の後方互換性
+    transition: まず前提として
+    notes: |-
+      （fixture 用のテストノート。元資料のノートは空）
+      Go 1 の互換性保証の話。コンパイルが通り、正しく動く。ただし例外がある
+    lead: ソースコードレベルの後方互換性を保障
+    bullets:
+      - "新バージョンでも**コンパイル**が**通る**"
+      - "正しく**実行**できる"
+      - text: 例外はある
+        children: [ セキュリティ上の問題・コンパイラバグ, 過去にも複数回発生 ]
+  - id: s07
+    type: inverse
+    outlineRef: "c0.i1"
+    lines: [ "Q. バージョン更新で絶対に壊れないか？", "A. 壊れるときは壊れる" ]
+    steps:
+      - {}
+      - reveal: [ "line:2" ]
+  - id: s09
+    type: content
+    outlineRef: "c0.i2"
+    title: Kubernetesの事例
+    lead: "**毎年1つ**程度、**Go起因**の**破壊的変更**が発生"
+    lintOverride: [ L011, L012, L013 ]
+    bullets:
+      - text: "1.17: net.ParseIPで先頭0付きアドレス拒否"
+        children:
+          - 一部の設定が拒否されるようになった
+          - 最終的に1.17以前のコピー実装を使用して対応
+          - 例) 0127.0000.0000.0001 が拒否されるように
+      - text: "1.15: SANsなし証明書CN fallback削除"
+        children: [ リリースノートでユーザーへ警告して対応 ]
+  - id: s10
+    type: content
+    outlineRef: "c0.i3"
+    title: GODEBUGによる後方互換性拡張
+    lead: "1.21 以降、GODEBUGで**挙動を戻せる**ように"
+    lintOverride: [ L012 ]
+    bullets:
+      - text: フラグを設定して切り替え
+        children: [ "環境変数・//go:debug コメント・go.modで設定", "例) GODEBUG=http2client=0" ]
+      - text: "一度入れたフラグは、**最低2年維持**"
+        children: [ 永続含む、2年以上維持する場合もあり ]
+  - { id: s11, type: agenda, outlineRef: "c1", current: 2 }
+  - id: s12
+    type: content
+    outlineRef: "c1.i0"
+    title: 増えていくGODEBUGフラグ
+    lead: "1.26時点、フラグは**53個**にまで増加"
+    bullets:
+      - text: "**Go Team**の**メンテナンス負担**が大きい"
+        children: [ テストで網羅しきれない ]
+      - text: 削除数より追加数の方が多い
+        children: [ 削除自体はされているが少ない ]
+    visual:
+      image: { src: ./assets/godebugs-table.png, alt: internal/godebugs/table.go }
+  - id: s13
+    type: screenshot
+    outlineRef: "c1.i1"
+    image:
+      {
+        src: ./assets/issue-76163.png,
+        alt: "policy for removing GODEBUG flags #76163"
+      }
+  - id: s14
+    type: diagram
+    outlineRef: "c1.i2"
+    title: GODEBUGフラグ削除手順
+    notes: （fixture 用のテストノート）段階表示の各コマに同じノートが入る
+    lead: "**永続** or **削除予定**を導入時点で決める"
+    bullets:
+      - "削除予定なら**削除予定リリース**も設定"
+      - "**1リリース前**に削除予定を必ず宣言"
+    diagram:
+      direction: down
+      nodes:
+        - { id: new, label: 新規フラグ, style: plain, position: { row: 0, col: 0 } }
+        - { id: old, label: 既存フラグ, style: box-gray, position: { row: 0, col: 1 } }
+        - {
+            id: permanent,
+            label: permanent,
+            style: box-green,
+            position: { row: 1, col: 0 }
+          }
+        - {
+            id: slated,
+            label: slated for removal,
+            style: box-purple,
+            position: { row: 1, col: 1 }
+          }
+        - {
+            id: removed,
+            label: removed,
+            style: box-orange,
+            position: { row: 2, col: 1 }
+          }
+      edges:
+        - { from: new, to: permanent }
+        - { from: new, to: slated }
+        - { from: old, to: permanent }
+        - { from: old, to: slated, label: Go issue trackerに記録 }
+        - { from: slated, to: removed }
+        - { from: permanent, to: removed, label: Proposal accept 必須, dashed: true }
+    steps:
+      - {}
+      - highlight:
+          [
+            "edge:new->permanent",
+            "edge:new->slated",
+            "edge:old->permanent",
+            "edge:old->slated"
+          ]
+      - highlight: [ "edge:permanent->removed" ]
+  - id: s19
+    type: content
+    outlineRef: "c1.i3"
+    title: 削除予定GODEBUGフラグのwarn
+    lead: "削除予定フラグは**go vet**で報告する"
+    lintOverride: [ L013 ]
+    bullets:
+      - text: "**go.mod**・**コメント設定**のみが対象"
+        children: [ "**環境変数**で設定しているものは**気づけない**" ]
+      - "まだ削除予定フラグがないため**未実装**"
+  - { id: s20, type: agenda, outlineRef: "c2", current: 3 }
+  - id: s21
+    type: content
+    outlineRef: "c2.i0"
+    title: 1.27時点で考えるべきこと
+    lead: 削除フラグを使用箇所がないことを確認
+    lintOverride: [ L011 ]
+    bullets:
+      - "環境変数で使っていると**起動時panic**"
+      - text: 1.27で削除されるのは以下
+        children:
+          [
+            gotypesalias,
+            tlsunsafeekm,
+            tlsrsakex,
+            tls3des,
+            tls10server,
+            x509keypairleaf,
+            asynctimerchan
+          ]
+  - id: s22
+    type: content
+    outlineRef: "c2.i1"
+    title: 将来的に考えるべきこと
+    lead: GODEBUGフラグは短期かつ最小限で使う
+    bullets:
+      - "使用している**GODEBUGフラグ把握**"
+      - text: "**非permanentフラグ**からの**脱却**"
+        children: [ 4バージョン後、削除可能性あり ]
+      - text: 使わないで良いのがベスト(個人的見解)
+        children: [ 使うならリリースノートは注視する ]
+  - { id: s23, type: agenda, outlineRef: "c3", current: 4 }
+  - id: s24
+    type: summary
+    outlineRef: "c3"
+    lintOverride: [ L013, L012 ]
+    bullets:
+      - "**後方互換性**のため**GODEBUGフラグ**がある"
+      - text: "GODEBUGフラグの**削除ルール**が決まった"
+        children:
+          - 永続のもの以外は導入時に削除予定リリースが設定
+          - 1リリース前までに削除予定であることが宣言
+      - text: "削除されると**最終デフォルト値以外拒否**"
+        children: [ "**コンパイルエラー**・**起動時panic**" ]
+      - text: "**1.27**で**7個**のフラグが**削除**される"
+        children: [ "特に**環境変数**で設定している場合は注意" ]
+  - id: s25
+    type: promo
+    outlineRef: promo.0
+    title: "宣伝2: DeNA.go ~ 1.27 Deep Dive ~"
+    lead: "Go 1.27を**ワイワイ話して**深掘る(Not LT)"
+    bullets:
+      - "Release Note見て**議論・深掘り**をする"
+      - "**明日開催**"
+    url: https://dena.connpass.com/event/381352/

@@ -1,0 +1,451 @@
+# mzslide が管理する Deck（手で編集してもよい）
+meta:
+  title: 型解析で実現する Go の言語内 DSL
+  event: Conference に Go! タイムテーブルの歩き方 for Gophers
+  author: "@mazrean"
+  outlineHash: 7ea99f44
+  chapters:
+    - kessoku の設定
+    - 型による解決
+    - まとめ
+  profile: ../../../godebug/profile.yaml
+slides:
+  - id: title
+    type: title
+    outlineRef: meta
+  - id: profile
+    type: profile
+    outlineRef: meta
+  - id: agenda_1
+    type: agenda
+    outlineRef: c0
+    current: 1
+  - id: s_31d58af5
+    type: content
+    outlineRef: c0.i0
+    title: mazrean/kessoku
+    lead: "**並行処理**で**DI**するツール"
+    bullets:
+      - 初期化は**IO latency**が律速
+      - 並行処理コードを**生成**し高速化
+    notes: まず、題材にする mazrean/kessoku を紹介します。kessoku は、並行処理で DI、つまり依存性の注入をするためのツールです。アプリケーションの初期化は、IO の待ち時間、IO latency が律速になります。そこで kessoku は、並行処理するコードを生成して、初期化を高速化します。
+    variants:
+      - rationale: IO待ちが律速→並行化で高速化、という流れを図で見せる案
+        type: diagram
+        title: mazrean/kessoku
+        lead: "**並行処理**で**DI**するツール"
+        diagram:
+          direction: right
+          nodes:
+            - id: io
+              label: 初期化は{red:IO latency}律速
+              style: box-gray
+            - id: gen
+              label: 並行処理コード生成
+              style: box-navy
+            - id: fast
+              label: 高速化
+              style: fill-navy
+          edges:
+            - from: io
+              to: gen
+            - from: gen
+              to: fast
+          groups: []
+          callouts: []
+    source: 31d58af5
+    review:
+      pass: true
+      perceived: mazrean/kessokuは並行処理でDIを行うツールで、初期化はIO latencyが律速なので、並行処理コードを生成して高速化する。
+      reason: 受け取った主張は「並行処理でDIを行うツール」で、意図した主張（並行処理でDIするツール）と中身が一致している。「DI」の略称が展開されていない点や「IO latencyが律速」の意味は補足の細部であり、主張の理解には支障しない。
+      at: 2026-11-16T18:29:28.639Z
+  - id: s_b53e1a89
+    type: content
+    outlineRef: c0.i1
+    title: Goコードで書く設定
+    lead: 設定を**Goコード**として記述できる
+    bullets:
+      - 関数名などに**補完**が効く
+      - 変数・パッケージ分割も使える
+    transition: そして
+    notes: kessoku の設定は、専用の設定ファイルではなく Go のコードとして書けるようになっています。Go のコードなので、関数名などにエディタの補完が効きます。さらに、普通の Go のコードと同じように、変数に切り出したり、パッケージを分けて書いたりすることもできます。
+    variants:
+      - rationale: 設定→Goコード→得られるもの、という関係を図で見せる案
+        type: diagram
+        title: Goコードで書く設定
+        lead: 設定を**Goコード**として記述できる
+        diagram:
+          direction: right
+          nodes:
+            - id: conf
+              label: kessokuの設定
+              style: box-navy
+            - id: comp
+              label: 関数名の補完
+              style: box-gray
+            - id: split
+              label: 変数・パッケージ分割
+              style: box-gray
+          edges:
+            - from: conf
+              to: comp
+            - from: conf
+              to: split
+          groups: []
+          callouts: []
+    source: b53e1a89
+    review:
+      pass: true
+      perceived: 設定は Go コードとして書けるため、関数名などの補完が効き、変数やパッケージに分けて整理できる。
+      reason: 見出し「Goコードで書く設定」から、設定をGoコードとして書けるという意図した主張がそのまま伝わっている。補完や変数・パッケージ分割は補足で、主張に含めて受け取られても問題ない。ツール名が画面上に明示されていなくても、主張の理解には影響しない。
+      at: 2026-11-16T18:29:24.510Z
+  - id: s_c630b479
+    type: inverse
+    outlineRef: c0.i2
+    lines:
+      - 嬉しい
+    transition: つまり
+    notes: 嬉しいですね。設定を Go コードとして書けるので、関数名に補完が効きますし、変数やパッケージ分割も使えます。書く側としてはとても嬉しい形です。
+    source: c630b479
+    review:
+      pass: true
+      perceived: スライドは「嬉しい」という一語だけを表示している。
+      reason: 意図した主張「嬉しい」と、聴衆が受け取った主張（「嬉しい」の一語）が一致している。読み込まないと分からない要素もない。
+      at: 2026-11-16T18:29:44.394Z
+  - id: s_dd7478a6
+    type: content
+    outlineRef: c0.i3
+    title: Goを設定ファイルにする難しさ
+    lead: "**自由度**が過剰で**解析が困難**"
+    bullets:
+      - text: 変数の追跡
+        children:
+          - ssaなら可能だが実装が大変
+      - text: 想定外の値の使用防止
+        children:
+          - バリデーションに際限がない
+      - text: 構文上正しい書き方を拒むと悪体験
+    transition: でも
+    notes: |-
+      ただ、Goを設定ファイルにすると問題があります。自由度が過剰で、解析が難しいんです。
+      まず変数の追跡です。設定が変数を経由して渡されると、その値を追いかける必要があります。ssa を使えば不可能ではないのですが、実装はかなり大変です。
+      次に、想定外の値の使用を防ぐことです。Goなら何でも書けてしまうので、バリデーションに際限がありません。
+      そして、構文上は正しい書き方なのに、ツール側が受け付けられないとなると、使う人にとっては悪い体験になってしまいます。
+    variants:
+      - rationale: 「過剰な自由度」から 3 つの困難が派生する構造を図で見せる案
+        type: diagram
+        title: Goを設定ファイルにする難しさ
+        lead: "**自由度**が過剰で**解析が困難**"
+        diagram:
+          direction: right
+          nodes:
+            - id: free
+              label: 過剰な自由度
+              style: fill-navy
+            - id: var
+              label: 変数の追跡
+              style: box-gray
+            - id: val
+              label: 想定外の値
+              style: box-gray
+            - id: ux
+              label: 拒むと悪体験
+              style: box-gray
+          edges:
+            - from: free
+              to: var
+            - from: free
+              to: val
+            - from: free
+              to: ux
+          groups: []
+          callouts:
+            - target: var
+              text: ssaは実装が大変
+            - target: val
+              text: バリデーションに際限なし
+    source: dd7478a6
+    review:
+      pass: true
+      perceived: Goは自由度が高すぎて設定ファイルに向かず、値の解析と検証が難しい。
+      reason: 聴衆は「Goは自由度が高すぎて解析・検証が難しい」と受け取っており、意図した主張「自由度が過剰で解析が困難」と中身が一致している。ssaやバリデーションなどの補足が読めていないのは不合格の対象外。
+      at: 2026-11-16T18:30:06.398Z
+  - id: agenda_2
+    type: agenda
+    outlineRef: c1
+    current: 2
+  - id: s_2a2f5c6e
+    type: inverse
+    outlineRef: c1.i0
+    transition: では
+    steps:
+      - {}
+      - reveal:
+          - line:2
+    lines:
+      - Q. どうする？
+      - A. **型**で解決する
+    notes: では、この「自由度が高すぎて解析が難しい」という問題をどうするか。（間を取る）答えは、型で解決する、です。ここからは、型を使ってどう解決したかをお話しします。
+    source: 2a2f5c6e
+    review:
+      pass: true
+      perceived: 問いへの答えは「型で解決する」である。
+      reason: 「Q. どうする？ / A. 型で解決する」という問いと答えが伝わっており、意図した主張と一致している。「型」の具体的な指し先はスライド単体では特定できないが、問いかけのスライドなので問いと答えの構図が伝われば足りる。
+      at: 2026-11-16T18:30:06.325Z
+  - id: s_ea280524
+    type: content
+    outlineRef: c1.i1
+    title: 設定を型で表す
+    lead: "**型情報**に**全設定**を入れる"
+    bullets:
+      - "**型パラメーター**に情報を詰め込む"
+      - この式の**型**に設定が全部入る
+    visual:
+      code:
+        lang: go
+        src: kessoku.Async(kessoku.Provide(NewCache))
+        annotate: []
+    transition: そこで
+    notes: 解決策は、型情報に設定を全部入れてしまうことです。具体的には、型パラメーターに設定の情報を詰め込みます。たとえば kessoku.Async(kessoku.Provide(NewCache)) と書くと、この式の型に設定が全部入った状態になります。値を追いかけなくても、型を見れば設定が分かる、というのがポイントです。
+    variants:
+      - rationale: 式から型へ情報が流れ込む関係を図で見せる案
+        type: diagram
+        title: 設定を型で表す
+        lead: "**型情報**に**全設定**を入れる"
+        diagram:
+          direction: right
+          nodes:
+            - id: expr
+              label: kessoku.Async(kessoku.Provide(NewCache))
+              style: box-gray
+            - id: type
+              label: 型パラメーター
+              style: box-navy
+            - id: conf
+              label: 全設定
+              style: fill-navy
+          edges:
+            - from: expr
+              to: type
+              label: 情報を詰め込む
+            - from: type
+              to: conf
+              label: 全部入る
+          groups: []
+          callouts: []
+    source: ea280524
+    review:
+      pass: true
+      perceived: 設定は型パラメーターに詰め込み、コードの式の型に全部入れて表す。
+      reason: 受け取った主張「設定を型パラメーターに詰め込み、式の型に全部入れる」は、意図した「型情報に全設定を入れる」と中身で一致している。コード行の詳細（kessoku や NewCache の意味）が読めなくても、主張の理解には影響しない。
+      at: 2026-11-16T18:30:45.890Z
+  - id: s_585c971a
+    type: content
+    outlineRef: c1.i2
+    title: 設定のパース
+    lead: "**静的解析**で簡単にパース可能"
+    bullets:
+      - text: "**型解析**は**標準・準標準ライブラリ**で可能"
+        children:
+          - go/types
+          - golang.org/x/tools/go/packages
+      - あとは型を再帰的に解析するだけ
+    transition: しかも
+    notes: 型に設定を全部入れておくと、静的解析でとても簡単にパースできます。型解析そのものは、標準ライブラリの go/types と、準標準ライブラリの golang.org/x/tools/go/packages で実現できます。自前でパーサーを書く必要はありません。あとは得られた型を再帰的にたどって解析するだけで、設定を読み取れます。
+    variants:
+      - rationale: 解析の流れ（ロード→型情報→再帰解析）を図で見せる案
+        type: diagram
+        title: 設定のパース
+        lead: "**静的解析**で簡単にパース可能"
+        diagram:
+          direction: right
+          nodes:
+            - id: pkgs
+              label: go/packages
+              style: box-gray
+            - id: types
+              label: go/types
+              style: box-gray
+            - id: walk
+              label: 型を再帰的に解析
+              style: box-navy
+          edges:
+            - from: pkgs
+              to: types
+              label: ロード
+            - from: types
+              to: walk
+              label: 型情報
+          groups:
+            - id: std
+              label: 標準・準標準ライブラリ
+              children:
+                - pkgs
+                - types
+              style: dashed
+          callouts: []
+    source: 585c971a
+    review:
+      pass: true
+      perceived: 設定のパースは静的解析で簡単にでき、型解析は標準・準標準ライブラリで可能なので、あとは型を再帰的に解析するだけだ。
+      reason: 受け取った主張が「設定のパースは静的解析で簡単にできる」であり、意図した主張（静的解析で簡単にパース可能）と中身で一致している。読まないと分からない要素は補足の細部（ライブラリの役割や再帰処理の内容）に留まり、主張の理解には影響しない。
+      at: 2026-11-16T18:30:45.721Z
+  - id: s_f08a8da9
+    type: content
+    outlineRef: c1.i3
+    title: 型制約による書き方の制限
+    lead: "**型制約**で書ける設定を**制限**"
+    bullets:
+      - 設定は private な構造体型で構成
+      - text: 最上段は interface
+        children:
+          - private method 付き
+      - "**変数**を作れず**代入不可**"
+    transition: さらに
+    notes: 型を使うとパースが簡単になるだけでなく、型制約で書ける設定そのものを制限できます。まず、設定はすべて private な構造体型で構成しています。そして最上段は private method を持つ interface にしています。こうすると、パッケージの外からはこの interface を実装できず、private な型の変数を宣言する手段もありません。つまり利用者は変数を作れず、代入もできないので、用意した関数を呼んで直接書く以外の書き方ができなくなります。前の章で問題にした「変数の追跡」や「想定外の値」を、型の側で封じられるわけです。
+    variants:
+      - rationale: 型の構成（interface の下に private 構造体）を図で見せ、外から変数が作れないことを 1 本の矢印で示す案
+        type: diagram
+        title: 型制約による書き方の制限
+        lead: "**型制約**で書ける設定を**制限**"
+        diagram:
+          direction: down
+          nodes:
+            - id: iface
+              label: interface（private method）
+              style: box-navy
+            - id: s1
+              label: private 構造体型
+              style: box-gray
+            - id: s2
+              label: private 構造体型
+              style: box-gray
+            - id: user
+              label: 利用者のコード
+              style: box-orange
+          edges:
+            - from: iface
+              to: s1
+            - from: iface
+              to: s2
+            - from: user
+              to: iface
+              label: "{red:変数・代入不可}"
+              dashed: true
+              color: red
+          groups: []
+          callouts: []
+    source: f08a8da9
+    review:
+      pass: true
+      perceived: 型制約を使うと、設定を private な構造体型で組み、最上段を private method 付きの interface にし、変数を作らず代入もできないように書き方を制限できる。
+      reason: 聴衆が受け取った主張は「型制約で書ける設定を制限する」という意図と中身で一致している。補足の private な構造体型や private method 付き interface が読み取りにくい点は、補足の細部なので不合格にしない。
+      at: 2026-11-16T18:31:23.136Z
+  - id: s_597cfd94
+    type: content
+    outlineRef: c1.i4
+    title: 可変長パラメータの設定
+    lead: "**可変長**の設定は**型だけ**では表現不可"
+    bullets:
+      - 型引数は固定長
+      - ここだけは**ssa**で頑張る
+    transition: でも
+    notes: ただ、型だけで全部解決できたわけではありません。パラメータ数が可変の設定は、型だけでは実現できませんでした。Go の型引数は固定長で、可変長の型パラメータは書けないためです。なので、ここだけは ssa を使って頑張って解析する必要があります。
+    variants:
+      - rationale: 型で扱える部分と ssa が必要な部分の切り分けを図で見せる案
+        type: diagram
+        title: 可変長パラメータの設定
+        lead: "**可変長**の設定は**型だけ**では表現不可"
+        diagram:
+          direction: right
+          nodes:
+            - id: cfg
+              label: 設定
+              style: box-gray
+            - id: fixed
+              label: 固定長 → 型解析
+              style: box-navy
+            - id: var
+              label: "{red:可変長} → ssa"
+              style: box-orange
+          edges:
+            - from: cfg
+              to: fixed
+            - from: cfg
+              to: var
+          groups: []
+          callouts:
+            - target: var
+              text: 型引数は固定長
+    source: 597cfd94
+    review:
+      pass: true
+      perceived: 可変長パラメータの設定は型だけでは表現できず、型引数は固定長なので、そこだけは ssa で対応する。
+      reason: 受け取った主張「可変長パラメータの設定は型だけでは表現できない」は意図した主張（可変長の設定は型だけでは表現不可）と中身で一致している。「ssa」が何を指すかはスライド単体では不明だが、これは補足部分であり主張の理解には影響しない。
+      at: 2026-11-16T18:31:11.798Z
+  - id: s_d1a3aec5
+    type: content
+    outlineRef: c1.i5
+    title: 今回話せなかったこと
+    lead: 時間の都合で今回は**省略**
+    bullets:
+      - 型制約の詳しい解説
+      - コード生成との結合方法
+      - 1.27の **Generic Method** 活用
+    notes: 本当はもう少し話したかったことがあるのですが、時間の都合で今回は省略します。1つ目は、型制約の詳しい解説です。2つ目は、コード生成との結合方法です。3つ目は、1.27で入った Generic Method の活用です。
+    variants:
+      - rationale: 型による解決から3つの話題へ枝分かれする図で、続きの広がりを見せる案
+        type: diagram
+        title: 今回話せなかったこと
+        lead: 時間の都合で今回は**省略**
+        diagram:
+          direction: right
+          nodes:
+            - id: core
+              label: 型による解決
+              style: box-navy
+            - id: constraint
+              label: 型制約の詳細
+              style: box-gray
+            - id: codegen
+              label: コード生成との結合
+              style: box-gray
+            - id: gm
+              label: 1.27 Generic Method
+              style: box-gray
+          edges:
+            - from: core
+              to: constraint
+            - from: core
+              to: codegen
+            - from: core
+              to: gm
+          groups: []
+          callouts: []
+    source: d1a3aec5
+    review:
+      pass: true
+      perceived: 時間の都合で、型制約の詳細解説、コード生成との結合方法、1.27の Generic Method 活用の3点は今回は省略した。
+      reason: 受け取った主張「時間の都合で今回は省略した」は意図した主張と一致している。補足の3点も正しく読み取れており、「1.27」や「Generic Method」の文脈が分からなくても主張の理解には影響しない。
+      at: 2026-11-16T18:31:48.130Z
+  - id: agenda_3
+    type: agenda
+    outlineRef: c2
+    current: 3
+  - id: s_5af6083e
+    type: summary
+    outlineRef: c2
+    transition: では
+    rationale: 前回は ssa・可変長・型情報など説明なしの語が多く読み込みが必要だった。問題→解決→制限の流れを平易な語で3行にし、可変長と ssa の例外はノートで話す
+    title: 型で設定を読み解く
+    bullets:
+      - Goの設定は**自由すぎて**解析が困難
+      - 設定を**型**に入れれば解析が簡単
+      - "**型制約**で書き方そのものを制限"
+    notes: まとめです。kessoku のように Go のコードを設定ファイルにすると、補完が効くなど嬉しい一方で、自由度が過剰で解析が難しいという問題がありました。そこで、型情報に設定を全部入れることにしました。型に入っていれば、go/types などで静的解析して、型を再帰的にたどるだけで簡単にパースできます。さらに、private な構造体型と private method 付きの interface を使った型制約で、変数を作ったり代入したりできないようにし、書き方そのものを制限しました。ただし、パラメータ数が可変の設定だけは型引数が固定長なので型では表現できず、そこだけは ssa で頑張っています。ご清聴ありがとうございました。
+    source: 5af6083e
+    review:
+      pass: true
+      perceived: Goの設定は自由すぎて解析が難しいが、設定を型に入れれば解析が簡単になり、型制約で書き方自体を制限できる。
+      reason: 受け取った主張は「設定は自由すぎて解析が難しい／型に入れれば簡単／型制約で書き方を制限」で、意図した主張と中身が一致している。「設定」「型」「型制約」の具体的な意味は読まないと分からないが、主張の骨子の理解には影響しない。
+      at: 2026-11-16T18:32:30.691Z

@@ -1,0 +1,513 @@
+{
+  "dir": "/home/mazrean/programs/js/mzslide/fixtures/gocon2026/out/gen",
+  "config": {
+    "review": "haiku",
+    "judge": "sonnet",
+    "concurrency": 2,
+    "maxTurns": 30
+  },
+  "summary": {
+    "items": 11,
+    "ok": 11,
+    "lintClean": 11,
+    "reviewed": 11,
+    "passed": 11,
+    "costUsd": 1.7936471000000003
+  },
+  "results": [
+    {
+      "slideId": "s_31d58af5",
+      "outlineRef": "c0.i0",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート**: 項目と子項目をです・ます調の話し言葉にしました。アウトラインにない例（DB 接続など）は入れていません。最初のスライドなので、前からのつなぎは設定していません。",
+      "costUsd": 0.144106,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_31d58af5",
+        "outlineRef": "c0.i0",
+        "metrics": {
+          "chars": 37,
+          "emphasis": 4,
+          "elements": 2
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"mazrean/kessokuは並行処理でDIを行うツールで、初期化はIO latencyが律速なので、並行処理コードを生成して高速化する。\", \"firstLook\": \"左上の大きな見出し「mazrean/kessoku」\", \"needsReading\": [\"「DI」が何の略で何を指すか（スライド上に展開されていない）\", \"「IO latencyが律速」の意味（IO待ち時間が初期化の速度を決めている、という読み取り）\", \"「生成」の対象が何か（並行処理コードであることは箇条書きを読む必要がある）\", \"太字の強調箇所（並行処理、DI、IO latency、生成）の関係\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張は「並行処理でDIを行うツール」で、意図した主張（並行処理でDIするツール）と中身が一致している。「DI」の略称が展開されていない点や「IO latencyが律速」の意味は補足の細部であり、主張の理解には支障しない。\"}"
+        },
+        "costUsd": 0.008367300000000001,
+        "viewer": {
+          "claim": "mazrean/kessokuは並行処理でDIを行うツールで、初期化はIO latencyが律速なので、並行処理コードを生成して高速化する。",
+          "firstLook": "左上の大きな見出し「mazrean/kessoku」",
+          "needsReading": [
+            "「DI」が何の略で何を指すか（スライド上に展開されていない）",
+            "「IO latencyが律速」の意味（IO待ち時間が初期化の速度を決めている、という読み取り）",
+            "「生成」の対象が何か（並行処理コードであることは箇条書きを読む必要がある）",
+            "太字の強調箇所（並行処理、DI、IO latency、生成）の関係"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張は「並行処理でDIを行うツール」で、意図した主張（並行処理でDIするツール）と中身が一致している。「DI」の略称が展開されていない点や「IO latencyが律速」の意味は補足の細部であり、主張の理解には支障しない。"
+      }
+    },
+    {
+      "slideId": "s_b53e1a89",
+      "outlineRef": "c0.i1",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "**主張:** kessoku の設定は Go コードとして書けるので、補完が効き、変数やパッケージ分割も使える。",
+      "costUsd": 0.1344057,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_b53e1a89",
+        "outlineRef": "c0.i1",
+        "metrics": {
+          "chars": 40,
+          "emphasis": 2,
+          "elements": 2
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"設定は Go コードとして書けるため、関数名などの補完が効き、変数やパッケージに分けて整理できる。\", \"firstLook\": \"左上の大きな見出し「Goコードで書く設定」\", \"needsReading\": [\"「設定を Go コードとして記述できる」の副題（太字の「Go コード」）\", \"2 つの箇条書き（「補完」が太字）\", \"設定の対象となるツール名（画面上に明示なし）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"見出し「Goコードで書く設定」から、設定をGoコードとして書けるという意図した主張がそのまま伝わっている。補完や変数・パッケージ分割は補足で、主張に含めて受け取られても問題ない。ツール名が画面上に明示されていなくても、主張の理解には影響しない。\"}"
+        },
+        "costUsd": 0.007870499999999999,
+        "viewer": {
+          "claim": "設定は Go コードとして書けるため、関数名などの補完が効き、変数やパッケージに分けて整理できる。",
+          "firstLook": "左上の大きな見出し「Goコードで書く設定」",
+          "needsReading": [
+            "「設定を Go コードとして記述できる」の副題（太字の「Go コード」）",
+            "2 つの箇条書き（「補完」が太字）",
+            "設定の対象となるツール名（画面上に明示なし）"
+          ]
+        },
+        "pass": true,
+        "reason": "見出し「Goコードで書く設定」から、設定をGoコードとして書けるという意図した主張がそのまま伝わっている。補完や変数・パッケージ分割は補足で、主張に含めて受け取られても問題ない。ツール名が画面上に明示されていなくても、主張の理解には影響しない。"
+      }
+    },
+    {
+      "slideId": "s_c630b479",
+      "outlineRef": "c0.i2",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "決めた主張は「Go コードで設定を書けるのは嬉しい」です。",
+      "costUsd": 0.1064037,
+      "toolCalls": [
+        [
+          "get_slide",
+          "get_outline",
+          "upsert_slide",
+          "render_slide",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_c630b479",
+        "outlineRef": "c0.i2",
+        "metrics": {
+          "chars": 3,
+          "emphasis": 0,
+          "elements": 0
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"スライドは「嬉しい」という一語だけを表示している。\", \"firstLook\": \"画面中央の白い文字「嬉しい」\", \"needsReading\": []}",
+          "judge": "{\"pass\": true, \"reason\": \"意図した主張「嬉しい」と、聴衆が受け取った主張（「嬉しい」の一語）が一致している。読み込まないと分からない要素もない。\"}"
+        },
+        "costUsd": 0.006618199999999999,
+        "viewer": {
+          "claim": "スライドは「嬉しい」という一語だけを表示している。",
+          "firstLook": "画面中央の白い文字「嬉しい」",
+          "needsReading": []
+        },
+        "pass": true,
+        "reason": "意図した主張「嬉しい」と、聴衆が受け取った主張（「嬉しい」の一語）が一致している。読み込まないと分からない要素もない。"
+      }
+    },
+    {
+      "slideId": "s_dd7478a6",
+      "outlineRef": "c0.i3",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "3 つ目の項目はアウトラインの「構文上正しい書き方ができないと悪体験」を言い換えています。「Goとしては正しい書き方を、ツールが受け付けないと悪体験」という意味に取りました。意図と違えば直してください。",
+      "costUsd": 0.15614859999999997,
+      "toolCalls": [
+        [
+          "get_slide",
+          "get_outline",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_dd7478a6",
+        "outlineRef": "c0.i3",
+        "metrics": {
+          "chars": 69,
+          "emphasis": 2,
+          "elements": 5
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"Goは自由度が高すぎて設定ファイルに向かず、値の解析と検証が難しい。\", \"firstLook\": \"左上の大きなタイトル「Goを設定ファイルにする難しさ」、次に太字の「自由度が過剰で解析が困難」\", \"needsReading\": [\"「ssaなら可能だが実装が大変」（変数追跡を実現する手段とその難しさ）\", \"「バリデーションに際限がない」（想定外の値を防げない理由）\", \"「構文上正しい書き方を拒むと悪体験」（何が悪体験なのかの具体）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"聴衆は「Goは自由度が高すぎて解析・検証が難しい」と受け取っており、意図した主張「自由度が過剰で解析が困難」と中身が一致している。ssaやバリデーションなどの補足が読めていないのは不合格の対象外。\"}"
+        },
+        "costUsd": 0.0082445,
+        "viewer": {
+          "claim": "Goは自由度が高すぎて設定ファイルに向かず、値の解析と検証が難しい。",
+          "firstLook": "左上の大きなタイトル「Goを設定ファイルにする難しさ」、次に太字の「自由度が過剰で解析が困難」",
+          "needsReading": [
+            "「ssaなら可能だが実装が大変」（変数追跡を実現する手段とその難しさ）",
+            "「バリデーションに際限がない」（想定外の値を防げない理由）",
+            "「構文上正しい書き方を拒むと悪体験」（何が悪体験なのかの具体）"
+          ]
+        },
+        "pass": true,
+        "reason": "聴衆は「Goは自由度が高すぎて解析・検証が難しい」と受け取っており、意図した主張「自由度が過剰で解析が困難」と中身が一致している。ssaやバリデーションなどの補足が読めていないのは不合格の対象外。"
+      }
+    },
+    {
+      "slideId": "s_2a2f5c6e",
+      "outlineRef": "c1.i0",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "主張: Go を設定ファイルにしたときの問題は、型で解決する",
+      "costUsd": 0.11655820000000001,
+      "toolCalls": [
+        [
+          "get_slide",
+          "get_outline",
+          "upsert_slide",
+          "render_slide",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_2a2f5c6e",
+        "outlineRef": "c1.i0",
+        "metrics": {
+          "chars": 14,
+          "emphasis": 1,
+          "elements": 0
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"問いへの答えは「型で解決する」である。\", \"firstLook\": \"中央の「A. 型で解決する」の行、特に太字の「型」\", \"needsReading\": [\"「型」が何を指すか（スライドだけでは言語の型・設計上の型などを特定できない）\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"「Q. どうする？ / A. 型で解決する」という問いと答えが伝わっており、意図した主張と一致している。「型」の具体的な指し先はスライド単体では特定できないが、問いかけのスライドなので問いと答えの構図が伝われば足りる。\"}"
+        },
+        "costUsd": 0.007281300000000001,
+        "viewer": {
+          "claim": "問いへの答えは「型で解決する」である。",
+          "firstLook": "中央の「A. 型で解決する」の行、特に太字の「型」",
+          "needsReading": [
+            "「型」が何を指すか（スライドだけでは言語の型・設計上の型などを特定できない）"
+          ]
+        },
+        "pass": true,
+        "reason": "「Q. どうする？ / A. 型で解決する」という問いと答えが伝わっており、意図した主張と一致している。「型」の具体的な指し先はスライド単体では特定できないが、問いかけのスライドなので問いと答えの構図が伝われば足りる。"
+      }
+    },
+    {
+      "slideId": "s_ea280524",
+      "outlineRef": "c1.i1",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート**: つなぎの言葉は「そこで」です。項目と子項目を話し言葉にしました。最後の「値を追いかけなくても、型を見れば設定が分かる」の一文は、前の章の問題（変数の追跡）につなげるために私が足した言い換えです。アウトラインの事実の範囲を超えていると思えば削ってください。",
+      "costUsd": 0.1733438,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_ea280524",
+        "outlineRef": "c1.i1",
+        "metrics": {
+          "chars": 39,
+          "emphasis": 4,
+          "elements": 2
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"設定は型パラメーターに詰め込み、コードの式の型に全部入れて表す。\", \"firstLook\": \"タイトル「設定を型で表す」\", \"needsReading\": [\"「型情報」「型パラメーター」「型」が指す具体的な意味\", \"コード行 kessoku.Async(kessoku.Provide(NewCache)) の内容と、それが型にどう対応するか\", \"kessoku と NewCache が何か\", \"箇条書き 2 行とコード行の関係\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「設定を型パラメーターに詰め込み、式の型に全部入れる」は、意図した「型情報に全設定を入れる」と中身で一致している。コード行の詳細（kessoku や NewCache の意味）が読めなくても、主張の理解には影響しない。\"}"
+        },
+        "costUsd": 0.0077900999999999995,
+        "viewer": {
+          "claim": "設定は型パラメーターに詰め込み、コードの式の型に全部入れて表す。",
+          "firstLook": "タイトル「設定を型で表す」",
+          "needsReading": [
+            "「型情報」「型パラメーター」「型」が指す具体的な意味",
+            "コード行 kessoku.Async(kessoku.Provide(NewCache)) の内容と、それが型にどう対応するか",
+            "kessoku と NewCache が何か",
+            "箇条書き 2 行とコード行の関係"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「設定を型パラメーターに詰め込み、式の型に全部入れる」は、意図した「型情報に全設定を入れる」と中身で一致している。コード行の詳細（kessoku や NewCache の意味）が読めなくても、主張の理解には影響しない。"
+      }
+    },
+    {
+      "slideId": "s_585c971a",
+      "outlineRef": "c1.i2",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- 前のスライドからのつなぎは「しかも」にしています。",
+      "costUsd": 0.16440990000000003,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "upsert_slide",
+          "upsert_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_585c971a",
+        "outlineRef": "c1.i2",
+        "metrics": {
+          "chars": 65,
+          "emphasis": 3,
+          "elements": 4
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"設定のパースは静的解析で簡単にでき、型解析は標準・準標準ライブラリで可能なので、あとは型を再帰的に解析するだけだ。\", \"firstLook\": \"左上の大見出し「設定のパース」\", \"needsReading\": [\"「go/types」と「golang.org/x/tools/go/packages」の具体的な役割（パッケージ名だけでは何のためか分からない）\", \"「準標準」ライブラリが何を指すか\", \"「型を再帰的に解析する」の具体的な処理内容\", \"パース対象の「設定」が何の設定なのか\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張が「設定のパースは静的解析で簡単にできる」であり、意図した主張（静的解析で簡単にパース可能）と中身で一致している。読まないと分からない要素は補足の細部（ライブラリの役割や再帰処理の内容）に留まり、主張の理解には影響しない。\"}"
+        },
+        "costUsd": 0.0083023,
+        "viewer": {
+          "claim": "設定のパースは静的解析で簡単にでき、型解析は標準・準標準ライブラリで可能なので、あとは型を再帰的に解析するだけだ。",
+          "firstLook": "左上の大見出し「設定のパース」",
+          "needsReading": [
+            "「go/types」と「golang.org/x/tools/go/packages」の具体的な役割（パッケージ名だけでは何のためか分からない）",
+            "「準標準」ライブラリが何を指すか",
+            "「型を再帰的に解析する」の具体的な処理内容",
+            "パース対象の「設定」が何の設定なのか"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張が「設定のパースは静的解析で簡単にできる」であり、意図した主張（静的解析で簡単にパース可能）と中身で一致している。読まないと分からない要素は補足の細部（ライブラリの役割や再帰処理の内容）に留まり、主張の理解には影響しない。"
+      }
+    },
+    {
+      "slideId": "s_f08a8da9",
+      "outlineRef": "c1.i3",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート**: つなぎは「さらに」です。ノートには、パッケージの外から interface を実装できないこと、private な型の変数を宣言できないことを補足しました。また、前の章の問題（変数の追跡・想定外の値）を型の側で防げる、という締めも入れています。どちらもアウトラインに書かれていない、こちらで足した説明なので、発表前に確認してください。",
+      "costUsd": 0.1618542,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_f08a8da9",
+        "outlineRef": "c1.i3",
+        "metrics": {
+          "chars": 56,
+          "emphasis": 4,
+          "elements": 4
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"型制約を使うと、設定を private な構造体型で組み、最上段を private method 付きの interface にし、変数を作らず代入もできないように書き方を制限できる。\", \"firstLook\": \"左上の大きなタイトル「型制約による書き方の制限」\", \"needsReading\": [\"「設定」が何を指すか（サブタイトルと本文の文脈から読み取る必要がある）\", \"「private method 付き」（小さい字の入れ子の箇条書き）\", \"「private な構造体型」「最上段は interface」の意味\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"聴衆が受け取った主張は「型制約で書ける設定を制限する」という意図と中身で一致している。補足の private な構造体型や private method 付き interface が読み取りにくい点は、補足の細部なので不合格にしない。\"}"
+        },
+        "costUsd": 0.0075421,
+        "viewer": {
+          "claim": "型制約を使うと、設定を private な構造体型で組み、最上段を private method 付きの interface にし、変数を作らず代入もできないように書き方を制限できる。",
+          "firstLook": "左上の大きなタイトル「型制約による書き方の制限」",
+          "needsReading": [
+            "「設定」が何を指すか（サブタイトルと本文の文脈から読み取る必要がある）",
+            "「private method 付き」（小さい字の入れ子の箇条書き）",
+            "「private な構造体型」「最上段は interface」の意味"
+          ]
+        },
+        "pass": true,
+        "reason": "聴衆が受け取った主張は「型制約で書ける設定を制限する」という意図と中身で一致している。補足の private な構造体型や private method 付き interface が読み取りにくい点は、補足の細部なので不合格にしない。"
+      }
+    },
+    {
+      "slideId": "s_597cfd94",
+      "outlineRef": "c1.i4",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "- **ノート**: つなぎは「でも」です。可変長の設定は型だけでは作れないこと、その理由（型引数は固定長）、そこだけ ssa で解析する必要があることを話し言葉で入れました。",
+      "costUsd": 0.1292748,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_597cfd94",
+        "outlineRef": "c1.i4",
+        "metrics": {
+          "chars": 34,
+          "emphasis": 3,
+          "elements": 2
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"可変長パラメータの設定は型だけでは表現できず、型引数は固定長なので、そこだけは ssa で対応する。\", \"firstLook\": \"左上の大きな見出し「可変長パラメータの設定」\", \"needsReading\": [\"サブタイトルの太字「可変長」「型だけ」が示す対比\", \"箇条書き「型引数は固定長」\", \"「ssa」が何を指すか（スライドだけでは不明）\", \"「ここだけは…で頑張る」という箇所の具体的な意味\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「可変長パラメータの設定は型だけでは表現できない」は意図した主張（可変長の設定は型だけでは表現不可）と中身で一致している。「ssa」が何を指すかはスライド単体では不明だが、これは補足部分であり主張の理解には影響しない。\"}"
+        },
+        "costUsd": 0.0077157,
+        "viewer": {
+          "claim": "可変長パラメータの設定は型だけでは表現できず、型引数は固定長なので、そこだけは ssa で対応する。",
+          "firstLook": "左上の大きな見出し「可変長パラメータの設定」",
+          "needsReading": [
+            "サブタイトルの太字「可変長」「型だけ」が示す対比",
+            "箇条書き「型引数は固定長」",
+            "「ssa」が何を指すか（スライドだけでは不明）",
+            "「ここだけは…で頑張る」という箇所の具体的な意味"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「可変長パラメータの設定は型だけでは表現できない」は意図した主張（可変長の設定は型だけでは表現不可）と中身で一致している。「ssa」が何を指すかはスライド単体では不明だが、これは補足部分であり主張の理解には影響しない。"
+      }
+    },
+    {
+      "slideId": "s_d1a3aec5",
+      "outlineRef": "c1.i5",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "ノートは最初、締めに「後で声をかけてください」という一言を入れていました。アウトラインにない内容なので、消しました。",
+      "costUsd": 0.1460399,
+      "toolCalls": [
+        [
+          "get_slide",
+          "get_outline",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_d1a3aec5",
+        "outlineRef": "c1.i5",
+        "metrics": {
+          "chars": 44,
+          "emphasis": 2,
+          "elements": 3
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"時間の都合で、型制約の詳細解説、コード生成との結合方法、1.27の Generic Method 活用の3点は今回は省略した。\", \"firstLook\": \"左上の大見出し「今回話せなかったこと」\", \"needsReading\": [\"「時間の都合で今回は省略」の副題（省略が強調されている）\", \"「1.27」が何のバージョンを指すか\", \"「Generic Method」の文脈\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「時間の都合で今回は省略した」は意図した主張と一致している。補足の3点も正しく読み取れており、「1.27」や「Generic Method」の文脈が分からなくても主張の理解には影響しない。\"}"
+        },
+        "costUsd": 0.0075566,
+        "viewer": {
+          "claim": "時間の都合で、型制約の詳細解説、コード生成との結合方法、1.27の Generic Method 活用の3点は今回は省略した。",
+          "firstLook": "左上の大見出し「今回話せなかったこと」",
+          "needsReading": [
+            "「時間の都合で今回は省略」の副題（省略が強調されている）",
+            "「1.27」が何のバージョンを指すか",
+            "「Generic Method」の文脈"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「時間の都合で今回は省略した」は意図した主張と一致している。補足の3点も正しく読み取れており、「1.27」や「Generic Method」の文脈が分からなくても主張の理解には影響しない。"
+      }
+    },
+    {
+      "slideId": "s_5af6083e",
+      "outlineRef": "c2",
+      "attempts": 2,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "指摘にあった、ssa を「静的解析用の中間表現」と言い換える案とコード例を足す案は採りませんでした。言い換えはアウトラインにない説明を足すことになり、コード例はまとめの要素を増やすためです。",
+      "costUsd": 0.3611023000000001,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_deck",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "set_notes"
+        ],
+        [
+          "get_outline",
+          "get_deck",
+          "get_slide",
+          "upsert_slide",
+          "render_slide"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_5af6083e",
+        "outlineRef": "c2",
+        "metrics": {
+          "chars": 43,
+          "emphasis": 3,
+          "elements": 3
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"Goの設定は自由すぎて解析が難しいが、設定を型に入れれば解析が簡単になり、型制約で書き方自体を制限できる。\", \"firstLook\": \"左上の大きな見出し「型で設定を読み解く」\", \"needsReading\": [\"「設定」が何を指すか（設定ファイルか、設定の値か）は文字だけでは分からない\", \"「型」が何を指すか（構造体かスキーマか）は文字だけでは分からない\", \"「型制約」の具体的な意味は文字だけでは分からない\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張は「設定は自由すぎて解析が難しい／型に入れれば簡単／型制約で書き方を制限」で、意図した主張と中身が一致している。「設定」「型」「型制約」の具体的な意味は読まないと分からないが、主張の骨子の理解には影響しない。\"}"
+        },
+        "costUsd": 0.0077266,
+        "viewer": {
+          "claim": "Goの設定は自由すぎて解析が難しいが、設定を型に入れれば解析が簡単になり、型制約で書き方自体を制限できる。",
+          "firstLook": "左上の大きな見出し「型で設定を読み解く」",
+          "needsReading": [
+            "「設定」が何を指すか（設定ファイルか、設定の値か）は文字だけでは分からない",
+            "「型」が何を指すか（構造体かスキーマか）は文字だけでは分からない",
+            "「型制約」の具体的な意味は文字だけでは分からない"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張は「設定は自由すぎて解析が難しい／型に入れれば簡単／型制約で書き方を制限」で、意図した主張と中身が一致している。「設定」「型」「型制約」の具体的な意味は読まないと分からないが、主張の骨子の理解には影響しない。"
+      }
+    }
+  ]
+}

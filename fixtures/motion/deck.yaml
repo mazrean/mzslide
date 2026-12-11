@@ -1,0 +1,134 @@
+# 発表モードの動き（docs/SPEC.md §15.1）の検証用。段階表示の出方・スライドをまたぐ対応・コードの行・目次・画像を一通り通す。
+# pnpm tsx scripts/verify-motion.ts fixtures/motion fixtures/godebug
+meta:
+  title: 動きの確認
+  event: 検証
+  author: "@mazrean"
+  chapters: [ 構成, まとめ ]
+slides:
+  - { id: t1, type: title, outlineRef: meta }
+  - { id: a1, type: agenda, outlineRef: c0, current: 1 }
+  - id: d1
+    type: diagram
+    outlineRef: c0.i0
+    title: 段階表示
+    lead: "**順に** 出す"
+    diagram:
+      direction: right
+      nodes:
+        - { id: cli, label: クライアント, style: box-gray }
+        - { id: api, label: API, style: box-green }
+        - { id: db, label: DB, style: box-purple }
+        - { id: cache, label: キャッシュ, style: box-orange }
+      edges:
+        - { from: cli, to: api, label: HTTP }
+        - { from: api, to: db, kind: block }
+        - { from: api, to: cache, dashed: true, label: 読む, route: elbow }
+      callouts:
+        - { target: cache, text: 速い }
+    steps:
+      - {}
+      - reveal: ["edge:cli->api", "node:api"]
+      - reveal: ["edge:api->db", "node:db"]
+      - reveal: ["edge:api->cache", "node:cache"]
+      - reveal: ["callout:0"]
+      - highlight: ["edge:api->cache", "node:cache"]
+  - id: d2
+    type: diagram
+    outlineRef: c0.i1
+    title: 同じノードの移動
+    diagram:
+      direction: down
+      nodes:
+        - { id: cli, label: クライアント, style: box-gray }
+        - { id: api, label: API, style: box-green }
+        - { id: db, label: DB, style: box-purple }
+      edges:
+        - { from: cli, to: api }
+        - { from: api, to: db }
+  - id: i1
+    type: diagram
+    outlineRef: c0.i1
+    title: アイコン
+    diagram:
+      direction: right
+      nodes:
+        - { id: k8s, label: Kubernetes, icon: mdi:kubernetes, style: plain }
+        - { id: mac, label: Mac, icon: mdi:apple, style: box-green }
+      edges:
+        - { from: k8s, to: mac }
+    steps:
+      - {}
+      - reveal: ["node:mac", "edge:k8s->mac"]
+  - id: i2
+    type: diagram
+    outlineRef: c0.i1
+    title: アイコン
+    diagram:
+      direction: down
+      nodes:
+        - { id: mac, label: Mac, icon: mdi:apple, style: box-green }
+        - { id: k8s, label: Kubernetes, icon: mdi:kubernetes, style: plain }
+      edges:
+        - { from: mac, to: k8s }
+  - id: c1
+    type: code
+    outlineRef: c0.i2
+    title: コードの差分
+    bullets: ["**1 行** 足す"]
+    code:
+      lang: go
+      src: |
+        func main() {
+            fmt.Println("hello")
+        }
+      annotate:
+        - { match: Println, label: 出力 }
+    steps:
+      - reveal: []
+      - reveal: ["annot:0"]
+  - id: c2
+    type: code
+    outlineRef: c0.i2
+    title: コードの差分
+    bullets: ["**1 行** 足す", "下の行は動く"]
+    code:
+      lang: go
+      src: |
+        func main() {
+            name := "world"
+            fmt.Println("hello")
+        }
+    steps:
+      - {}
+      - reveal: ["bullet:1"]
+  - { id: a2, type: agenda, outlineRef: c1, current: 2 }
+  - id: s1
+    type: summary
+    outlineRef: c1
+    bullets: ["段階表示", "移動", "差分"]
+    steps:
+      - {}
+      - reveal: ["bullet:1", "bullet:2"]
+  - id: p1
+    type: content
+    outlineRef: c1.i0
+    title: 部品
+    lead: 前の値から **数える**
+    visual: { component: { name: mz-counter, props: { value: 1200, label: フォロワー, goal: 2000 } } }
+  - id: p2
+    type: content
+    outlineRef: c1.i0
+    title: 部品
+    lead: 前の値から **数える**
+    visual: { component: { name: mz-counter, props: { value: 2080, label: フォロワー, goal: 2000 } } }
+  - id: p3
+    type: component
+    outlineRef: c1.i0
+    title: Deck 専用の部品
+    component: { name: demo-bars, props: { values: "Go:42,Rust:30,Zig:12", unit: 票 } }
+    steps: [{}, {}, {}]
+  - id: p4
+    type: component
+    outlineRef: c1.i0
+    component: { name: mz-counter, props: { value: 99.9, suffix: "%" } }

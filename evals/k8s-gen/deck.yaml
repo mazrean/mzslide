@@ -1,0 +1,709 @@
+# mzslide が管理する Deck（手で編集してもよい）
+meta:
+  title: kubernetes コンポーネント開発入門
+  event: 新卒N年目の勉強会&交流会！～〇〇への誘い～
+  author: "@mazrean"
+  outlineHash: 773c6ca4
+  chapters:
+    - 開発用クラスタ構築
+    - API Serverとの通信方法
+    - API Serverとの通信フロー
+    - まとめ
+  profile: ../../../godebug/profile.yaml
+slides:
+  - id: title
+    type: title
+    outlineRef: meta
+  - id: profile
+    type: profile
+    outlineRef: meta
+  - id: s_8bd8d0be
+    type: content
+    outlineRef: p.i0
+    title: kubernetesとは
+    lead: コンテナを**クラスタ化**して管理するツール
+    bullets:
+      - "**マシンを跨いだ**コンテナ管理"
+      - Control Plane・Worker Nodeで構成
+    notes: まず kubernetes について簡単に説明します。kubernetes は、コンテナをクラスタ化して管理するツールです。1 台のマシンの中だけでなく、複数のマシンを跨いでコンテナを管理できるのが特徴です。クラスタは、全体を管理する Control Plane と、実際にコンテナが動く Worker Node で構成されています。
+    variants:
+      - rationale: Control Plane と Worker Node の構成を図で見せ、マシンを跨ぐ管理を視覚化する案
+        type: diagram
+        title: kubernetesとは
+        lead: コンテナを**クラスタ化**して管理するツール
+        diagram:
+          direction: down
+          nodes:
+            - id: cp
+              label: Control Plane
+              style: box-purple
+              position:
+                row: 0
+                col: 1
+            - id: w1
+              label: Worker Node
+              style: box-orange
+              position:
+                row: 1
+                col: 0
+            - id: w2
+              label: Worker Node
+              style: box-orange
+              position:
+                row: 1
+                col: 1
+            - id: w3
+              label: Worker Node
+              style: box-orange
+              position:
+                row: 1
+                col: 2
+          edges:
+            - from: cp
+              to: w1
+            - from: cp
+              to: w2
+            - from: cp
+              to: w3
+          groups:
+            - id: machines
+              label: マシンを跨いでコンテナ管理
+              children:
+                - w1
+                - w2
+                - w3
+              style: dashed
+          callouts: []
+    source: 8bd8d0be
+    review:
+      pass: true
+      perceived: Kubernetesは、コンテナをクラスタ化して複数マシンにまたがって管理するツールである。
+      reason: 聴衆が受け取った主張「コンテナをクラスタ化して複数マシンにまたがって管理するツール」は意図した主張と中身で一致している。副題や箇条書きの読み込みは補足の範囲で、主張の理解には支障がない。
+      at: 2026-11-16T18:33:04.645Z
+  - id: s_2f1f7ccc
+    type: content
+    outlineRef: p.i1
+    rationale: 前回は主張がリード文の文字だけで、読まないと伝わらなかった。今回は図で『複数がつながる』ことを見せる。グループ枠は重なって読みにくいので外した。補足の『手動構築は手間』は強調なしの 1 行にした。具体的なコンポーネント名はアウトラインにないので、汎用ラベルにした
+    title: コンポーネントの連携
+    lead: "**複数コンポーネント**が**連携**して動作"
+    bullets:
+      - 手動でのクラスタ構築は手間
+    visual:
+      diagram:
+        direction: right
+        nodes:
+          - id: a
+            label: コンポーネント
+            style: box-purple
+          - id: b
+            label: コンポーネント
+            style: box-purple
+          - id: c
+            label: コンポーネント
+            style: box-orange
+        edges:
+          - from: a
+            to: b
+          - from: b
+            to: c
+        groups: []
+        callouts: []
+    transition: ただ
+    notes: kubernetes は、1 つのプログラムで動いているわけではありません。複数のコンポーネントが連携して動作しています。そのため、クラスタを手動で構築しようとすると、それぞれのコンポーネントを用意して連携させる必要があり、かなり手間がかかります。
+    variants:
+      - rationale: 連携の多さを図で直感的に見せる案。具体名はアウトラインにないため汎用ラベルにした
+        type: diagram
+        title: k8sを支えるコンポーネント
+        lead: "**複数コンポーネント**の**連携**で動作"
+        diagram:
+          direction: right
+          nodes:
+            - id: cp1
+              label: コンポーネント
+              style: box-purple
+            - id: cp2
+              label: コンポーネント
+              style: box-purple
+            - id: wn1
+              label: コンポーネント
+              style: box-orange
+            - id: wn2
+              label: コンポーネント
+              style: box-orange
+          edges:
+            - from: cp1
+              to: cp2
+            - from: wn1
+              to: cp1
+            - from: wn2
+              to: cp2
+          groups:
+            - id: cp
+              label: Control Plane
+              children:
+                - cp1
+                - cp2
+              style: dashed
+            - id: wn
+              label: Worker Node
+              children:
+                - wn1
+                - wn2
+              style: dashed
+          callouts:
+            - target: wn
+              text: 手動構築は{red:手間}
+      - rationale: 箇条書きをなくして図だけにした案。『手動構築は手間』は話す言葉に回す
+        type: diagram
+        title: コンポーネントの連携
+        lead: "**複数コンポーネント**が**連携**して動作"
+        diagram:
+          direction: right
+          nodes:
+            - id: a
+              label: コンポーネント
+              style: box-purple
+            - id: b
+              label: コンポーネント
+              style: box-purple
+            - id: c
+              label: コンポーネント
+              style: box-orange
+          edges:
+            - from: a
+              to: b
+            - from: b
+              to: c
+          groups: []
+          callouts: []
+    source: 2f1f7ccc
+    review:
+      pass: true
+      perceived: 複数のコンポーネントが連携して動作するが、クラスタを手動で構築するのは手間がかかる。
+      reason: 受け取った主張に「複数のコンポーネントが連携して動作する」が含まれており、意図した主張と一致している。手動構築の手間は補足として付随して受け取られただけで問題ない。色分けや矢印の細部が読み取れない点は主張の理解には必須ではない。
+      at: 2026-11-16T18:34:19.430Z
+  - id: s_7f674916
+    type: content
+    outlineRef: p.i2
+    title: mazrean/kanata
+    lead: "**mac**で**k8sクラスタ**を自動構築"
+    bullets:
+      - "**Apple Container**を利用"
+      - 起動コンテナ分のリソースのみ使用
+    notes: mazrean/kanata というツールを紹介します。kanata は、mac 上で k8s クラスタを自動で構築するツールです。中では Apple Container を使っています。そのため、起動しているコンテナの分だけしかリソースを使いません。
+    variants:
+      - rationale: 構成（mac 上で kanata が Apple Container を使いクラスタを作る）を図で見せる案
+        type: diagram
+        title: mazrean/kanata
+        lead: "**mac**で**k8sクラスタ**を自動構築"
+        diagram:
+          direction: right
+          nodes:
+            - id: kanata
+              label: kanata
+              style: box-navy
+            - id: ac
+              label: Apple Container
+              style: box-gray
+            - id: k8s
+              label: k8sクラスタ
+              style: box-orange
+          edges:
+            - from: kanata
+              to: ac
+            - from: ac
+              to: k8s
+              label: 自動構築
+          groups:
+            - id: mac
+              label: mac
+              children:
+                - kanata
+                - ac
+                - k8s
+              style: dashed
+          callouts:
+            - target: k8s
+              text: 起動コンテナ分のリソースのみ
+    source: 7f674916
+    review:
+      pass: true
+      perceived: mac上でk8sクラスタを自動構築するツール「kanata」は、Apple Containerを使い、起動したコンテナの分のリソースだけを使う。
+      reason: 受け取った主張は「mac上でk8sクラスタを自動構築するツール」で、意図した主張（macでk8sクラスタを自動構築）と中身が一致している。Apple Containerやリソースの補足まで含めて受け取られているが不合格にはならない。
+      at: 2026-11-16T18:33:39.576Z
+  - id: s_13e5a1ab
+    type: content
+    outlineRef: p.i3
+    title: 今日のテーマ
+    lead: クラスタ構築ではなく**kubelet自作**入門
+    visual:
+      diagram:
+        direction: right
+        nodes:
+          - id: build
+            label: "{red:✕} k8sクラスタ構築入門"
+            style: box-gray
+          - id: kubelet
+            label: ◯ kubelet自作入門
+            style: fill-navy
+        edges: []
+        groups: []
+        callouts: []
+    transition: でも
+    notes: ここまで kanata の紹介をしてきたので、k8s クラスタの構築方法の話だと思われたかもしれません。ですが、今日お話しするのは k8s クラスタ構築入門ではありません。kubelet を自作する入門です。
+    variants:
+      - rationale: 前のkanata紹介で生まれる期待を問いで受けて、答えで裏切る転換を強く見せる案
+        steps:
+          - {}
+          - reveal:
+              - line:2
+        type: inverse
+        lines:
+          - Q. クラスタ構築入門？
+          - A. kubelet自作入門
+    source: 13e5a1ab
+    review:
+      pass: true
+      perceived: 今日のテーマは k8s クラスタ構築入門ではなく、kubelet 自作入門である。
+      reason: 受け取った主張「クラスタ構築ではなく kubelet 自作入門」が意図と中身で一致している。○と✕の対比と、濃紺で強調された「kubelet自作入門」により、主張が3秒で伝わっている。文字を読まないと分からない要素は補足的な内容で、主張の理解には支障がない。
+      at: 2026-11-16T18:34:33.966Z
+  - id: s_9399e47f
+    type: content
+    outlineRef: p.i4
+    title: kanataの仕組み
+    lead: "**kubelet**を**自作**の代替物に置き換え"
+    bullets:
+      - "kubelet: コンテナ構築の担当"
+      - "**virtual-kubelet**と呼ばれる方法"
+    transition: というのも
+    notes: kanata は、kubelet を自作した代替物に置き換えています。kubelet は、Worker Node 上でコンテナの構築を担当するコンポーネントです。この kubelet を自分で作ったものに差し替えるやり方は、virtual-kubelet と呼ばれる方法です。今日はこの自作 kubelet の作り方をお話しします。
+    variants:
+      - rationale: 置き換えの関係を図で一目で見せる案
+        type: diagram
+        title: kanataの仕組み
+        lead: "**kubelet**を**自作**の代替物に置き換え"
+        diagram:
+          direction: right
+          nodes:
+            - id: kubelet
+              label: |-
+                kubelet
+                (コンテナ構築)
+              style: box-gray
+            - id: own
+              label: 自作の代替物
+              style: box-orange
+          edges:
+            - from: kubelet
+              to: own
+              label: 置き換え
+          groups: []
+          callouts:
+            - target: own
+              text: virtual-kubelet
+    source: 9399e47f
+    review:
+      pass: true
+      perceived: kanataの仕組みは、kubeletを自作の代替物に置き換えたもので、その方式はvirtual-kubeletと呼ばれる。
+      reason: 受け取った主張「kubeletを自作の代替物に置き換えた（virtual-kubelet方式）」は意図した主張と中身で一致している。virtual-kubeletやkubeletの役割が読まないと分からない点は補足の細部であり、主張の理解には支障がない。
+      at: 2026-11-16T18:34:47.720Z
+  - id: agenda_1
+    type: agenda
+    outlineRef: c0
+    current: 1
+  - id: s_4c9b6889
+    type: content
+    outlineRef: c0.i0
+    title: kubeletの接続先
+    lead: 開発には**Control Plane**が必要
+    bullets:
+      - 少なくとも**4コンポーネント**は必須
+      - できれば**ローカル**に欲しい
+    transition: では
+    notes: では、kubelet を自作するための開発用クラスタを考えます。kubelet は単体では動かず、アクセス先となる Control Plane が必要です。Control Plane は少なくとも 4 つのコンポーネントが必須で、これを用意しないと自作 kubelet の動作確認ができません。また、開発中は何度も試すことになるので、できればローカルに用意したいところです。
+    variants:
+      - rationale: 自作kubelet→Control Planeの接続関係を図で見せる案
+        type: diagram
+        title: kubeletの接続先
+        lead: 開発には**Control Plane**が必要
+        diagram:
+          direction: right
+          nodes:
+            - id: kubelet
+              label: 自作kubelet
+              style: box-orange
+            - id: cp
+              label: |-
+                Control Plane
+                (4コンポーネント以上)
+              style: box-purple
+          edges:
+            - from: kubelet
+              to: cp
+              label: アクセス
+          groups:
+            - id: local
+              label: できればローカル
+              children:
+                - kubelet
+                - cp
+              style: dashed
+          callouts: []
+    source: 4c9b6889
+    review:
+      pass: true
+      perceived: kubeletの開発には Control Plane が必要で、少なくとも4コンポーネントは必須、できればローカルに用意したい。
+      reason: 受け取った主張は「kubeletの開発にはControl Planeが必要」で、意図した主張と中身が一致している。4コンポーネントの中身や「ローカル」の範囲は補足の細部であり、主張の理解には影響しない。
+      at: 2026-11-16T18:35:05.946Z
+  - id: s_9d4fe0d9
+    type: content
+    outlineRef: c0.i1
+    title: 開発用クラスタの用意
+    lead: 既存の**クラスタ構築ツール**に頼るのが手軽
+    bullets:
+      - kanata初期開発では**kind**を使用
+      - 当然kanataを使ってもよい
+    transition: そこで
+    notes: Control Plane を自分で一から組むのは大変なので、既存の k8s クラスタ構築ツールに頼るのが手軽です。kanata の初期開発時には kind を使っていました。もちろん、kanata を使って開発用クラスタを用意しても構いません。
+    variants:
+      - rationale: ツールがControl Planeを用意し、その上で自作kubeletを動かす関係を図で見せる案
+        type: diagram
+        title: 開発用クラスタの用意
+        lead: 既存の**クラスタ構築ツール**に頼るのが手軽
+        diagram:
+          direction: right
+          nodes:
+            - id: tool
+              label: kind / kanata
+              style: box-gray
+            - id: cp
+              label: Control Plane
+              style: box-purple
+            - id: kubelet
+              label: 自作kubelet
+              style: box-orange
+          edges:
+            - from: tool
+              to: cp
+              label: 構築
+            - from: kubelet
+              to: cp
+              label: アクセス
+          groups: []
+          callouts: []
+    source: 9d4fe0d9
+    review:
+      pass: true
+      perceived: 開発用クラスタは既存のクラスタ構築ツールに頼るのが手軽で、kanata の初期開発では kind を使った。
+      reason: 聴衆の受け取った主張「開発用クラスタは既存のクラスタ構築ツールに頼るのが手軽」は、意図した主張と中身で一致している。kanata や kind の説明がないのは補足部分の細部であり、主張の理解には影響しない。
+      at: 2026-11-16T18:35:17.252Z
+  - id: agenda_2
+    type: agenda
+    outlineRef: c1
+    current: 2
+  - id: s_bf0a0904
+    type: content
+    outlineRef: c1.i0
+    title: kubeletの通信手段
+    lead: API Serverへの**HTTPリクエスト**が基本
+    bullets:
+      - HTTPの**REST API**で通信
+      - text: "**mTLS**で認証と暗号化"
+        children:
+          - データ形式はProtoBuf
+    transition: では
+    notes: では、kubelet は API Server とどうやって通信しているのでしょうか。基本は、kubelet から API Server への HTTP リクエストです。HTTP の REST API で通信しています。認証と暗号化には mTLS を使っていて、データ形式は ProtoBuf です。
+    variants:
+      - rationale: kubelet→API Server の向きと通信の中身を矢印 1 本で見せる案
+        type: diagram
+        title: kubeletの通信手段
+        lead: API Serverへの**HTTPリクエスト**が基本
+        diagram:
+          direction: right
+          nodes:
+            - id: kubelet
+              label: kubelet
+              style: box-orange
+            - id: api
+              label: API Server
+              style: box-purple
+          edges:
+            - from: kubelet
+              to: api
+              label: REST API (mTLS)
+          groups: []
+          callouts:
+            - target: api
+              text: データ形式はProtoBuf
+    source: bf0a0904
+    review:
+      pass: true
+      perceived: kubeletはAPI ServerにHTTPリクエストで通信するのが基本で、REST APIとmTLSを使い、データ形式はProtoBufである
+      reason: 聴衆は「kubeletはAPI ServerにHTTPリクエストで通信するのが基本」という主張を受け取っており、意図した主張と中身で一致している。視線も太字の「HTTPリクエスト」に向かっている。mTLSやREST APIなど読まないと分からない要素は補足の細部であり、主張の理解には影響しない。
+      at: 2026-11-16T18:35:36.214Z
+  - id: s_3672ec6f
+    type: content
+    outlineRef: c1.i1
+    title: TLSとmTLSの違い
+    lead: mTLSは**クライアントも証明書**を持つ
+    bullets:
+      - 「**クライアントが誰か**」も証明される
+      - kubeletにも**証明書の設定**が必要
+    transition: では
+    notes: 先ほど mTLS が出てきましたが、通常の TLS と mTLS の違いを比べてみます。通常の TLS では、サーバーだけが証明書を持ち、クライアントは「サーバーが誰か」を確認します。mTLS ではクライアントも証明書を持つので、「クライアントが誰か」もサーバー側に証明されます。そのため、kubelet を自作する場合は、kubelet 側にも証明書を設定する必要があります。
+    variants:
+      - rationale: 比較を左右に並べ、証明書の向きの違いを図で見せる案
+        type: diagram
+        title: TLSとmTLSの違い
+        lead: mTLSは**クライアントも証明書**を持つ
+        diagram:
+          direction: right
+          nodes:
+            - id: c1
+              label: クライアント
+              style: box-gray
+              position:
+                row: 0
+                col: 0
+            - id: s1
+              label: サーバー
+              style: box-navy
+              position:
+                row: 0
+                col: 1
+            - id: c2
+              label: kubelet
+              style: box-orange
+              position:
+                row: 1
+                col: 0
+            - id: s2
+              label: API Server
+              style: box-navy
+              position:
+                row: 1
+                col: 1
+          edges:
+            - from: s1
+              to: c1
+              label: 証明書
+            - from: s2
+              to: c2
+              label: 証明書
+            - from: c2
+              to: s2
+              label: "{red:証明書}"
+          groups:
+            - id: tls
+              label: 通常のTLS
+              children:
+                - c1
+                - s1
+              style: dashed
+            - id: mtls
+              label: mTLS
+              children:
+                - c2
+                - s2
+              style: dashed
+          callouts: []
+    source: 3672ec6f
+    review:
+      pass: true
+      perceived: mTLSはTLSと違い、クライアントも証明書を持つので、クライアントが誰かも証明される。
+      reason: 受け取った主張「mTLSはTLSと違い、クライアントも証明書を持つ」が意図した主張と一致している。「クライアントが誰かも証明される」は補足として付随しただけで、主張のずれにはならない。
+      at: 2026-11-16T18:35:51.437Z
+  - id: agenda_3
+    type: agenda
+    outlineRef: c2
+    current: 3
+  - id: s_a760df27
+    type: diagram
+    outlineRef: c2.i0
+    title: Pod作成までの通信フロー
+    lead: "**3つの通信**でPod作成まで進む"
+    diagram:
+      direction: down
+      nodes:
+        - id: reg
+          label: Node登録(起動時)
+          style: box-gray
+        - id: watch
+          label: Pod割り当て監視
+          style: box-gray
+        - id: status
+          label: Podステータス更新
+          style: box-gray
+      edges:
+        - from: reg
+          to: watch
+        - from: watch
+          to: status
+      groups: []
+      callouts: []
+    transition: では
+    notes: では、kubelet と API Server が実際にどんな順番で通信するのかを見ていきます。Pod が作成されるまでの通信フローを、かなりざっくり説明すると 3 つの段階に分かれます。まず起動時に Node を登録します。次に、自分の Node に Pod が割り当てられるのを監視します。最後に、Pod を構築したらそのステータスを更新して API Server に伝えます。ここから 1 つずつ順に見ていきます。
+    variants:
+      - rationale: 図ではなく番号付き箇条書きで、次の3枚の説明の目次として見せる案
+        type: content
+        title: Pod作成までの通信フロー
+        lead: "**3つの通信**でPod作成まで進む"
+        bullets:
+          - 1. Node登録(起動時)
+          - 2. Pod割り当て監視
+          - 3. Podステータス更新
+    source: a760df27
+    review:
+      pass: true
+      perceived: Pod作成までの通信は3つのステップ（Node登録、Pod割り当て監視、Podステータス更新）で順に進む。
+      reason: 聴衆は「Pod作成までに3つの通信（Node登録・Pod割り当て監視・Podステータス更新）が順に進む」と受け取っており、意図した主張「3つの通信でPod作成まで進む」と中身で一致している。起動時のタイミングや矢印の細部は補足であり、主張の理解には影響しない。
+      at: 2026-11-16T18:36:04.970Z
+  - id: s_af1ad33a
+    type: content
+    outlineRef: c2.i1
+    title: Node登録(起動時)
+    lead: "**Worker Node**をクラスタに**登録**"
+    bullets:
+      - 登録後、**Pod**が割り当て可能に
+    visual:
+      diagram:
+        direction: down
+        nodes:
+          - id: kubelet
+            label: kubelet
+            style: box-orange
+          - id: api
+            label: API Server
+            style: box-navy
+        edges:
+          - from: kubelet
+            to: api
+            label: POST /api/v1/nodes
+        groups: []
+        callouts: []
+    transition: まずは
+    notes: まずは起動時に行う Node 登録です。kubelet は起動すると、自分が動いている Worker Node をクラスタに登録します。具体的には API Server に対して POST /api/v1/nodes をリクエストします。この登録が終わると、その Node に Pod が割り当てられるようになります。
+    variants:
+      - rationale: 図を使わず、エンドポイントと結果の 2 点だけで見せる箇条書き案
+        type: content
+        title: Node登録(起動時)
+        lead: "**Worker Node**をクラスタに**登録**"
+        bullets:
+          - "`POST /api/v1/nodes`"
+          - 登録後、**Pod**が割り当て可能に
+    source: af1ad33a
+    review:
+      pass: true
+      perceived: 起動時に Worker Node が kubelet から API Server へ登録され、登録後に Pod が割り当て可能になる。
+      reason: 聴衆は kubelet から API Server への登録と、登録後に Pod が割り当て可能になることを受け取っており、意図した「Worker Node をクラスタに登録」と中身で一致している。矢印ラベルや本文の細部が読めなくても主張の理解には影響しない。
+      at: 2026-11-16T18:36:28.588Z
+  - id: s_28217567
+    type: content
+    outlineRef: c2.i2
+    title: Pod割り当て監視
+    lead: "**Podの割り当て**を**監視**"
+    bullets:
+      - text: "**HTTP/2 streaming**で受信"
+        children:
+          - GET /api/v1/pods
+      - 通知が来たらPodを構築
+    transition: 次に
+    notes: Node を登録したら、次は Pod の割り当てを監視します。kubelet は GET /api/v1/pods を HTTP/2 の streaming で API Server に投げておきます。こうしておくと、自分の Node に Pod が割り当てられたときに API Server から通知が届きます。通知が来たら、その内容に従って Pod を構築します。
+    variants:
+      - rationale: 前スライド（Node登録）と同じ API Server↔kubelet の図で揃え、通信の向きを見せる案
+        type: diagram
+        title: Pod割り当て監視
+        lead: "**Podの割り当て**を**監視**"
+        diagram:
+          direction: right
+          nodes:
+            - id: api
+              label: API Server
+              style: box-navy
+            - id: kubelet
+              label: kubelet
+              style: box-orange
+            - id: pod
+              label: Pod
+              style: box-gray
+          edges:
+            - from: kubelet
+              to: api
+              label: GET /api/v1/pods
+            - from: api
+              to: kubelet
+              label: HTTP/2 streamingで通知
+              dashed: true
+            - from: kubelet
+              to: pod
+              label: 構築
+          groups: []
+          callouts: []
+    source: "28217567"
+    review:
+      pass: true
+      perceived: Pod割り当てを監視するため、GET /api/v1/podsをHTTP/2 streamingで受信し、通知が来たらPodを構築する
+      reason: 聴衆は「Pod割り当てを監視する」という主張を受け取っており、意図と一致している。エンドポイントや通知後の構築といった補足の細部が読み込まないと分からない点は不合格の対象外。
+      at: 2026-11-16T18:36:50.725Z
+  - id: s_469a0ee7
+    type: code
+    outlineRef: c2.i3
+    rationale: 主張を支える唯一の事実が長い API パスで、箇条書きでは幅に収まらない。リクエスト行そのものをコードとして見せ、メソッドと /status を強調する方が 3 秒で伝わるため code 型にした
+    title: Podステータス更新
+    lead: Podの**状態変更**をAPI Serverに**通知**
+    code:
+      lang: http
+      src: PATCH /api/v1/namespaces/<ns>/pods/<name>/status
+      annotate:
+        - match: PATCH
+          color: red
+        - match: /status
+          color: orange
+    transition: 最後に
+    notes: 最後は Pod のステータス更新です。kubelet は、Pod の状態が変わったら API Server に通知します。使うのは PATCH /api/v1/namespaces/<ns>/pods/<name>/status というエンドポイントです。namespace と Pod 名を指定し、その Pod の status に PATCH リクエストを送ります。これで Node の登録、Pod 割り当ての監視、ステータス更新という通信フローがひと通りそろいました。
+    variants:
+      - rationale: c2.i1 の Node 登録と同じ kubelet → API Server の図にそろえ、通信の向きを見せる案
+        type: diagram
+        title: Podステータス更新
+        lead: Podの**状態変更**をAPI Serverに**通知**
+        diagram:
+          direction: right
+          nodes:
+            - id: kubelet
+              label: kubelet
+              style: box-orange
+            - id: api
+              label: API Server
+              style: box-navy
+          edges:
+            - from: kubelet
+              to: api
+              label: PATCH .../pods/<name>/status
+          groups: []
+          callouts: []
+    source: 469a0ee7
+    review:
+      pass: true
+      perceived: Podの状態を更新するには、API Serverの /status サブリソースへPATCHリクエストを送る。
+      reason: 聴衆は「Podの状態を更新するには API Server の /status へ PATCH を送る」と受け取っており、意図した「Podの状態変更を API Server に通知する」と中身で一致している。/status がサブリソースであることや <ns>・<name> がプレースホルダーであることは補足の細部で、主張の理解には影響しない。
+      at: 2026-11-16T18:37:19.513Z
+  - id: agenda_4
+    type: agenda
+    outlineRef: c3
+    current: 4
+  - id: s_5af6083e
+    type: summary
+    outlineRef: c3
+    title: kubelet自作の要点
+    bullets:
+      - 開発用クラスタは**既存ツール**で手軽に
+      - API Serverとは**mTLS**の**HTTP**で通信
+      - "**3つの通信**でPod作成まで進む"
+    transition: 最後に
+    notes: 最後にまとめです。今日は k8s クラスタ構築ではなく、kubelet を自作する入門をお話ししました。まず、自作 kubelet の接続先となる Control Plane が必要ですが、開発用クラスタは kind や kanata のような既存のクラスタ構築ツールに頼るのが手軽です。次に、kubelet と API Server の通信は HTTP の REST API が基本で、mTLS で認証と暗号化を行います。そのため kubelet 側にも証明書の設定が必要です。そして、Pod 作成までは、Node 登録、Pod 割り当ての監視、Pod ステータスの更新という 3 つの通信で進みます。ご清聴ありがとうございました。
+    source: 5af6083e
+    review:
+      pass: true
+      perceived: kubelet自作では、開発用クラスタを既存ツールで手軽に用意し、API ServerとmTLSのHTTPで通信して、3つの通信でPod作成まで進める。
+      reason: 受け取った主張が意図した3点（既存ツールで開発用クラスタ、API ServerとmTLSのHTTP通信、3つの通信でPod作成まで）と中身で一致している。「既存ツール」の具体名や3つの通信の中身は補足の細部で、主張の理解には不要。
+      at: 2026-11-16T18:37:17.296Z

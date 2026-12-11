@@ -1,0 +1,145 @@
+{
+  "dir": "/tmp/claude-1000/-home-mazrean-programs-js-mzslide/4fae6b22-5e70-4282-9617-3b4475b5e027/scratchpad/gui-e2e",
+  "config": {
+    "review": "haiku",
+    "judge": "sonnet",
+    "concurrency": 2,
+    "maxTurns": 30
+  },
+  "summary": {
+    "items": 3,
+    "ok": 3,
+    "lintClean": 3,
+    "reviewed": 3,
+    "passed": 3,
+    "costUsd": 0.3377103
+  },
+  "results": [
+    {
+      "slideId": "s_7719a3ab",
+      "outlineRef": "c0.i0",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "slog の具体的なコード例はアウトラインにないので、載せていません。",
+      "costUsd": 0.1210629,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "add_variant",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_7719a3ab",
+        "outlineRef": "c0.i0",
+        "metrics": {
+          "chars": 28,
+          "emphasis": 3,
+          "elements": 2
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"ログは構造化して出すべきで、キーと値の組で記録するとキーで検索しやすくなる。\", \"firstLook\": \"左上の大きな見出し「ログの出し方」\", \"needsReading\": [\"「構造化」が具体的に何を指すか（キーと値の組で記録）\", \"キーで検索しやすいという利点の内容\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"聴衆は「ログは構造化して出すべき」という主張を受け取っており、意図した主張と一致している。キーと値の組という具体的な中身は補足の範囲で、読めなくても不合格にはならない。\"}"
+        },
+        "costUsd": 0.007211199999999999,
+        "viewer": {
+          "claim": "ログは構造化して出すべきで、キーと値の組で記録するとキーで検索しやすくなる。",
+          "firstLook": "左上の大きな見出し「ログの出し方」",
+          "needsReading": [
+            "「構造化」が具体的に何を指すか（キーと値の組で記録）",
+            "キーで検索しやすいという利点の内容"
+          ]
+        },
+        "pass": true,
+        "reason": "聴衆は「ログは構造化して出すべき」という主張を受け取っており、意図した主張と一致している。キーと値の組という具体的な中身は補足の範囲で、読めなくても不合格にはならない。"
+      }
+    },
+    {
+      "slideId": "s_6c0565ac",
+      "outlineRef": "c0.i1",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "**主張**: ログを構造化すると、障害調査が速くなる",
+      "costUsd": 0.10075160000000001,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_6c0565ac",
+        "outlineRef": "c0.i1",
+        "metrics": {
+          "chars": 9,
+          "emphasis": 1,
+          "elements": 0
+        },
+        "raw": {
+          "viewer": "```json\n{\"claim\": \"障害調査が速くなる\", \"firstLook\": \"スライド中央の白い大きな文字列、特に太字の「速くなる」\", \"needsReading\": []}\n```",
+          "judge": "{\"pass\": true, \"reason\": \"聴衆が受け取った主張「障害調査が速くなる」は意図した主張と一致しており、視線も強調された「速くなる」に最初に向かっている。読み込まないと分からない要素もない。\"}"
+        },
+        "costUsd": 0.0070149999999999995,
+        "viewer": {
+          "claim": "障害調査が速くなる",
+          "firstLook": "スライド中央の白い大きな文字列、特に太字の「速くなる」",
+          "needsReading": []
+        },
+        "pass": true,
+        "reason": "聴衆が受け取った主張「障害調査が速くなる」は意図した主張と一致しており、視線も強調された「速くなる」に最初に向かっている。読み込まないと分からない要素もない。"
+      }
+    },
+    {
+      "slideId": "s_5af6083e",
+      "outlineRef": "c1",
+      "attempts": 1,
+      "ok": true,
+      "lintErrors": 0,
+      "claim": "**主張:** ログを構造化して出せば、キーと値で検索しやすくなり、障害調査が速くなる。",
+      "costUsd": 0.11589580000000001,
+      "toolCalls": [
+        [
+          "get_outline",
+          "get_deck",
+          "get_slide",
+          "upsert_slide",
+          "render_slide",
+          "set_notes"
+        ]
+      ],
+      "verdict": {
+        "slideId": "s_5af6083e",
+        "outlineRef": "c1",
+        "metrics": {
+          "chars": 30,
+          "emphasis": 3,
+          "elements": 3
+        },
+        "raw": {
+          "viewer": "{\"claim\": \"構造化ログはキーと値で検索しやすく、障害調査を速くする。\", \"firstLook\": \"左上の大きな見出し「構造化ログの要点」\", \"needsReading\": [\"「構造化」して出すとは具体的に何か\", \"「キーと値」で検索する方法\", \"「速くなる」の根拠\"]}",
+          "judge": "{\"pass\": true, \"reason\": \"受け取った主張「構造化ログはキーと値で検索しやすく、障害調査を速くする」は、意図した主張（構造化して出す／キーと値で検索しやすい／障害調査が速くなる）と中身で一致している。「具体的にどうやるか」「根拠」は補足の細部であり、主張の理解には必須ではない。\"}"
+        },
+        "costUsd": 0.007739200000000001,
+        "viewer": {
+          "claim": "構造化ログはキーと値で検索しやすく、障害調査を速くする。",
+          "firstLook": "左上の大きな見出し「構造化ログの要点」",
+          "needsReading": [
+            "「構造化」して出すとは具体的に何か",
+            "「キーと値」で検索する方法",
+            "「速くなる」の根拠"
+          ]
+        },
+        "pass": true,
+        "reason": "受け取った主張「構造化ログはキーと値で検索しやすく、障害調査を速くする」は、意図した主張（構造化して出す／キーと値で検索しやすい／障害調査が速くなる）と中身で一致している。「具体的にどうやるか」「根拠」は補足の細部であり、主張の理解には必須ではない。"
+      }
+    }
+  ]
+}

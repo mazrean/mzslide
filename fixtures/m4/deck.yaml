@@ -1,0 +1,75 @@
+# M4 の受け入れ用: 元資料の 3 枚（注釈付きコード・構成図・mTLS の比較）を Deck で再現する。
+# 元: gocon2026 の 5 枚目、k8s の 6 枚目と 16 枚目（fixtures/*/reference/）。違いは docs/DECISIONS.md に書く。
+meta:
+  title: M4 再現
+  author: "@mazrean"
+  profile: ../godebug/profile.yaml
+  chapters: [ 再現 ]
+slides:
+  - id: kessoku
+    type: code
+    outlineRef: c0.i0
+    title: kessokuの設定
+    lead: 設定を**Goコード**としてかける
+    bullets:
+      - "**関数名**などに**補完**が効く"
+      - "**変数・パッケージ分割**なども使える"
+    code:
+      lang: go
+      src: |
+        var appProvider = kessoku.Provide(NewApp)
+
+        var _ = kessoku.Inject[*App](
+            "InjectApp",
+            kessoku.Async(kessoku.Provide(NewCache)),
+            kessoku.Async(kessoku.Provide(NewDB)),
+            appProvider,
+        )
+      annotate:
+        - { match: "kessoku.Async(kessoku.Provide(NewCache))", label: Cache, color: orange }
+        - { match: "kessoku.Async(kessoku.Provide(NewDB))", label: DB, color: red }
+        - { match: "appProvider", nth: 2, label: App, color: teal }
+  - id: kanata
+    type: content
+    outlineRef: c0.i1
+    title: mazrean/kanata
+    lead: mac上で**k8sクラスタ**を**自動構築**するツール
+    bullets:
+      - "**Apple Container**を用いている"
+      - 起動コンテナ分のリソースのみ使用
+    visual:
+      diagram:
+        nodes:
+          - { id: cmd, label: "$ kanata create cluster $CLUSTER_NAME", style: code, position: { row: 0, col: 0.5 } }
+          - { id: cp, label: Control Plane, icon: "mdi:server", style: fill-purple, position: { row: 1, col: 0.5 } }
+          - { id: w1, label: Worker Node, icon: "mdi:server", style: fill-orange, position: { row: 2, col: 0 } }
+          - { id: w2, label: Worker Node, icon: "mdi:server", style: fill-orange, position: { row: 2, col: 1 } }
+        edges:
+          - { from: cmd, to: cluster, kind: block }
+          - { from: cp, to: w1, route: elbow, arrow: false }
+          - { from: cp, to: w2, route: elbow, arrow: false }
+        groups:
+          - { id: cluster, label: クラスタ, children: [ cp, w1, w2 ] }
+  - id: mtls
+    type: diagram
+    outlineRef: c0.i2
+    title: mTLS
+    lead: クライアントも証明書を持つTLS
+    bullets:
+      - 「クライアントが誰か」も証明される
+      - text: kubeletにも証明書を設定する必要がある
+        children: [ 発行方法などは通常kubeletと同じ ]
+    diagram:
+      direction: down
+      nodes:
+        - { id: t1, label: 通常TLS, style: plain, position: { row: 0, col: 0 } }
+        - { id: c1, label: クライアント, icon: "mdi:account", style: plain, position: { row: 0, col: 1 } }
+        - { id: s1, label: サーバー, icon: "mdi:server", style: plain, position: { row: 0, col: 3 } }
+        - { id: t2, label: mTLS, style: plain, position: { row: 1, col: 0 } }
+        - { id: c2, label: クライアント, icon: "mdi:account", style: plain, position: { row: 1, col: 1 } }
+        - { id: s2, label: サーバー, icon: "mdi:server", style: plain, position: { row: 1, col: 3 } }
+      edges:
+        - { from: s1, to: c1, label: 信頼不可, color: navy, labelColor: red }
+        - { from: c1, to: s1, label: 信頼可, color: navy }
+        - { from: s2, to: c2, label: 信頼可, color: navy, labelColor: red }
+        - { from: c2, to: s2, label: 信頼可, color: navy }
