@@ -2,6 +2,7 @@
 import { pathToFileURL } from "node:url";
 import type { DeckIR, Element, ImageEl, LineEl, ShapeEl, SlideIR, TextEl } from "../../core/layout/ir.js";
 import { arrow, canvas, diagram, font } from "../../core/layout/tokens.js";
+import { motionAttrs, type MotionAttrs } from "./motion.js";
 
 export type HtmlOptions = {
   /** フォント CSS の URL（@fontsource の 400/700） */
@@ -17,7 +18,10 @@ function defaultImageUrl(src: string) {
   return src.startsWith("data:") ? src : pathToFileURL(src).href;
 }
 
-function text(e: TextEl): string {
+/** 発表モードの動きに使う属性（data-k: 対応キー、data-t: 段階表示の対象）。見た目には関わらない */
+const mo = (m: MotionAttrs | undefined) => (m ? ` data-k="${esc(m.key)}"${m.target ? ` data-t="${esc(m.target)}"` : ""}` : "");
+
+function text(e: TextEl, m?: MotionAttrs): string {
   const just = e.valign === "top" ? "flex-start" : e.valign === "bottom" ? "flex-end" : "center";
   const ps = e.paragraphs
     .map((p) => {
@@ -34,10 +38,10 @@ function text(e: TextEl): string {
       return `<p style="margin:0;font-size:${n(size)};line-height:${n(p.lineHeight)};text-align:${p.align}${mono ? `;font-family:${esc(font.cssMono)}` : ""}">${runs}</p>`;
     })
     .join("");
-  return `<div class="t${e.singleLine ? " one" : ""}" data-id="${esc(e.id)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)};justify-content:${just}">${ps}</div>`;
+  return `<div class="t${e.singleLine ? " one" : ""}" data-id="${esc(e.id)}"${mo(m)} style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)};justify-content:${just}">${ps}</div>`;
 }
 
-function shape(e: ShapeEl): string {
+function shape(e: ShapeEl, m?: MotionAttrs): string {
   const sw = e.stroke?.width ?? 0;
   const pad = sw;
   const common = `fill="${e.fill ?? "none"}"${e.stroke ? ` stroke="${e.stroke.color}" stroke-width="${sw}"${e.stroke.dashed ? ` stroke-dasharray="${sw * 3} ${sw * 2}"` : ""}` : ""}`;
@@ -63,7 +67,7 @@ function shape(e: ShapeEl): string {
     : e.shape === "ellipse"
       ? `<ellipse cx="${pad + e.w / 2}" cy="${pad + e.h / 2}" rx="${e.w / 2}" ry="${e.h / 2}" ${common}/>`
       : `<rect x="${pad}" y="${pad}" width="${e.w}" height="${e.h}"${e.shape === "roundRect" ? ` rx="${Math.min(e.w, e.h) * diagram.roundRatio}"` : ""} ${common}/>`;
-  return `<svg class="g" data-id="${esc(e.id)}" style="left:${n(e.x - pad)};top:${n(e.y - pad)}" width="${n(e.w + pad * 2)}" height="${n(e.h + pad * 2)}" viewBox="0 0 ${e.w + pad * 2} ${e.h + pad * 2}">${inner}</svg>`;
+  return `<svg class="g" data-id="${esc(e.id)}"${mo(m)} data-shape="${e.shape}" style="left:${n(e.x - pad)};top:${n(e.y - pad)}" width="${n(e.w + pad * 2)}" height="${n(e.h + pad * 2)}" viewBox="0 0 ${e.w + pad * 2} ${e.h + pad * 2}">${inner}</svg>`;
 }
 
 /** 矢印の先端。Google スライドの FILL_ARROW に近い大きさ（線幅に比例、下限あり） */
@@ -72,7 +76,7 @@ export function arrowSize(width: number) {
   return { len, half: len * arrow.halfRatio };
 }
 
-function line(e: LineEl): string {
+function line(e: LineEl, m?: MotionAttrs): string {
   const pts = e.points.map((p) => ({ ...p }));
   let head = "";
   if (e.arrowEnd && pts.length >= 2) {
@@ -89,31 +93,33 @@ function line(e: LineEl): string {
     pts[pts.length - 1] = { x: bx + ux * 0.5, y: by + uy * 0.5 };
   }
   const d = pts.map((p) => `${p.x},${p.y}`).join(" ");
-  return `<svg class="g full" data-id="${esc(e.id)}" viewBox="0 0 ${canvas.w} ${canvas.h}"><polyline points="${d}" fill="none" stroke="${e.color}" stroke-width="${e.width}"${e.dashed ? ` stroke-dasharray="${e.width * 4} ${e.width * 3}"` : ""}/>${head}</svg>`;
+  return `<svg class="g full" data-id="${esc(e.id)}"${mo(m)} viewBox="0 0 ${canvas.w} ${canvas.h}"><polyline points="${d}" fill="none" stroke="${e.color}" stroke-width="${e.width}"${e.dashed ? ` stroke-dasharray="${e.width * 4} ${e.width * 3}"` : ""}/>${head}</svg>`;
 }
 
-function image(e: ImageEl, opt: HtmlOptions): string {
+function image(e: ImageEl, opt: HtmlOptions, m?: MotionAttrs): string {
   const url = (opt.imageUrl ?? defaultImageUrl)(e.src);
-  return `<img class="i" data-id="${esc(e.id)}" src="${esc(url)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}">`;
+  return `<img class="i" data-id="${esc(e.id)}"${mo(m)} src="${esc(url)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}">`;
 }
 
-function element(e: Element, opt: HtmlOptions): string {
+function element(e: Element, opt: HtmlOptions, ms: Map<string, MotionAttrs>): string {
+  const m = ms.get(e.id);
   switch (e.kind) {
     case "text":
-      return text(e);
+      return text(e, m);
     case "shape":
-      return shape(e);
+      return shape(e, m);
     case "line":
-      return line(e);
+      return line(e, m);
     case "image":
-      return image(e, opt);
+      return image(e, opt, m);
     case "group":
-      return e.children.map((c) => element(c, opt)).join("");
+      return e.children.map((c) => element(c, opt, ms)).join("");
   }
 }
 
 export function slideHtml(s: SlideIR, opt: HtmlOptions): string {
-  return `<section class="slide" data-slide="${esc(s.id)}" style="background:${s.background}">${s.elements.map((e) => element(e, opt)).join("")}</section>`;
+  const ms = motionAttrs(s);
+  return `<section class="slide" data-slide="${esc(s.id)}"${s.type ? ` data-type="${esc(s.type)}"` : ""} style="background:${s.background}">${s.elements.map((e) => element(e, opt, ms)).join("")}</section>`;
 }
 
 export const baseCss = `

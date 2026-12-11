@@ -222,6 +222,35 @@ export const screenshot = {
 /** 末尾の告知スライドの URL 行（元資料 #25, #27 の推測） */
 export const promo = { urlSize: 18, urlColor: "link" as ColorName, lineBox: 26 } as const;
 
+/**
+ * 発表モードの動き（HTML だけ。PNG と各コマの見た目は変えない）。
+ * 動きは前後のコマの LayoutIR の差分から決める。AI は触らない。時間は ms、距離は pt。
+ * 参考: https://cp-20.github.io/regex-calc/ （同じ要素はコマをまたいで動かし、それ以外は入れ替える）
+ */
+export const motion = {
+  /** 前後のコマにある同じ要素: 位置・大きさ・色を補間 */
+  morph: { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" },
+  /** 前のコマにしかない要素は、すぐ薄く消す */
+  fadeOut: { duration: 150 },
+  /** 背景色が変わるとき（章扉など）の入れ替え */
+  backdrop: { duration: 320 },
+  /** 新しく出る要素（既定） */
+  fadeIn: { duration: 220, delay: 110 },
+  /** 箇条書き・行: 少し下から */
+  rise: { duration: 360, delay: 110, offset: 6 },
+  /** 図のノード・グループ: 中心から少し拡大 */
+  grow: { duration: 320, delay: 110, from: 0.92 },
+  /** 注釈・吹き出し: はずむように */
+  pop: { duration: 300, delay: 140, from: 0.8, easing: "cubic-bezier(.34,1.56,.64,1)" },
+  /** 線・太い矢印: 始点から引く。ラベルと矢じりは引き終わりに */
+  draw: { duration: 380, delay: 90, easing: "cubic-bezier(.6,0,.2,1)" },
+  /** 同じコマで複数の対象が出るときの時間差（上限あり） */
+  stagger: { step: 70, max: 350 },
+  /** 目次: 前の目次の「今の章」から今の章へ色を移す */
+  agenda: { duration: 620 },
+  easeOut: "cubic-bezier(.22,1,.36,1)",
+} as const;
+
 export const tokens = {
   canvas,
   color,
@@ -239,6 +268,7 @@ export const tokens = {
   screenshot,
   arrow,
   promo,
+  motion,
 };
 export type Tokens = typeof tokens;
 

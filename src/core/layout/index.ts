@@ -45,6 +45,7 @@ export async function layoutDeck(deck: Deck, lc: LayoutContext): Promise<LayoutR
         id: states.length > 1 ? `${s.id}_${step}` : s.id,
         slideId: s.id,
         step,
+        type: s.type,
         background,
         elements: applyStep(elements, state),
         ...(s.notes ? { notes: s.notes } : {}),

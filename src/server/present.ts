@@ -1,12 +1,16 @@
 // 発表モードの HTML。プレビューと同じ LayoutIR → HTML を使い、段階表示は 1 段ずつめくる。
 // 2 つの表示がある: 聴衆用（スライドだけを画面いっぱい）と発表者用（今・次のスライド、ノート、経過時間）。
 // 2 つの窓は BroadcastChannel で同じページを指す。
+import { readFileSync } from "node:fs";
 import type { DeckIR } from "../core/layout/ir.js";
-import { canvas } from "../core/layout/tokens.js";
+import { canvas, motion } from "../core/layout/tokens.js";
 import { deckHtml } from "../render/html/index.js";
 import { fontCss } from "./preview.js";
 
 export type PresentView = "audience" | "presenter";
+
+/** 前後のコマの差分から決める動き（ブラウザ側）。素の JS のまま埋め込む */
+const motionClient = readFileSync(new URL("../render/html/motion.client.js", import.meta.url), "utf8");
 
 /** </script> を閉じられないよう、JSON を script の中に埋める */
 const jsonInScript = (v: unknown) => JSON.stringify(v).replace(/</g, "\\u003c");
@@ -38,9 +42,13 @@ body.presenter #presenter{display:grid}
 #help.off{opacity:0;pointer-events:none}
 `;
 
-const script = (cfg: { slides: { slideId: string; step: number; notes: string }[]; view: PresentView; w: number; h: number }) => `<script>
+type Cfg = { slides: { slideId: string; step: number; type?: string; notes: string }[]; view: PresentView; w: number; h: number; motion: typeof motion };
+
+const script = (cfg: Cfg) => `<script>
+${motionClient}
 (() => {
 const CFG = ${jsonInScript(cfg)};
+const motion = mzMotion(CFG.motion);
 const N = CFG.slides.length;
 const all = [...document.querySelectorAll("body > section.slide")];
 const pool = document.createElement("div");
@@ -139,9 +147,16 @@ const layout = () => {
 };
 
 const ch = "BroadcastChannel" in window ? new BroadcastChannel("mzslide-present") : null;
-const go = (n, broadcast = true) => {
+// 隣のコマへ動くときだけ動きを付ける（Home / End・URL・読み直しはすぐ切り替える）
+let shown = null;
+const go = (n, broadcast = true, anim = true) => {
   n = Math.max(0, Math.min(N - 1, n));
+  motion.settle(cur);
+  const from = shown;
+  const animate = anim && from !== null && Math.abs(n - from) === 1;
+  const cap = animate ? motion.capture(cur.firstElementChild) : null;
   i = n;
+  shown = n;
   put(cur, i, false);
   if (presenter) {
     put(next, i + 1, true);
@@ -154,6 +169,16 @@ const go = (n, broadcast = true) => {
   }
   history.replaceState(null, "", "#" + (i + 1));
   layout();
+  if (cap) {
+    const a = CFG.slides[from];
+    const b = CFG.slides[n];
+    let pre = null;
+    // 目次へ進むとき: 前の目次の「今の章」から色を移す
+    if (b.type === "agenda" && a.type !== "agenda" && n > from) {
+      for (let j = n - 1; j >= 0; j--) if (CFG.slides[j].type === "agenda") { pre = motion.colorsOf(all[j]); break; }
+    }
+    motion.play(cur, cap, { step: a.slideId === b.slideId, pre });
+  }
   if (broadcast && ch) ch.postMessage({ type: "go", i });
 };
 if (ch) ch.onmessage = (e) => {
@@ -178,8 +203,8 @@ addEventListener("keydown", (e) => {
   const k = e.key;
   if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter", "n"].includes(k)) go(i + 1);
   else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace", "p"].includes(k)) go(i - 1);
-  else if (k === "Home") go(0);
-  else if (k === "End") go(N - 1);
+  else if (k === "Home") go(0, true, false);
+  else if (k === "End") go(N - 1, true, false);
   else if (k === "f" || k === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
   else if (k === "b" || k === "B" || k === ".") toggleBlack();
   else if ((k === "s" || k === "S") && !presenter) openPresenter();
@@ -201,8 +226,8 @@ if (!presenter) {
   document.body.appendChild(help);
   setTimeout(() => help.classList.add("off"), 4000);
 }
-addEventListener("hashchange", () => { const n = fromHash(); if (n !== null && n !== i) go(n); });
-addEventListener("resize", layout);
+addEventListener("hashchange", () => { const n = fromHash(); if (n !== null && n !== i) go(n, true, false); });
+addEventListener("resize", () => { motion.settle(cur); layout(); });
 document.fonts.ready.then(layout);
 // 発表者用は今の位置を聞く
 go(i, !presenter && explicit);
@@ -227,9 +252,9 @@ try {
 
 /** 発表用の HTML（全スライド・全段階）。view で聴衆用 / 発表者用を切り替える */
 export function presentHtml(ir: DeckIR, view: PresentView, assetUrl: (src: string) => string): string {
-  const slides = ir.slides.map((s) => ({ slideId: s.slideId, step: s.step, notes: s.notes ?? "" }));
+  const slides = ir.slides.map((s) => ({ slideId: s.slideId, step: s.step, ...(s.type ? { type: s.type } : {}), notes: s.notes ?? "" }));
   const px = (pt: number) => (pt * 4) / 3;
   return deckHtml(ir, { fontCss: fontCss(), imageUrl: (src) => (src.startsWith("data:") ? src : assetUrl(src)) })
     .replace("</head>", `<style>${css}</style></head>`)
-    .replace("</body>", `${script({ slides, view, w: px(canvas.w), h: px(canvas.h) })}</body>`);
+    .replace("</body>", `${script({ slides, view, w: px(canvas.w), h: px(canvas.h), motion })}</body>`);
 }

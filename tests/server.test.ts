@@ -81,6 +81,10 @@ describe("サーバ", () => {
     expect(html).toContain("話す\\u003c/script>こと");
     expect(html).not.toContain("mzslide:edit");
     expect(html).toContain('"view":"audience"');
+    // 動き: ブラウザ側のスクリプト、トークンの時間、要素の対応キー
+    expect(html).toContain("function mzMotion(M)");
+    expect(html).toContain('"motion":{"morph":{"duration"');
+    expect(html).toMatch(/data-k="ttl"/);
     expect(await (await app.request("/api/present?view=presenter", { headers: H })).text()).toContain('"view":"presenter"');
   });
   it("画像は Deck・プロフィールの下だけ", async () => {

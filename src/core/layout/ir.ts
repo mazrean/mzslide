@@ -72,6 +72,8 @@ export type SlideIR = {
   id: string;
   slideId: string;
   step: number;
+  /** スライド型（deck.yaml の type）。発表モードの動きの決め方に使う */
+  type?: string;
   background: string;
   elements: Element[];
   notes?: string;
