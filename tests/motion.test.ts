@@ -74,6 +74,22 @@ describe("発表モードの動き: 対応キー", () => {
     expect(keyOf(at("k1"), (id) => /_code_l\d+$/.test(id))).toEqual(["code:line:a()", "code:line:b()"]);
     expect(keyOf(at("k2"), (id) => /_code_l\d+$/.test(id))).toEqual(["code:line:a()", "code:line:x()", "code:line:b()", "code:line:b()#1"]);
   });
+  it("吹き出し・注釈は番号しかないので、別のスライドとは対応しない", async () => {
+    const d = Deck.parse({
+      meta: { title: "t", chapters: ["c"] },
+      slides: ["x", "y"].map((id) => ({
+        id,
+        type: "diagram",
+        outlineRef: "c0.i0",
+        title: "図",
+        diagram: { nodes: [{ id: "a" }, { id: "b" }], callouts: [{ target: id === "x" ? "a" : "b", text: "注" }] },
+      })),
+    });
+    const r = await layoutDeck(d, { baseDir: ".", icons: () => undefined });
+    const cs = r.ir.slides.map((s) => keyOf(s, (id) => /_c[pbt]0$/.test(id)));
+    expect(cs[0]).toHaveLength(3);
+    expect(cs[0]!.filter((k) => cs[1]!.includes(k))).toEqual([]);
+  });
   it("HTML には data-k と、グループの子にも data-t が付く", () => {
     const html = slideHtml(at("d1", 1), { fontCss: [] });
     expect(html).toContain('data-type="diagram"');

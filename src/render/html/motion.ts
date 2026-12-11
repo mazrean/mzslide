@@ -3,7 +3,8 @@
 //
 // - 同じスライドの段階どうし: 要素 ID がそのまま対応する（段階は要素を消す・色を変えるだけで座標は同じ）
 // - スライドをまたぐとき: ID の先頭のスライド ID を外した「役割」で対応させる
-//   （見出し・ページ番号・目次・同じ ID の図のノード。コードの行は中身で対応させる）
+//   （見出し・ページ番号・目次・同じ ID の図のノード。コードの行は中身で対応させる。
+//    吹き出し・注釈は番号しかないので、別のスライドとは対応させない）
 import type { Element, SlideIR } from "../../core/layout/ir.js";
 
 export type MotionAttrs = {
@@ -41,6 +42,8 @@ export function motionAttrs(s: SlideIR): Map<string, MotionAttrs> {
       // 図の線とラベル: 通し番号ではなく、どこからどこへの線かで対応させる
       const edge = /^((?:.*_)?d)_(e|el)\d+$/.exec(local);
       if (edge && target?.startsWith("edge:")) key = `${edge[1]}:${target}${edge[2] === "el" ? ":label" : e.kind === "line" ? "" : ":block"}`;
+      // 吹き出し・コードの注釈: 番号は指す相手と関係ないので、別のスライドとは対応させない
+      if (/^(callout|annot):/.test(target ?? "")) key = `${s.slideId}:${local}`;
       out.set(e.id, { key: uniq(key), ...(target ? { target } : {}) });
     }
   };

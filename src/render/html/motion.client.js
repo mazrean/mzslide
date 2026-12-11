@@ -80,7 +80,7 @@ function mzMotion(M) {
       }
       if (!Object.keys(a).length) return;
       any = true;
-      n.animate([a, b], { fill: "backwards", ...opts });
+      anim(n, [a, b], opts);
     });
     return any;
   };
@@ -94,12 +94,13 @@ function mzMotion(M) {
     const sx = isText(el) ? sy : now.w ? old.r.w / now.w : 1;
     const opts = { duration: M.morph.duration, easing: M.morph.easing };
     if (Math.abs(dx) + Math.abs(dy) > 0.5 || Math.abs(sx - 1) > 0.005 || Math.abs(sy - 1) > 0.005) {
-      el.animate(
+      anim(
+        el,
         [
           { transformOrigin: "0 0", transform: `translate(${dx}px,${dy}px) scale(${sx},${sy})` },
           { transformOrigin: "0 0", transform: "none" },
         ],
-        { fill: "backwards", ...opts },
+        opts,
       );
     }
     tween(el, old.paints, opts);
@@ -119,21 +120,22 @@ function mzMotion(M) {
     return "fade";
   };
 
-  const fadeIn = (el, delay, duration = M.fadeIn.duration) => {
-    if (el.tagName !== "IMG") return el.animate([{ opacity: 0 }, { opacity: 1 }], { duration, delay, easing: "ease-out", fill: "backwards" });
-    // 画像そのものを動かすと、Chrome は動き終わっても縮小を粗い補間のまま描く（スクリーンショットがつぶれる）。
-    // 背景色の覆いを重ねて、覆いのほうを消す
-    const sec = el.closest(".slide");
-    const veil = document.createElement("div");
-    veil.className = "veil";
-    Object.assign(veil.style, { position: "absolute", left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height, background: sec ? sec.style.background : "transparent", pointerEvents: "none" });
-    el.after(veil);
-    const clean = () => veil.remove();
-    cleanups.push(clean);
-    const a = veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration, delay, easing: "ease-out", fill: "both" });
-    a.onfinish = clean;
-    return a;
+  /**
+   * すべての動きはここを通す。画像（<img>）には、最初のキーフレームにごく小さな縮小を混ぜる。
+   * Chrome は初めて描く画像を不透明度や平行移動だけで動かすと、動き終わっても縮小を粗い補間のまま描き続ける
+   * （同じ画像の別の要素にも残る）。拡大縮小を含む動きなら、終わったときに描き直す。
+   */
+  const anim = (el, frames, opts) => {
+    if (el.tagName === "IMG") {
+      const f0 = { ...frames[0] };
+      f0.transform = (f0.transform && f0.transform !== "none" ? f0.transform + " " : "") + `scale(${M.imageNudge})`;
+      if (!f0.transformOrigin) f0.transformOrigin = "50% 50%";
+      frames = [f0, ...frames.slice(1).map((f) => ({ transform: "none", ...f, ...(f0.transformOrigin && !f.transformOrigin ? { transformOrigin: f0.transformOrigin } : {}) }))];
+    }
+    return el.animate(frames, { fill: "backwards", ...opts });
   };
+
+  const fadeIn = (el, delay, duration = M.fadeIn.duration) => anim(el, [{ opacity: 0 }, { opacity: 1 }], { duration, delay, easing: "ease-out" });
 
   /** 線を始点から引く。点線でも形を崩さないよう、線そのものではなくマスクを伸ばす */
   const drawLine = (svg, delay) => {
@@ -149,7 +151,7 @@ function mzMotion(M) {
     m.setAttribute("points", pl.getAttribute("points") || "");
     m.setAttribute("fill", "none");
     m.setAttribute("stroke", "#fff");
-    m.setAttribute("stroke-width", String((Number(pl.getAttribute("stroke-width")) || 1) * 4));
+    m.setAttribute("stroke-width", String((Number(pl.getAttribute("stroke-width")) || 1) * M.draw.maskWidth));
     m.setAttribute("stroke-linejoin", "round");
     m.setAttribute("pathLength", "1");
     m.setAttribute("stroke-dasharray", "1 1");
@@ -167,7 +169,7 @@ function mzMotion(M) {
     cleanups.push(clean);
     const a = m.animate([{ strokeDashoffset: "1px" }, { strokeDashoffset: "0px" }], { duration: M.draw.duration, delay, easing: M.draw.easing, fill: "both" });
     a.onfinish = clean;
-    for (const head of svg.querySelectorAll("polygon")) fadeIn(head, delay + M.draw.duration * 0.75, 120);
+    for (const head of svg.querySelectorAll("polygon")) fadeIn(head, delay + M.draw.duration * M.draw.headAt, M.draw.headDuration);
   };
 
   /**
@@ -249,18 +251,19 @@ function mzMotion(M) {
         if (how === "draw") drawLine(el, M.draw.delay + st);
         else if (how === "wipe") {
           const from = el.dataset.shape === "downArrow" ? "inset(0px 0px 100% 0px)" : "inset(0px 100% 0px 0px)";
-          el.animate([{ clipPath: from }, { clipPath: "inset(0px 0px 0% 0px)" }], { duration: M.draw.duration, delay: M.draw.delay + st, easing: M.draw.easing, fill: "backwards" });
-        } else if (how === "after") fadeIn(el, M.draw.delay + st + M.draw.duration * 0.6);
+          anim(el, [{ clipPath: from }, { clipPath: "inset(0px 0px 0% 0px)" }], { duration: M.draw.duration, delay: M.draw.delay + st, easing: M.draw.easing });
+        } else if (how === "after") fadeIn(el, M.draw.delay + st + M.draw.duration * M.draw.labelAt);
         else if (how === "rise")
-          el.animate([{ opacity: 0, transform: `translateY(${M.rise.offset * PX}px)` }, { opacity: 1, transform: "none" }], { duration: M.rise.duration, delay: M.rise.delay + st, easing: M.easeOut, fill: "backwards" });
+          anim(el, [{ opacity: 0, transform: `translateY(${M.rise.offset * PX}px)` }, { opacity: 1, transform: "none" }], { duration: M.rise.duration, delay: M.rise.delay + st, easing: M.easeOut });
         else if (how === "grow" || how === "pop") {
           const P = how === "grow" ? M.grow : M.pop;
-          el.animate(
+          anim(
+            el,
             [
               { opacity: 0, transformOrigin: origin, transform: `scale(${P.from})` },
               { opacity: 1, transformOrigin: origin, transform: "none" },
             ],
-            { duration: P.duration, delay: P.delay + st, easing: P.easing || M.easeOut, fill: "backwards" },
+            { duration: P.duration, delay: P.delay + st, easing: P.easing || M.easeOut },
           );
         } else fadeIn(el, M.fadeIn.delay + st);
       }

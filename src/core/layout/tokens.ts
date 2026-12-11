@@ -242,13 +242,18 @@ export const motion = {
   grow: { duration: 320, delay: 110, from: 0.92 },
   /** 注釈・吹き出し: はずむように */
   pop: { duration: 300, delay: 140, from: 0.8, easing: "cubic-bezier(.34,1.56,.64,1)" },
-  /** 線・太い矢印: 始点から引く。ラベルと矢じりは引き終わりに */
-  draw: { duration: 380, delay: 90, easing: "cubic-bezier(.6,0,.2,1)" },
+  /**
+   * 線・太い矢印: 始点から引く。矢じりは headAt、ラベルは labelAt（引く時間に対する割合）から出す。
+   * maskWidth: 線を隠すマスクの太さ（線幅の倍数。折れ目も覆えるように）
+   */
+  draw: { duration: 380, delay: 90, easing: "cubic-bezier(.6,0,.2,1)", headAt: 0.75, headDuration: 120, labelAt: 0.6, maskWidth: 4 },
   /** 同じコマで複数の対象が出るときの時間差（上限あり） */
   stagger: { step: 70, max: 350 },
   /** 目次: 前の目次の「今の章」から今の章へ色を移す */
   agenda: { duration: 620 },
   easeOut: "cubic-bezier(.22,1,.36,1)",
+  /** 画像を動かすときに混ぜる、ごく小さな縮小（docs/DECISIONS.md「画像は小さな縮小を混ぜて動かす」） */
+  imageNudge: 0.999,
 } as const;
 
 export const tokens = {
