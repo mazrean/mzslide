@@ -429,7 +429,7 @@ function qrCard(id: string, q: Qr, c: { x: number; y: number; w: number; pad: nu
 /** X のロゴとハンドル名を 1 行に並べる。幅は見積もりで決める */
 function qrHandle(id: string, q: Qr, st: { size: number; color: T.ColorName; lineBox: number; cy: number }, left: (w: number) => number): { elements: Element[]; x: number; w: number } {
   const I = T.qr.icon;
-  const tw = estimateWidth(q.label, st.size);
+  const tw = estimateWidth(q.label, st.size) * T.qr.handleSlack;
   const iw = q.x ? st.size * (I.size + I.gap) : 0;
   const w = iw + tw;
   const x = left(w);
@@ -459,24 +459,20 @@ async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
     return header(id, "(profile 未設定)");
   }
   const els: Element[] = [];
-  if (ctx.qr) {
-    els.push(...qrCard(id, ctx.qr, P.card));
-    const L = P.pill;
-    const cx = P.card.x + P.card.w / 2;
-    const h = qrHandle(id, ctx.qr, { size: L.size, color: L.color, lineBox: L.h, cy: L.y + L.h / 2 }, (w) => cx - w / 2);
-    els.push({ kind: "shape", id: `${id}_pill`, shape: "roundRect", x: h.x - L.padX, y: L.y, w: h.w + L.padX * 2, h: L.h, radius: L.h / 2, fill: C[L.fill] }, ...h.elements);
-  }
-  const x = ctx.qr ? P.x : T.body.left;
-  let nx = x;
+  const x = p.avatar ? P.x : T.body.left;
   if (p.avatar) {
     const A = P.avatar;
-    els.push({ kind: "shape", id: `${id}_avring`, shape: "ellipse", x, y: A.y, w: A.w, h: A.w, fill: C[T.qr.fill], stroke: { color: C[T.qr.color], width: T.qr.stroke } });
-    els.push({ kind: "image", id: `${id}_avatar`, src: resolve(ctx.profileDir ?? ctx.baseDir, p.avatar), x: x + A.ring, y: A.y + A.ring, w: A.w - A.ring * 2, h: A.w - A.ring * 2, round: true });
-    nx += A.w + A.gap;
+    els.push({ kind: "shape", id: `${id}_avring`, shape: "ellipse", x: A.x, y: A.y, w: A.w, h: A.w, fill: C[T.qr.fill], stroke: { color: C[T.qr.color], width: T.qr.stroke } });
+    els.push({ kind: "image", id: `${id}_avatar`, src: resolve(ctx.profileDir ?? ctx.baseDir, p.avatar), x: A.x + A.ring, y: A.y + A.ring, w: A.w - A.ring * 2, h: A.w - A.ring * 2, round: true });
   }
-  const w = T.body.right - nx;
-  if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x: nx, cy: P.ruby.cy, w, lineBox: P.ruby.lineBox }));
-  els.push(textLine(`${id}_name`, p.name, { size: P.name.size, color: P.name.color, bold: true }, { x: nx, cy: p.ruby ? P.name.cy : P.name.cyAlone, w, lineBox: P.name.lineBox }));
+  const w = (ctx.qr ? P.card.x - P.gap : T.body.right) - x;
+  if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x, cy: P.ruby.cy, w, lineBox: P.ruby.lineBox }));
+  els.push(textLine(`${id}_name`, p.name, { size: P.name.size, color: P.name.color, bold: true }, { x, cy: p.ruby ? P.name.cy : P.name.cyAlone, w, lineBox: P.name.lineBox }));
+  if (ctx.qr) {
+    const L = P.pill;
+    const h = qrHandle(id, ctx.qr, { size: L.size, color: L.color, lineBox: L.h, cy: L.y + L.h / 2 }, () => x + L.padX);
+    els.push({ kind: "shape", id: `${id}_pill`, shape: "roundRect", x, y: L.y, w: h.w + L.padX * 2, h: L.h, radius: L.h / 2, fill: C[L.fill] }, ...h.elements, ...qrCard(id, ctx.qr, P.card));
+  }
   els.push(...layoutBody(id, undefined, p.bullets, { dx: x - T.body.left, top: P.bulletsTop }).elements);
   return els;
 }

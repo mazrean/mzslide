@@ -123,22 +123,24 @@ export const agenda = {
 } as const;
 
 /**
- * 自己紹介。左に QR のカードとハンドル名、右にアバター・名前・箇条書きの 2 段組（参考: https://cp-20.github.io/regex-calc/#2 ）。
- * 左右の段は上端（card.y）と下端（pill の下端）をそろえ、全体を縦の中央に置く
+ * 自己紹介。左に大きな円いアバター（主役）、右に名前・ハンドル名と小さめの QR、その下に箇条書き。
+ * 左右とも、全体を縦の中央に置く
  */
 export const profile = {
-  /** QR のカード。pad は白い余白（QR の読み取りに要る） */
-  card: { x: 70, y: 70, w: 216, pad: 22, radius: 20 },
-  /** ハンドル名。カードの下に、カードと中央をそろえる */
-  pill: { y: 302, h: 32, padX: 16, size: 18, fill: "navy" as ColorName, color: "white" as ColorName },
-  /** 右の段の左端。QR がなければ本文の左端 */
-  x: 326,
   /** アバター: 縁（ring）の円の中に、円く切り抜いて置く */
-  avatar: { y: 70, w: 100, ring: 4, gap: 18 },
-  ruby: { cy: 92, size: 16, lineBox: 22, color: "text" as ColorName },
-  /** 名前の中心。ルビがなければアバターと中央をそろえる（cyAlone） */
-  name: { cy: 128, cyAlone: 120, size: 46, lineBox: 56, color: "navy" as ColorName },
-  bulletsTop: 198,
+  avatar: { x: 50, y: 77, w: 250, ring: 6 },
+  /** 右の段の左端。アバターがなければ本文の左端 */
+  x: 328,
+  /** QR のカード。名前の右。pad は白い余白（QR の読み取りに要る） */
+  card: { x: 582, y: 66, w: 108, pad: 11, radius: 11 },
+  /** 名前と QR の間隔 */
+  gap: 12,
+  ruby: { cy: 78, size: 16, lineBox: 22, color: "text" as ColorName },
+  /** 名前の中心。ルビがなければ cyAlone */
+  name: { cy: 112, cyAlone: 98, size: 46, lineBox: 56, color: "navy" as ColorName },
+  /** ハンドル名。下端を QR のカードとそろえる */
+  pill: { y: 144, h: 30, padX: 14, size: 16, fill: "navy" as ColorName, color: "white" as ColorName },
+  bulletsTop: 200,
 } as const;
 
 /** 自己紹介以外の全スライドの右上に置く、連絡先（X）の QR */
@@ -158,6 +160,8 @@ export const qr = {
   icon: { size: 0.95, gap: 0.35 },
   /** 文字幅の見積もりの余裕（本文が QR に届くかの判定と、ハンドル名の箱） */
   textSlack: 1.08,
+  /** ハンドル名の見積もりの補正（@ と英数字だけの実測）。ラベルの左右の余白をそろえる */
+  handleSlack: 1.04,
 } as const;
 
 export const diagram = {

@@ -31,10 +31,13 @@ const at = (ss: SlideIR[], id: string) => ss.find((s) => s.slideId === id)!;
 const c = T.qr.card;
 
 describe("連絡先の QR", () => {
-  it("自己紹介以外の全コマの右上に出る。自己紹介では大きい", () => {
+  it("自己紹介以外の全コマの右上に出る。自己紹介では少し大きいが、アバターのほうが目立つ", () => {
     for (const s of slides) {
       const q = find(s, "qr")!;
-      if (s.type === "profile") expect(q.w).toBeGreaterThan(T.qr.card.w * 2);
+      if (s.type === "profile") {
+        expect(q.w).toBeGreaterThan(c.w);
+        expect(find(s, "avatar")!.w).toBeGreaterThan(q.w * 2);
+      }
       else expect([q.x, q.y, q.w]).toEqual([c.x + c.pad, c.y + c.pad, c.w - c.pad * 2]);
     }
   });
