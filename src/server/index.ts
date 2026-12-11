@@ -11,12 +11,10 @@ import { runGeneration, syncWithOutline } from "../agent/generate.js";
 import { loadAiConfig } from "../agent/config.js";
 import { reviewable, threeSecondTest } from "../agent/review.js";
 import { autoTypes, DeckSession } from "../agent/session.js";
-import { formatDiagnostic } from "../check/index.js";
 import { colorProps, fieldOf, getField, setColor, setField, type DiagramKind } from "../core/deck/edit.js";
 import { colorNames } from "../core/layout/tokens.js";
 import { iconsDir } from "../icons/library.js";
 import { ensureDeckIcons, ensureIcon, iconFile, importLocalIcon, maxImportBytes, searchIcons } from "../icons/store.js";
-import { hasErrors } from "../core/lint/index.js";
 import { outlineIndex, OutlineError, parseOutline } from "../core/outline/parse.js";
 import { Deck, Slide } from "../core/schema/deck.js";
 import { openRenderer, type Renderer } from "../render/png/index.js";
@@ -24,7 +22,7 @@ import { emojiFontFile, fontFile, previewHtml } from "./preview.js";
 
 export type ServerOptions = { dir: string; port?: number; webDist?: string; log?: (s: string) => void };
 
-type Event = { type: "deck"; version: number } | { type: "log"; text: string } | { type: "busy"; task: string | null } | { type: "exported"; url: string };
+type Event = { type: "deck"; version: number } | { type: "log"; text: string } | { type: "busy"; task: string | null };
 
 /** 手で編集したかの比較から外す項目（AI・ツールが書く管理用の項目） */
 const meta = new Set(["review", "source", "locked", "variants", "proposedSplit"]);
@@ -104,7 +102,7 @@ export class AppState {
     return png;
   }
 
-  /** 長い処理（生成・書き出し）は 1 つずつ */
+  /** 長い処理（生成など）は 1 つずつ */
   async task<T>(name: string, f: () => Promise<T>): Promise<T> {
     if (this.busy) throw new HttpError(409, `${this.busy} の途中`);
     this.busy = name;
@@ -337,20 +335,6 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     return c.json(await deckView());
   });
 
-  app.post("/api/export", async (c) => {
-    const url = await state.task("書き出し", async () => {
-      const ds = await s.check();
-      if (hasErrors(ds)) throw new HttpError(409, `lint の error があるので書き出さない:\n${ds.filter((d) => d.severity === "error").map(formatDiagnostic).join("\n")}`);
-      const { exportDeck } = await import("../export/gslides/run.js");
-      return exportDeck(s.loaded.file, { forceNew: false, thumbnails: false });
-    });
-    // 書き出しで meta.presentationId が書き込まれるので読み直す
-    const fresh = await DeckSession.open(s.loaded.file);
-    s.deck.meta = fresh.deck.meta;
-    state.emit({ type: "exported", url });
-    await state.changed();
-    return c.json({ url });
-  });
 
   app.get("/api/preview/:id", async (c) => {
     const x = slideOr404(c.req.param("id"));

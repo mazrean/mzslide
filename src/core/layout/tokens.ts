@@ -27,10 +27,7 @@ export type ColorName = keyof typeof color;
 export const colorNames = Object.keys(color) as ColorName[];
 
 export const font = {
-  /** 書き出し（Google スライド）で指定するフォント名 */
-  sans: "Arial",
-  mono: "Roboto Mono",
-  /** プレビュー／PNG 用。Arial と同じメトリクスの Arimo と、日本語用に Noto Sans JP を同梱 */
+  /** プレビュー・発表・PNG 用。Arial と同じメトリクスの Arimo と、日本語用に Noto Sans JP を同梱 */
   cssSans: `Arimo, "Noto Sans JP", "Noto Color Emoji", sans-serif`,
   cssMono: `"Roboto Mono", "Noto Sans JP", monospace`,
 } as const;

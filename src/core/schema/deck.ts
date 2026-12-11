@@ -239,8 +239,6 @@ export const Deck = z.object({
     chapters: z.array(z.string()).default([]),
     /** プロフィールファイル（deck.yaml からの相対パス）。省略時は ~/.config/mzslide/profile.yaml */
     profile: z.string().optional(),
-    presentationId: z.string().optional(),
-    url: z.string().optional(),
   }),
   slides: z.array(Slide),
 });

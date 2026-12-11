@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import YAML from "yaml";
@@ -40,9 +40,3 @@ export async function loadDeck(dirOrFile: string): Promise<LoadedDeck> {
   return { dir, file: path.resolve(file), deck, profile, profileDir: path.dirname(profileFile) };
 }
 
-/** meta の一部だけを書き換えて保存する（コメントや並びを保つため YAML Document を使う） */
-export async function updateDeckMeta(file: string, patch: Record<string, string>) {
-  const doc = YAML.parseDocument(await readFile(file, "utf8"));
-  for (const [k, v] of Object.entries(patch)) doc.setIn(["meta", k], v);
-  await writeFile(file, doc.toString());
-}

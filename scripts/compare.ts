@@ -1,6 +1,6 @@
-// 元スライド画像・プレビュー PNG・（あれば）Google スライドのサムネイルを横に並べた比較画像を作る。
+// 元スライド画像とプレビュー PNG を横に並べた比較画像を作る。
 // usage: pnpm tsx scripts/compare.ts <deckDir> [--diff]
-//   入力: <deckDir>/reference/slide_<n>.jpg, <deckDir>/out/*.png, <deckDir>/out/gslides/*.png
+//   入力: <deckDir>/reference/slide_<n>.jpg, <deckDir>/out/*.png
 //   出力: <deckDir>/out/compare/<id>.png と sheet.png
 import { existsSync, readdirSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -16,7 +16,6 @@ const outDir = path.join(dir, "out");
 const cmpDir = path.join(outDir, "compare");
 await mkdir(cmpDir, { recursive: true });
 const pngs = readdirSync(outDir).filter((f) => f.endsWith(".png"));
-const gsDir = path.join(outDir, "gslides");
 const url = (f: string) => pathToFileURL(f).href;
 
 const rows: { id: string; cols: { label: string; src: string }[] }[] = [];
@@ -26,7 +25,6 @@ for (const f of pngs.sort()) {
   const n = map[id];
   if (n !== undefined && existsSync(path.join(dir, "reference", `slide_${n}.jpg`))) cols.push({ label: `元資料 #${n + 1}`, src: path.join(dir, "reference", `slide_${n}.jpg`) });
   cols.push({ label: `プレビュー ${id}`, src: path.join(outDir, f) });
-  if (existsSync(path.join(gsDir, f))) cols.push({ label: `Google スライド`, src: path.join(gsDir, f) });
   rows.push({ id, cols });
 }
 
@@ -38,7 +36,7 @@ const css = `body{margin:0;background:#333;color:#fff;font:14px sans-serif}.row{
 for (const r of rows) {
   const pair = (label: string, a?: { src: string }, b?: { src: string }) =>
     a && b ? `<div class="c"><div>${label}</div><div class="ov"><img src="${url(a.src)}"><img src="${url(b.src)}"></div></div>` : "";
-  const ovl = diff ? pair("差分（元資料 − プレビュー）", find(r, "元資料"), find(r, "プレビュー")) + pair("差分（プレビュー − Google スライド）", find(r, "プレビュー"), find(r, "Google")) : "";
+  const ovl = diff ? pair("差分（元資料 − プレビュー）", find(r, "元資料"), find(r, "プレビュー")) : "";
   const html = `<style>${css}</style><div class="row">${r.cols.map((c) => `<div class="c"><div>${c.label}</div><img src="${url(c.src)}"></div>`).join("")}${ovl}</div>`;
   const tmp = path.join(cmpDir, `_${r.id}.html`);
   await writeFile(tmp, html);

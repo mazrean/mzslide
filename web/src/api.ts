@@ -15,7 +15,7 @@ export type DeckView = {
 
 export type OutlineLine = { id: string; line: number };
 
-export type ServerEvent = { type: "deck"; version: number } | { type: "log"; text: string } | { type: "busy"; task: string | null } | { type: "exported"; url: string };
+export type ServerEvent = { type: "deck"; version: number } | { type: "log"; text: string } | { type: "busy"; task: string | null };
 
 /** 書き込みの通信（GET 以外）の件数。ヘッダの「通信中…」に使う */
 export const inflight = (() => {
@@ -87,7 +87,6 @@ export const api = {
     call<DeckView & { id: string }>("POST", "/api/icons/import", b),
   fetchDeckIcons: () => call<DeckView & { errors: { id: string; error: string }[] }>("POST", "/api/icons/fetch-deck"),
   review: (slideId: string) => call<DeckView>("POST", `/api/slides/${slideId}/review`),
-  exportDeck: () => call<{ url: string }>("POST", "/api/export"),
 };
 
 export function connectEvents(on: (e: ServerEvent) => void): () => void {

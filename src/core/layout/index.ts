@@ -155,7 +155,7 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
   let y = B.top;
   if (lead) {
     const t = textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.center, w: B.right - B.lead.x - dx, lineBox: B.lead.advance });
-    els.push({ ...t, flow: { block, left } });
+    els.push(t);
     y += B.lead.advance + B.lead.gapAfter;
   }
   const line = (lv: typeof B.l1 | typeof B.l2, level: 1 | 2, text: string, key: string) => {
@@ -164,9 +164,9 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
     const target = `bullet:${key}`;
     const mid = `${id}_bm${key.replace(".", "_")}`;
     const mx = left + m.first - m.gap - m.size;
-    els.push({ kind: "shape", id: mid, target, shape: m.shape, x: mx, y: cy + m.bottom - m.size, w: m.size, h: m.size, fill: C[m.color], flow: { block } });
+    els.push({ kind: "shape", id: mid, target, shape: m.shape, x: mx, y: cy + m.bottom - m.size, w: m.size, h: m.size, fill: C[m.color] });
     const t = textLine(`${id}_b${key.replace(".", "_")}`, text, { size: lv.size, color: lv.color }, { x: lv.textX + dx, cy, w: B.right - lv.textX - dx, lineBox: lv.advance }, "left", target);
-    els.push({ ...t, flow: { block, left, level, marker: mid } });
+    els.push(t);
     y += lv.advance;
   };
   bullets.forEach((b, i) => {

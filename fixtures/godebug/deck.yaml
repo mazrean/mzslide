@@ -6,8 +6,6 @@ meta:
   author: "@mazrean"
   profile: ./profile.yaml
   chapters: [ GODEBUGとは, GODEBUG削除ポリシー策定, これからの注意点, まとめ ]
-  presentationId: 1fJmNhA43LFwMCs_ztgUiig99bYZkBZ5BZQAMPsVOxCk
-  url: https://docs.google.com/presentation/d/1fJmNhA43LFwMCs_ztgUiig99bYZkBZ5BZQAMPsVOxCk/edit
 slides:
   - { id: s01, type: title, outlineRef: meta }
   - { id: s02, type: profile, outlineRef: meta }

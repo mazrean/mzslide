@@ -13,7 +13,6 @@ export function App() {
   const [busy, setBusy] = useState<string | null>(null);
   const [log, setLog] = useState<string[]>([]);
   const [error, setError] = useState("");
-  const [exported, setExported] = useState<string>();
 
   const onError = useCallback((e: unknown) => setError((e as Error).message ?? String(e)), []);
   const onDeck = useCallback((v: DeckView) => {
@@ -31,7 +30,6 @@ export function App() {
       if (e.type === "deck") void refresh();
       if (e.type === "log") setLog((l) => [...l.slice(-200), e.text]);
       if (e.type === "busy") setBusy(e.task);
-      if (e.type === "exported") setExported(e.url);
     });
   }, [refresh, onError]);
 
@@ -130,29 +128,11 @@ export function App() {
         >
           {busy === "生成" ? "生成中…" : `生成${pending ? `（未生成 ${pending}）` : ""}`}
         </Btn>
-        <Btn
-          className="primary"
-          state={busy === "書き出し" ? "pending" : act.is("export")}
-          disabled={!!busy || errors > 0}
-          title={errors ? `lint の error が ${errors} 件` : "Google スライドへ書き出す"}
-          onClick={() => act.run("export", api.exportDeck, (r) => setExported(r.url))}
-        >
-          {busy === "書き出し" || act.is("export") === "pending" ? "書き出し中…" : "Google スライドへ書き出し"}
-        </Btn>
       </header>
-      {(error || exported) && (
-        <div className={`banner ${error ? "error" : "ok"}`}>
-          {error ? (
-            <pre>{error}</pre>
-          ) : (
-            <span>
-              書き出した:{" "}
-              <a href={exported} target="_blank" rel="noreferrer">
-                {exported}
-              </a>
-            </span>
-          )}
-          <button className="ghost" onClick={() => (setError(""), setExported(undefined))}>
+      {error && (
+        <div className="banner error">
+          <pre>{error}</pre>
+          <button className="ghost" onClick={() => setError("")}>
             閉じる
           </button>
         </div>
