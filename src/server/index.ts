@@ -1,5 +1,5 @@
 // GUI のサーバ（Hono）。127.0.0.1 だけで待ち受ける。Deck の変更はすべてここを通し、zod と lint で検査してから保存する。
-import { existsSync } from "node:fs";
+import { existsSync, watch, type FSWatcher } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,6 +72,12 @@ export class AppState {
   async changed() {
     this.version++;
     await this.session.save();
+    this.emit({ type: "deck", version: this.version });
+  }
+
+  /** Deck は同じで、部品のファイルが変わった（プレビュー・発表を読み直させる） */
+  reload() {
+    this.version++;
     this.emit({ type: "deck", version: this.version });
   }
 
@@ -520,6 +526,35 @@ async function ensureDeck(dir: string, log: (s: string) => void) {
   }
 }
 
+/** <dir>/components/ の変更を知らせる。後から作られても気付くよう、Deck のディレクトリも見る */
+function watchComponents(dir: string, onChange: () => void): { close: () => void } {
+  const target = path.join(dir, "components");
+  let inner: FSWatcher | undefined;
+  let timer: NodeJS.Timeout | undefined;
+  // 1 回の保存で何度も届くのでまとめる
+  const fire = () => {
+    clearTimeout(timer);
+    timer = setTimeout(onChange, 150);
+  };
+  const attach = () => {
+    inner?.close();
+    inner = existsSync(target) ? watch(target, fire).on("error", () => {}) : undefined;
+  };
+  attach();
+  const outer = watch(dir, (_e, f) => {
+    if (f !== "components") return;
+    attach();
+    fire();
+  }).on("error", () => {});
+  return {
+    close: () => {
+      clearTimeout(timer);
+      inner?.close();
+      outer.close();
+    },
+  };
+}
+
 export async function startServer(o: ServerOptions): Promise<{ server: ServerType; url: string; close: () => Promise<void> }> {
   const log = o.log ?? ((t: string) => console.error(t));
   await ensureDeck(o.dir, log);
@@ -529,6 +564,7 @@ export async function startServer(o: ServerOptions): Promise<{ server: ServerTyp
   state.on((e) => {
     if (e.type === "log") log(e.text);
   });
+  const watchers = watchComponents(o.dir, () => state.reload());
   const webDist = o.webDist ?? path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "web", "dist");
   const app = createApp(state, { webDist });
   const wss = new WebSocketServer({ noServer: true });
@@ -538,6 +574,7 @@ export async function startServer(o: ServerOptions): Promise<{ server: ServerTyp
     server,
     url: `http://127.0.0.1:${port}`,
     close: async () => {
+      watchers.close();
       wss.close();
       server.close();
       await renderer.close();

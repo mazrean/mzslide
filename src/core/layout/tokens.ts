@@ -249,11 +249,21 @@ export const motion = {
   draw: { duration: 380, delay: 90, easing: "cubic-bezier(.6,0,.2,1)", headAt: 0.75, headDuration: 120, labelAt: 0.6, maskWidth: 4 },
   /** 同じコマで複数の対象が出るときの時間差（上限あり） */
   stagger: { step: 70, max: 350 },
+  /** 部品（Web Component）に mz-play で渡す時間。数え上げなど */
+  component: { duration: 900, delay: 120 },
   /** 目次: 前の目次の「今の章」から今の章へ色を移す */
   agenda: { duration: 620 },
   easeOut: "cubic-bezier(.22,1,.36,1)",
   /** 画像を動かすときに混ぜる、ごく小さな縮小（docs/DECISIONS.md「画像は小さな縮小を混ぜて動かす」） */
   imageNudge: 0.999,
+} as const;
+
+/**
+ * 部品（Web Component）に渡すデザイン。部品は色・書体・文字の大きさをここから CSS 変数（--mz-*）で受け取る。
+ * 文字の大きさは pt。display は数字などを大きく見せるとき
+ */
+export const component = {
+  size: { display: 72, title: header.title.size, body: body.l1.size, sub: body.l2.size, caption: 14 },
 } as const;
 
 export const tokens = {
@@ -274,6 +284,7 @@ export const tokens = {
   arrow,
   promo,
   motion,
+  component,
 };
 export type Tokens = typeof tokens;
 

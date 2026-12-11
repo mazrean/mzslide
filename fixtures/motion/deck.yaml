@@ -110,3 +110,25 @@ slides:
     steps:
       - {}
       - reveal: ["bullet:1", "bullet:2"]
+  - id: p1
+    type: content
+    outlineRef: c1.i0
+    title: 部品
+    lead: 前の値から **数える**
+    visual: { component: { name: mz-counter, props: { value: 1200, label: フォロワー, goal: 2000 } } }
+  - id: p2
+    type: content
+    outlineRef: c1.i0
+    title: 部品
+    lead: 前の値から **数える**
+    visual: { component: { name: mz-counter, props: { value: 2080, label: フォロワー, goal: 2000 } } }
+  - id: p3
+    type: component
+    outlineRef: c1.i0
+    title: Deck 専用の部品
+    component: { name: demo-bars, props: { values: "Go:42,Rust:30,Zig:12", unit: 票 } }
+    steps: [{}, {}, {}]
+  - id: p4
+    type: component
+    outlineRef: c1.i0
+    component: { name: mz-counter, props: { value: 99.9, suffix: "%" } }

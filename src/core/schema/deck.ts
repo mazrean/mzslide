@@ -106,11 +106,28 @@ export const Image = z.object({
 
 export const Icons = z.object({ icons: z.array(z.object({ icon: z.string(), label: z.string().optional(), iconColor: ColorToken.optional() })).min(1) });
 
+/**
+ * ユーザーが用意する部品（Web Component）。<deckDir>/components/<name>.js か、同梱の部品（src/render/html/components/）。
+ * name はカスタム要素の名前で、ファイル名にもなる（英小文字・数字・ハイフン。ハイフンを 1 つ以上）。
+ * props はそのまま要素の属性になる（キーは kebab-case にする）。仕組みは docs/SPEC.md §17
+ */
+export const Component = z.object({
+  name: z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)+$/, "英小文字・数字・ハイフン（ハイフンを 1 つ以上。例: mz-counter）"),
+  props: z
+    // class・style・data-* などは描画で使い、on* はスクリプトになるので使えない
+    .record(z.string().regex(/^(?!on|data-|(?:class|style|id|slot|is|part|hidden)$)[a-z][A-Za-z0-9-]*$/, "属性名に使えないキー"), z.union([z.string(), z.number(), z.boolean()]))
+    .default({}),
+});
+export type Component = z.infer<typeof Component>;
+
+/** AI が書ける visual（部品は含めない。AI は見た目を決めない） */
+export const AiVisual = z.union([z.object({ diagram: Diagram }), z.object({ code: Code }), z.object({ image: Image }), Icons]);
 export const Visual = z.union([
   z.object({ diagram: Diagram }),
   z.object({ code: Code }),
   z.object({ image: Image }),
   Icons,
+  z.object({ component: Component }),
 ]);
 
 // ---- 段階表示（§6.3） ----
@@ -174,6 +191,13 @@ export const ScreenshotBody = z.object({
   image: Image.optional(),
   caption: z.string().optional(),
 });
+/** 専用の部品を大きく見せるスライド。title があれば見出しの下、なければ全面 */
+export const ComponentBody = z.object({
+  ...Common,
+  type: z.literal("component"),
+  title: z.string().optional(),
+  component: Component,
+});
 export const SummaryBody = z.object({
   ...Common,
   type: z.literal("summary"),
@@ -192,7 +216,7 @@ export const PromoBody = z.object({
 
 
 /** スライドの本文（型ごと） */
-export const SlideBody = z.discriminatedUnion("type", [TitleBody, ProfileBody, AgendaBody, SectionBody, InverseBody, ContentBody, DiagramBody, CodeBody, ScreenshotBody, SummaryBody, PromoBody]);
+export const SlideBody = z.discriminatedUnion("type", [TitleBody, ProfileBody, AgendaBody, SectionBody, InverseBody, ContentBody, DiagramBody, CodeBody, ScreenshotBody, ComponentBody, SummaryBody, PromoBody]);
 export type SlideBody = z.infer<typeof SlideBody>;
 
 /** 管理用の項目 */
@@ -223,9 +247,10 @@ export const ContentSlide = ContentBody.extend(Managed);
 export const DiagramSlide = DiagramBody.extend(Managed);
 export const CodeSlide = CodeBody.extend(Managed);
 export const ScreenshotSlide = ScreenshotBody.extend(Managed);
+export const ComponentSlide = ComponentBody.extend(Managed);
 export const SummarySlide = SummaryBody.extend(Managed);
 export const PromoSlide = PromoBody.extend(Managed);
-export const Slide = z.discriminatedUnion("type", [TitleSlide, ProfileSlide, AgendaSlide, SectionSlide, InverseSlide, ContentSlide, DiagramSlide, CodeSlide, ScreenshotSlide, SummarySlide, PromoSlide]);
+export const Slide = z.discriminatedUnion("type", [TitleSlide, ProfileSlide, AgendaSlide, SectionSlide, InverseSlide, ContentSlide, DiagramSlide, CodeSlide, ScreenshotSlide, ComponentSlide, SummarySlide, PromoSlide]);
 export type Slide = z.infer<typeof Slide>;
 export type SlideType = Slide["type"];
 

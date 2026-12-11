@@ -58,6 +58,19 @@ export type ImageEl = Box & {
   src: string;
 };
 
+/** ユーザーが用意する部品（Web Component）。中身は部品が描く。レイアウトは箱だけを決める */
+export type ComponentEl = Box & {
+  kind: "component";
+  id: string;
+  target?: string;
+  /** カスタム要素の名前 */
+  name: string;
+  /** 要素の属性になる値 */
+  props: Record<string, string | number | boolean>;
+  /** 部品のスクリプト（絶対パス）。HTML に埋め込む */
+  src: string;
+};
+
 export type GroupEl = {
   kind: "group";
   id: string;
@@ -65,7 +78,7 @@ export type GroupEl = {
   children: Element[];
 };
 
-export type Element = TextEl | ShapeEl | LineEl | ImageEl | GroupEl;
+export type Element = TextEl | ShapeEl | LineEl | ImageEl | ComponentEl | GroupEl;
 
 export type SlideIR = {
   /** slideId + step（段階表示の 1 段） */

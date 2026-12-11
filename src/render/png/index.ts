@@ -7,7 +7,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, type Browser } from "playwright";
 import type { DeckIR } from "../../core/layout/ir.js";
-import { deckHtml, overflowScript } from "../html/index.js";
+import { componentsReadyScript, deckHtml, overflowScript } from "../html/index.js";
 
 const require = createRequire(import.meta.url);
 
@@ -80,6 +80,7 @@ export async function renderPng(ir: DeckIR, outDir: string, opts: { scale?: numb
     await writeFile(htmlPath, html);
     await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(componentsReadyScript);
     const overflows = (await page.evaluate(overflowScript)) as Overflow[];
     const files: string[] = [];
     if (opts.screenshots === false) return { files, overflows };
@@ -119,6 +120,7 @@ export async function openRenderer(): Promise<Renderer> {
         await writeFile(htmlPath, deckHtml(sub, { fontCss }));
         await page.goto(pathToFileURL(htmlPath).href, { waitUntil: "load" });
         await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(componentsReadyScript);
         const overflows = (await page.evaluate(overflowScript)) as Overflow[];
         const pngs = [];
         for (const sec of await page.$$("section.slide")) {

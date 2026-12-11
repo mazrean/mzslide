@@ -1,6 +1,6 @@
 // 発表モードの動きの検証（docs/SPEC.md §15.1）。
 //   pnpm tsx scripts/verify-motion.ts <deckDir>... [--mid "n:t,t;n:t"] [--out dir]
-// 1. 全コマを前後どちら向きにもめくり、動きを終わらせた画面が、そのコマを直接開いた画面とピクセル単位で一致するか
+// 1. 全コマを前後どちら向きにもめくり、動きを終わらせた画面が、そのコマを直接開いた画面とピクセル単位で一致するか（違えば両方を out に保存する）
 // 2. 連打しても最後のコマが正しく出て、前のコマの複製・線のマスクが残らないか
 // 3. --mid: 指定のコマへ進む途中（t ms 時点）の画面を out に保存する（目で確かめる用）
 // Deck は一時ディレクトリに複製してから開く（GUI サーバが書き込んでも元を変えない）。
@@ -33,7 +33,9 @@ async function open(ctx: BrowserContext, url: string, errors: string[]): Promise
 }
 const settle = (p: Page) =>
   p.evaluate(async () => {
-    for (const a of document.getAnimations()) a.finish();
+    // 部品の中（Shadow DOM）の動きは document.getAnimations に含まれない
+    const inner = [...document.querySelectorAll(".frame .c")].flatMap((c) => c.shadowRoot?.getAnimations() ?? []);
+    for (const a of [...document.getAnimations(), ...inner]) a.finish();
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     return { left: document.querySelectorAll(".ghost, mask").length, hash: location.hash };
   });
@@ -62,7 +64,14 @@ for (const src of positionals) {
       const n = dir > 0 ? s + 2 : N - s - 1;
       await p.keyboard.press(dir > 0 ? "ArrowRight" : "ArrowLeft");
       const st = await settle(p);
-      const same = (await p.screenshot()).equals(await fresh(n));
+      const got = await p.screenshot();
+      const want = await fresh(n);
+      const same = got.equals(want);
+      if (!same) {
+        await mkdir(path.join(out, name), { recursive: true });
+        await writeFile(path.join(out, name, `diff-${n}-anim.png`), got);
+        await writeFile(path.join(out, name, `diff-${n}-fresh.png`), want);
+      }
       if (!same || st.left || st.hash !== "#" + n) bad.push(`${dir > 0 ? "→" : "←"}${n}${same ? "" : " 画面が違う"}${st.left ? " 残り" + st.left : ""}`);
     }
   }
@@ -85,7 +94,7 @@ for (const src of positionals) {
         await cdp.send("Animation.enable");
         await cdp.send("Animation.setPlaybackRate", { playbackRate: 0 });
         await q.keyboard.press("ArrowRight");
-        await q.evaluate((t) => document.getAnimations().forEach((a) => (a.currentTime = t)), t);
+        await q.evaluate((t) => [...document.getAnimations(), ...[...document.querySelectorAll(".frame .c")].flatMap((c) => c.shadowRoot?.getAnimations() ?? [])].forEach((a) => (a.currentTime = t)), t);
         await q.waitForTimeout(120);
         await writeFile(path.join(out, name, `${n}_${t}.png`), await q.screenshot());
         await q.close();

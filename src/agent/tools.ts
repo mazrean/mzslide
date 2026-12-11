@@ -3,12 +3,12 @@
 import { z } from "zod";
 import { formatDiagnostic } from "../check/index.js";
 import type { Diagnostic } from "../core/lint/index.js";
-import { CodeBody, ContentBody, DiagramBody, InverseBody, ScreenshotBody, SectionBody, SummaryBody } from "../core/schema/deck.js";
+import { CodeBody, AiVisual, ContentBody, DiagramBody, InverseBody, ScreenshotBody, SectionBody, SummaryBody } from "../core/schema/deck.js";
 import { ensureIcon, iconsInDeck, searchIcons } from "../icons/store.js";
 import type { DeckSession } from "./session.js";
 
 /** AI が書けるスライド（タイトル・自己紹介・目次・告知は自動で作るので含めない） */
-export const AiSlideBody = z.discriminatedUnion("type", [InverseBody, ContentBody, DiagramBody, CodeBody, ScreenshotBody, SummaryBody, SectionBody]);
+export const AiSlideBody = z.discriminatedUnion("type", [InverseBody, ContentBody.extend({ visual: AiVisual.optional() }), DiagramBody, CodeBody, ScreenshotBody, SummaryBody, SectionBody]);
 
 export type ToolOutput = { text: string; images?: Buffer[]; isError?: boolean };
 

@@ -42,6 +42,7 @@ export const severities: Record<string, Severity> = {
   L060: "warn",
   L061: "error",
   L070: "warn",
+  L080: "error",
 };
 
 export type LintOptions = {
@@ -79,7 +80,7 @@ function textFields(s: Slide, p: string): TextField[] {
   const add = (path: string, text: string | undefined, kind: TextField["kind"]) => {
     if (text !== undefined) f.push({ path: `${p}.${path}`, text, kind });
   };
-  if ("title" in s && s.type !== "summary" && s.type !== "promo") add("title", s.title, "title");
+  if ("title" in s && s.title !== undefined && s.type !== "summary" && s.type !== "promo") add("title", s.title, "title");
   if ("lead" in s) add("lead", s.lead, "lead");
   if ("bullets" in s && s.bullets)
     s.bullets.forEach((b, i) => {

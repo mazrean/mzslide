@@ -1,7 +1,8 @@
 // LayoutIR → HTML。GUI のプレビューと PNG 化で共用する。単位は pt のまま CSS に渡す。
+import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import type { DeckIR, Element, ImageEl, LineEl, ShapeEl, SlideIR, TextEl } from "../../core/layout/ir.js";
-import { arrow, canvas, diagram, font } from "../../core/layout/tokens.js";
+import { flatten, type ComponentEl, type DeckIR, type Element, type ImageEl, type LineEl, type ShapeEl, type SlideIR, type TextEl } from "../../core/layout/ir.js";
+import { arrow, canvas, color, component as componentTokens, diagram, font } from "../../core/layout/tokens.js";
 import { motionAttrs, type MotionAttrs } from "./motion.js";
 
 export type HtmlOptions = {
@@ -101,7 +102,18 @@ function image(e: ImageEl, opt: HtmlOptions, m?: MotionAttrs): string {
   return `<img class="i" data-id="${esc(e.id)}"${mo(m)} src="${esc(url)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}">`;
 }
 
-function element(e: Element, opt: HtmlOptions, ms: Map<string, MotionAttrs>): string {
+const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()).replace(/[^a-z0-9-]/g, "");
+
+/** 部品（Web Component）。props は属性に（true は属性だけ、false は付けない）。中身は部品が描く */
+function componentEl(e: ComponentEl, step: number, m?: MotionAttrs): string {
+  const attrs = Object.entries(e.props)
+    .filter(([, v]) => v !== false)
+    .map(([k, v]) => (v === true ? ` ${kebab(k)}` : ` ${kebab(k)}="${esc(String(v))}"`))
+    .join("");
+  return `<${e.name} class="c" data-id="${esc(e.id)}"${mo(m)} data-step="${step}"${attrs} style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}"></${e.name}>`;
+}
+
+function element(e: Element, opt: HtmlOptions, ms: Map<string, MotionAttrs>, step = 0): string {
   const m = ms.get(e.id);
   switch (e.kind) {
     case "text":
@@ -112,15 +124,25 @@ function element(e: Element, opt: HtmlOptions, ms: Map<string, MotionAttrs>): st
       return line(e, m);
     case "image":
       return image(e, opt, m);
+    case "component":
+      return componentEl(e, step, m);
     case "group":
-      return e.children.map((c) => element(c, opt, ms)).join("");
+      return e.children.map((c) => element(c, opt, ms, step)).join("");
   }
 }
 
 export function slideHtml(s: SlideIR, opt: HtmlOptions): string {
   const ms = motionAttrs(s);
-  return `<section class="slide" data-slide="${esc(s.id)}"${s.type ? ` data-type="${esc(s.type)}"` : ""} style="background:${s.background}">${s.elements.map((e) => element(e, opt, ms)).join("")}</section>`;
+  return `<section class="slide" data-slide="${esc(s.id)}"${s.type ? ` data-type="${esc(s.type)}"` : ""} style="background:${s.background}">${s.elements.map((e) => element(e, opt, ms, s.step)).join("")}</section>`;
 }
+
+/** 部品に渡すデザイン（色・書体・文字の大きさ）。値は tokens.ts から */
+const designVars = [
+  ...Object.entries(color).map(([k, v]) => `--mz-${kebab(k)}:${v}`),
+  `--mz-sans:${font.cssSans}`,
+  `--mz-mono:${font.cssMono}`,
+  ...Object.entries(componentTokens.size).map(([k, v]) => `--mz-size-${k}:${v}pt`),
+].join(";");
 
 export const baseCss = `
 *{box-sizing:border-box}
@@ -132,12 +154,34 @@ body{margin:0;background:#888}
 .slide .g{overflow:visible}
 .slide .g.full{left:0;top:0;width:${canvas.w}pt;height:${canvas.h}pt}
 .slide .i{object-fit:fill}
+.slide{${designVars}}
+.slide .c{display:block;container-type:size;overflow:hidden}
 `;
+
+/**
+ * 使っている部品のスクリプトを、そのまま <script> に埋め込む（PNG は file:// で開くので、外部のモジュールは読めない）。
+ * `</` は `<\/` にする（</script> で閉じられないように。発表・プレビューは最初の </head> / </body> に差し込むので、それも守る）
+ */
+export function componentScripts(ir: DeckIR): string {
+  const srcs = new Map<string, string>();
+  for (const s of ir.slides) for (const e of flatten(s.elements)) if (e.kind === "component") srcs.set(e.src, e.name);
+  return [...srcs]
+    .map(([src, name]) => {
+      let code: string;
+      try {
+        code = readFileSync(src, "utf8");
+      } catch {
+        code = `console.error(${JSON.stringify(`部品 ${name} を読めない`)})`;
+      }
+      return `<script type="module" data-component="${esc(name)}">\n${code.replace(/<\//g, "<\\/")}\n</script>`;
+    })
+    .join("");
+}
 
 export function deckHtml(ir: DeckIR, opt: HtmlOptions): string {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(ir.title)}</title>${opt.fontCss
     .map((h) => `<link rel="stylesheet" href="${esc(h)}">`)
-    .join("")}<style>${baseCss}</style></head><body>${ir.slides.map((s) => slideHtml(s, opt)).join("")}</body></html>`;
+    .join("")}<style>${baseCss}</style>${componentScripts(ir)}</head><body>${ir.slides.map((s) => slideHtml(s, opt)).join("")}</body></html>`;
 }
 
 /**
@@ -153,6 +197,16 @@ export const overflowScript = `(() => {
       for (const p of t.children) { const r = p.getBoundingClientRect(); h += r.height; for (const s of p.children) { const rr = s.getBoundingClientRect(); w = Math.max(w, rr.right - box.left); } }
       if (w > box.width + 0.5 || h > box.height + 0.5) out.push({ slide: sec.dataset.slide, id: t.dataset.id, width: box.width, need: w, height: box.height, needH: h });
     }
+    // 部品: 中身が枠を超えていないか
+    for (const c of sec.querySelectorAll('.c')) {
+      if (c.scrollWidth > c.clientWidth + 1 || c.scrollHeight > c.clientHeight + 1) out.push({ slide: sec.dataset.slide, id: c.dataset.id, width: c.clientWidth, need: c.scrollWidth, height: c.clientHeight, needH: c.scrollHeight });
+    }
   }
   return out;
 })()`;
+
+/** ブラウザ内で実行する。部品が mzReady（Promise）を持っていれば待つ（データの読み込みなど。長くても 5 秒） */
+export const componentsReadyScript = `Promise.race([
+  Promise.allSettled([...document.querySelectorAll('.slide .c')].map((c) => c.mzReady)),
+  new Promise((r) => setTimeout(r, 5000)),
+]).then(() => undefined)`;

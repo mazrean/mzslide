@@ -65,3 +65,9 @@
 - [x] 目次: 前の目次の「今の章」から今の章へ移す
 - [x] 確認: `scripts/verify-motion.ts` で 3 つの Deck（`fixtures/motion`・godebug・m4）の全コマ、動き終わり＝直接開いたコマ（ピクセル一致）。PNG は変更前とバイト一致。連打・発表者用の窓からの操作・`prefers-reduced-motion`
 - [ ] ユーザーが実際の発表環境で動きの速さ・強さを確かめる（トークン `motion` で調整）
+
+## スライド専用の部品（2026-12-11）
+
+- [x] 部品（Web Component）: `visual.component` と `component` 型、Deck の `components/`、同梱の `mz-counter`、トークンの CSS 変数、`mz-play` / `mz-stop`、保存で読み直し、L080（SPEC §17）
+- [x] 確認: `fixtures/motion` の 25 コマで動き終わり＝直接開いたコマ。部品の作成・編集での読み直し、部品内のボタンではめくらない
+- [ ] GUI から部品を選ぶ・属性を直す（今は deck.yaml に書く）

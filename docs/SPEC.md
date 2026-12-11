@@ -261,6 +261,7 @@ type SlideBase = {
 | `diagram` | `title`, `lead?`, `diagram`, `steps?` | 下記 |
 | `code` | `title`, `lead?`, `bullets?`, `code` | コードは 12 行以内 |
 | `screenshot` | `image`, `caption?` | 全面表示 |
+| `component` | `title?`, `component: {name, props}` | 専用の部品（§17）。title がなければ全面。AI は生成しない |
 | `summary` | `bullets` | 最大 5 項目、2 段まで |
 | `promo` | `title`, `bullets`, `image?`, `url?` | 末尾のみ |
 
@@ -270,7 +271,7 @@ type SlideBase = {
 - `lead`: 1 行、全角 24 字以内。そのスライドの主張を言い切る文
 - `bullets`: 最大 4 項目、ネスト 2 段まで。各 20 字以内。`visual` がある場合は最大 2 項目
 - `**強調**`: 1 行に最大 2 か所、スライド全体で最大 5 か所
-- `visual`: `diagram | code | image | icons`（下半分に置く）
+- `visual`: `diagram | code | image | icons | component`（下半分に置く。`component` は §17）
 - 文末の「。」は禁止（既存資料に合わせる）
 
 **`steps`（段階表示）**
@@ -545,6 +546,7 @@ code:
 | L050 | error | outlineRef が存在しない |
 | L051 | error | アウトラインの順序とスライドの順序が一致しない |
 | L060 | warn | アイコンのライセンスが未記録 |
+| L080 | error | 部品（§17）が見つからない |
 
 結果は `{ ruleId, severity, slideId, path, message, fixHint }` で返し、AI と GUI の両方が使う。
 
@@ -651,6 +653,34 @@ HTML の表現力を使うが、デザインのルールは変えない。
   - lint 結果と 3 秒テストの結果（AI が受け取った主張を表示）
   - アイコンピッカー
 - **サーバ API（Hono）**: `GET/PUT /deck`、`GET /outline`、`POST /generate`、`POST /slides/:id/chat`、`GET /render/:id.png`、`GET /present`、`WS /events`（AI の進捗をストリーミング）。
+
+---
+
+## 17. 部品（Web Component）
+
+スライド専用の見せ方（カウンタ、グラフ、デモなど）を、Web Component で作れる。レイアウトは箱だけを決め、中身は部品が描く。
+
+```yaml
+- type: content            # 下半分に置く（diagram や image と同じ場所）
+  visual: { component: { name: mz-counter, props: { value: 2080, label: フォロワー, goal: 2000 } } }
+- type: component          # 見出しの下いっぱい。title を省くと全面
+  title: 投票の結果
+  component: { name: demo-bars, props: { values: "Go:42,Rust:30" } }
+  steps: [{}, {}]          # 段階の番号が部品の data-step に入る
+```
+
+- **置き場所**: `<deckDir>/components/<name>.js` → 同梱（`src/render/html/components/`）の順に探す。ファイルの中で `customElements.define("<name>", …)` する。名前はハイフン入り。例: `fixtures/motion/components/demo-bars.js`
+- **入力**: `props` は属性になる（`fooBar` → `foo-bar`、`true` は属性だけ、`false` は付けない）。段階は `data-step`（0 から）。
+- **デザイン**: 色・書体・文字の大きさは CSS 変数で受け取る。`--mz-navy`・`--mz-text`・`--mz-red` など（トークン `color`）、`--mz-sans`・`--mz-mono`、`--mz-size-display / title / body / sub / caption`（トークン `component.size`）。部品の中に色や大きさを直接書かない。見た目は Shadow DOM に閉じ込める。箱は CSS コンテナなので `cqw`・`cqh` も使える。
+- **静止画が基本**: `connectedCallback` の時点で最後の見た目にする（PNG・プレビュー・ジャンプ先はこれ）。データの読み込みなどを待たせるときは、要素の `mzReady` に Promise を入れる（PNG 化が最大 5 秒待つ）。
+- **動き**: 発表モードで隣のコマからめくられると `mz-play` イベントが届く。`detail` は `{ duration, delay, step, from }`。`from` は前のコマにあった同じ部品の属性（なければ null）で、前の値から続けて動かせる。終わりは静止画と同じにする。めくる前に `mz-stop` が届く。動きを減らす設定では `mz-play` は届かない。
+- 操作: 部品の中のボタン・入力欄（または `data-interactive`）を使っている間は、クリックやキーでめくらない。
+- 部品のファイルを保存すると、プレビューと発表の窓が読み直す。
+- lint: 部品がなければ L080（error）、中身が箱からはみ出せば L020。
+- **AI は部品を書かない・選ばない**（AI 用のスキーマに入れない）。部品を置いたスライドは `locked: true` にして、再生成で上書きされないようにする。
+- 部品は GUI と同じ権限で動く（ローカルの API も呼べる）。他人の Deck を開くときは `components/` を確かめる。
+
+同梱: `mz-counter`（`value`・`label`・`prefix`・`suffix`・`goal`・`from`）。めくると数え上げ、`goal` があれば棒と「達成」を出す。
 
 ---
 

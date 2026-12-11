@@ -121,6 +121,8 @@ export function slideLabel(s: Slide): string {
       return s.text;
     case "screenshot":
       return s.caption ?? "画像";
+    case "component":
+      return s.title ?? s.component.name;
     case "summary":
       return s.title;
     default:

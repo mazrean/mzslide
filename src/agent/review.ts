@@ -29,7 +29,7 @@ const VIEWER_PROMPT = `このスライドを 3 秒見た聴衆が受け取る主
 const JUDGE_SYSTEM = `あなたはスライドの審査員です。「3 秒見た聴衆が受け取った主張」が、作り手の意図した主張と合っているかを判定します。出力は JSON だけ。`;
 
 /** 3 秒テストの対象（自動で作るスライドは除く） */
-export const reviewable = (s: Slide) => !["title", "profile", "agenda", "promo"].includes(s.type);
+export const reviewable = (s: Slide) => !["title", "profile", "agenda", "promo", "component"].includes(s.type);
 
 export function intendedClaim(s: Slide): string {
   switch (s.type) {

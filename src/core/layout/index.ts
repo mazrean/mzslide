@@ -1,5 +1,7 @@
 // Deck → LayoutIR。各スライド型のレイアウトは純粋（入力が同じなら出力も同じ）。
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import QRCode from "qrcode";
 import { layoutCode } from "../code/layout.js";
 import { layoutDiagram, type IconResolver } from "../diagram/layout.js";
@@ -78,6 +80,7 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
         else if ("code" in s.visual) els.push(...(await layoutCode(s.visual.code, area, `${s.id}_code`)));
         else if ("image" in s.visual) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.visual.image.src), area));
         else if ("icons" in s.visual) els.push(...(await diagramEls(s.id, iconsAsDiagram(s.visual.icons), area, ctx)));
+        else if ("component" in s.visual) els.push(...componentEls(s.id, s.visual.component, area, ctx));
       }
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
@@ -107,6 +110,11 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
       }
       if (s.image) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), visualArea(bottom)));
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
+    }
+    case "component": {
+      const els = s.title ? header(s.id, s.title) : [];
+      const area = s.title ? visualArea(T.body.top - T.visual.gap) : { x: 0, y: 0, w: T.canvas.w, h: T.canvas.h };
+      return { background: bg, elements: [...els, ...componentEls(s.id, s.component, area, ctx), ...pageNum(s.id, ctx)] };
     }
     case "screenshot": {
       const b = T.screenshot.box;
@@ -202,6 +210,42 @@ function iconsAsDiagram(icons: { icon: string; label?: string; iconColor?: T.Col
   return Diagram.parse({
     nodes: icons.map((ic, i) => ({ id: `i${i}`, icon: ic.icon, ...(ic.label ? { label: ic.label } : {}), ...(ic.iconColor ? { iconColor: ic.iconColor } : {}), style: "plain", position: { row: 0, col: i } })),
   });
+}
+
+/** 同梱の部品 */
+export const builtinComponentsDir = fileURLToPath(new URL("../../render/html/components/", import.meta.url));
+
+/** 部品のスクリプト: Deck の components/ → 同梱の順に探す */
+export function componentSource(name: string, baseDir: string): string | undefined {
+  // name はスキーマで [a-z0-9-] に限っているので、パスの外には出ない
+  for (const dir of [path.join(baseDir, "components"), builtinComponentsDir]) {
+    const f = path.join(dir, `${name}.js`);
+    if (existsSync(f)) return f;
+  }
+  return undefined;
+}
+
+/** 部品は visual の枠いっぱいに置く。見つからなければ、画像未指定と同じ点線の枠に名前を出す */
+function componentEls(id: string, c: { name: string; props: Record<string, string | number | boolean> }, area: { x: number; y: number; w: number; h: number }, ctx: Ctx): Element[] {
+  const src = componentSource(c.name, ctx.baseDir);
+  if (src) return [{ kind: "component", id: `${id}_comp`, name: c.name, props: c.props, src, ...area }];
+  ctx.diagnostics.push(diag("L080", id, "component.name", `部品 ${c.name} が見つからない`, `${path.join(ctx.baseDir, "components", `${c.name}.js`)} を置くか、同梱の部品（${builtinComponentNames().join(", ")}）を使う`));
+  const P = T.screenshot.placeholder;
+  return [
+    { kind: "shape", id: `${id}_comp`, shape: "rect", ...area, stroke: { color: C[P.color], width: P.stroke, dashed: true } },
+    textLine(`${id}_compl`, `<${c.name}>`, { size: P.size, color: P.color }, { x: area.x, cy: area.y + area.h / 2, w: area.w, lineBox: P.lineBox }, "center"),
+  ];
+}
+
+export function builtinComponentNames(): string[] {
+  try {
+    return readdirSync(builtinComponentsDir)
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => f.slice(0, -3))
+      .sort();
+  } catch {
+    return [];
+  }
 }
 
 function resolve(base: string, src: string) {

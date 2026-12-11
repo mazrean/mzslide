@@ -17,10 +17,13 @@ function mzMotion(M) {
     return { x: (r.left - sr.left) / k, y: (r.top - sr.top) / k, w: r.width / k, h: r.height / k };
   };
   const isText = (el) => el.classList.contains("t");
+  const isComp = (el) => el.classList.contains("c");
   const isLine = (el) => el.classList.contains("full");
   /** 中身が同じか（違えば補間せずに入れ替える） */
   const sig = (el) =>
-    isText(el)
+    isComp(el)
+      ? "c:" + el.tagName
+      : isText(el)
       ? "t:" + el.textContent
       : el.tagName === "IMG"
         ? "i:" + el.getAttribute("src")
@@ -42,7 +45,7 @@ function mzMotion(M) {
     const sr = sec.getBoundingClientRect();
     const k = scaleOf(sec);
     const items = new Map();
-    for (const el of sec.querySelectorAll("[data-k]")) items.set(el.dataset.k, { r: rectIn(el, sr, k), sig: sig(el), paints: paints(el) });
+    for (const el of sec.querySelectorAll("[data-k]")) items.set(el.dataset.k, { r: rectIn(el, sr, k), sig: sig(el), paints: paints(el), attrs: isComp(el) ? Object.fromEntries([...el.attributes].map((a) => [a.name, a.value])) : null });
     return { items, bg: sec.style.background, ghost: sec.cloneNode(true) };
   };
   /** 表示していないコマ（目次の前の版）の色だけを記録する */
@@ -54,12 +57,15 @@ function mzMotion(M) {
 
   /** 動きを全部終わらせ、前のコマの複製を片付ける（連打したときも最後のコマが正しく出る） */
   const settle = (frame) => {
-    for (const a of frame.getAnimations({ subtree: true })) {
+    // 部品の中（Shadow DOM）の動きは frame.getAnimations に含まれない
+    const inner = [...frame.querySelectorAll(".c")].flatMap((c) => (c.shadowRoot ? c.shadowRoot.getAnimations() : []));
+    for (const a of [...frame.getAnimations({ subtree: true }), ...inner]) {
       try {
         a.finish();
       } catch {}
     }
     for (const f of cleanups.splice(0)) f();
+    for (const c of frame.querySelectorAll(".c")) c.dispatchEvent(new CustomEvent("mz-stop"));
     for (const g of frame.querySelectorAll(":scope > .ghost")) g.remove();
   };
 
@@ -215,6 +221,11 @@ function mzMotion(M) {
       enter.push(el);
     }
     for (const g of ghost.querySelectorAll("[data-k]")) if (kept.has(g.dataset.k)) g.style.visibility = "hidden";
+    // 部品に「めくられた」と知らせる。前のコマに同じ部品があれば、そのときの属性も渡す（数を前の値から数えるなど）
+    for (const c of sec.querySelectorAll(".c")) {
+      const old = cap.items.get(c.dataset.k);
+      c.dispatchEvent(new CustomEvent("mz-play", { detail: { ...M.component, step: Number(c.dataset.step), from: old && old.sig === sig(c) ? old.attrs : null } }));
+    }
     const out = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: sameBg ? M.fadeOut.duration : M.backdrop.duration, easing: "ease-out", fill: "forwards" });
     out.onfinish = () => ghost.remove();
 

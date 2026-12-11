@@ -198,7 +198,10 @@ const openPresenter = () => {
   u.searchParams.delete("slide");
   window.open(u.href, "mzslide-presenter", "width=1280,height=800");
 };
+// 部品の中のボタンや入力欄を操作しているときは、めくらない
+const inControl = (e) => e.composedPath().some((x) => x instanceof Element && x.matches("a,button,input,select,textarea,summary,video,[contenteditable],[data-interactive]") && x.getRootNode() instanceof ShadowRoot);
 addEventListener("keydown", (e) => {
+  if (inControl(e)) return;
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key;
   if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter", "n"].includes(k)) go(i + 1);
@@ -212,7 +215,7 @@ addEventListener("keydown", (e) => {
   e.preventDefault();
 });
 if (!presenter) {
-  cur.addEventListener("click", () => go(i + 1));
+  cur.addEventListener("click", (e) => { if (!inControl(e)) go(i + 1); });
   addEventListener("contextmenu", (e) => { e.preventDefault(); go(i - 1); });
   let idle;
   addEventListener("mousemove", () => {
