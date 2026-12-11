@@ -1,5 +1,5 @@
 // GUI のサーバ（AI・ブラウザを使わない部分）
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import YAML from "yaml";
@@ -86,6 +86,37 @@ describe("サーバ", () => {
     expect(html).toContain('"motion":{"morph":{"duration"');
     expect(html).toMatch(/data-k="ttl"/);
     expect(await (await app.request("/api/present?view=presenter", { headers: H })).text()).toContain('"view":"presenter"');
+  });
+  it("記号はプレビューに埋め込む（ほかの通信が混んでいても遅れないように）", async () => {
+    const before = process.env.MZSLIDE_CONFIG_DIR;
+    const cfg = (process.env.MZSLIDE_CONFIG_DIR = await mkdtemp(path.join(os.tmpdir(), "mzslide-cfg-")));
+    try {
+      await mkdir(path.join(cfg, "icons"));
+      await writeFile(path.join(cfg, "icons", "gear.svg"), '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path fill="currentColor" d="M0 0h1v1z"/></svg>');
+      await writeFile(path.join(cfg, "icons", "index.json"), JSON.stringify([{ id: "mdi:gear", file: "gear.svg", license: "MIT", source: "iconify" }]));
+      const { deck } = (await get("/api/deck")) as { deck: Deck };
+      const d = deck.slides.find((x) => x.type === "content")!;
+      const slides = deck.slides.map((x) => (x.id === d.id ? { ...x, visual: { icons: [{ icon: "sym:g" }] } } : x));
+      const put = await send("PUT", "/api/deck", { deck: { ...deck, symbols: [{ id: "g", term: "G", icons: ["mdi:gear"], color: "teal" }], slides } });
+      expect(put.status).toBe(200);
+      const html = await (await app.request(`/api/preview/${d.id}`, { headers: H })).text();
+      expect(html).toMatch(/data-id="[^"]*_d_ni_i0"[^>]*src="data:image\/png;base64,/);
+      expect(html).not.toContain("/api/asset");
+    } finally {
+      if (before === undefined) delete process.env.MZSLIDE_CONFIG_DIR;
+      else process.env.MZSLIDE_CONFIG_DIR = before;
+    }
+  });
+  it("サムネイルは、絵が変わったスライドだけ描き直す", async () => {
+    const drawn: string[] = [];
+    const state = new AppState(await DeckSession.open(dir), { render: async (_ir, ids) => (drawn.push(...ids), { pngs: [], overflows: [] }), close: async () => {} }, () => {});
+    const [a, b] = state.session.deck.slides.filter((x) => ["content", "summary"].includes(x.type));
+    const all = () => Promise.all([a!, b!].map((x) => state.thumb(x.id)));
+    await all();
+    (a as { title: string }).title = "変えた";
+    await state.changed();
+    await all();
+    expect(drawn).toEqual([a!.id, b!.id, a!.id]);
   });
   it("画像は Deck・プロフィールの下だけ", async () => {
     expect((await app.request(`/api/asset?p=${encodeURIComponent("/etc/passwd")}`, { headers: H })).status).toBe(404);

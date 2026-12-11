@@ -27,6 +27,8 @@ const def = <S extends z.ZodRawShape>(d: ToolDef<S>) => d as unknown as ToolDef;
 export type ToolScope = {
   /** 変更してよい outlineRef（生成では 1 項目ずつに絞る）。省略時はすべて */
   outlineRefs?: string[];
+  /** upsert_slide で置き換えるスライド（同じ outlineRef に何枚かあるとき）。省略時は最初の 1 枚 */
+  slideId?: string;
   /** 変更のたびに deck.yaml を保存する */
   autosave?: boolean;
   /**
@@ -92,7 +94,7 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
       run: async ({ outlineRef, slide }) => {
         allowed(outlineRef);
         await icons(slide);
-        const s = session.upsert(outlineRef, slide);
+        const s = session.upsert(outlineRef, slide, scope.slideId);
         if (scope.markSource) {
           const hash = [...session.outline.preamble, ...session.outline.chapters.flatMap((c) => c.items)].find((i) => i.id === outlineRef)?.hash;
           if (hash) s.source = hash;

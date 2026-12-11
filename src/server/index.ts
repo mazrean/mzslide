@@ -1,5 +1,6 @@
 // GUI のサーバ（Hono）。127.0.0.1 だけで待ち受ける。Deck の変更はすべてここを通し、zod と lint で検査してから保存する。
-import { existsSync, watch, type FSWatcher } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, type FSWatcher, readFileSync, statSync, watch } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,17 +8,20 @@ import { serve, upgradeWebSocket, type ServerType } from "@hono/node-server";
 import { Hono, type Context } from "hono";
 import { WebSocketServer } from "ws";
 import { chatSlide } from "../agent/chat.js";
+import { mergeSlides } from "../agent/merge.js";
 import { runGeneration, syncWithOutline } from "../agent/generate.js";
 import { loadAiConfig } from "../agent/config.js";
 import { reviewable, threeSecondTest } from "../agent/review.js";
 import { autoTypes, DeckSession } from "../agent/session.js";
 import { colorProps, fieldOf, getField, setColor, setField, type DiagramKind } from "../core/deck/edit.js";
+import { mergeProblem } from "../core/deck/merge.js";
 import { colorNames } from "../core/layout/tokens.js";
 import { iconsDir } from "../icons/library.js";
 import { ensureDeckIcons, ensureIcon, iconFile, importLocalIcon, maxImportBytes, searchIcons } from "../icons/store.js";
 import { outlineIndex, OutlineError, parseOutline } from "../core/outline/parse.js";
 import { Deck, Slide } from "../core/schema/deck.js";
 import type { SourceAccess } from "../agent/source.js";
+import { deckHtml } from "../render/html/index.js";
 import { openRenderer, type Renderer } from "../render/png/index.js";
 import { emojiFontFile, fontFile, previewHtml } from "./preview.js";
 import { presentHtml } from "./present.js";
@@ -41,13 +45,17 @@ const stable = (v: unknown): string =>
       : JSON.stringify(v);
 export const bodyKey = (s: Slide) => stable(Object.fromEntries(Object.entries(Slide.parse(s)).filter(([k]) => !meta.has(k))));
 
+/** undo で戻すもの。talk は talk.md も変える操作（アウトラインの保存・統合）のときだけ */
+type Snapshot = { deck: string; talk?: string };
+
 export class AppState {
   version = 0;
   busy: string | null = null;
-  private undoStack: string[] = [];
-  private redoStack: string[] = [];
+  private undoStack: Snapshot[] = [];
+  private redoStack: Snapshot[] = [];
   private listeners = new Set<(e: Event) => void>();
-  private thumbs = new Map<string, { version: number; png: Buffer }>();
+  private thumbs = new Map<string, { key: string; png: Promise<Buffer> }>();
+  private layouting?: ReturnType<DeckSession["layout"]>;
 
   constructor(
     readonly session: DeckSession,
@@ -66,9 +74,38 @@ export class AppState {
 
   /** 変更の前に呼ぶ（undo 用に今の Deck を積む） */
   snapshot() {
-    this.undoStack.push(JSON.stringify(this.session.deck));
+    this.push({ deck: JSON.stringify(this.session.deck) });
+  }
+
+  /** talk.md も変える操作の前に呼ぶ。返り値を rollback に渡すと、なかったことにする */
+  async snapshotWithOutline(): Promise<Snapshot> {
+    const snap = await this.capture(true);
+    this.push(snap);
+    return snap;
+  }
+
+  async rollback(snap: Snapshot) {
+    this.undoStack = this.undoStack.filter((x) => x !== snap);
+    await this.restore(snap);
+    await this.changed();
+  }
+
+  private push(snap: Snapshot) {
+    this.undoStack.push(snap);
     if (this.undoStack.length > 100) this.undoStack.shift();
     this.redoStack = [];
+  }
+
+  private async capture(talk: boolean): Promise<Snapshot> {
+    return { deck: JSON.stringify(this.session.deck), ...(talk ? { talk: await readFile(this.session.outlineFile, "utf8") } : {}) };
+  }
+
+  private async restore(snap: Snapshot) {
+    if (snap.talk !== undefined) {
+      await writeFile(this.session.outlineFile, snap.talk);
+      await this.session.reloadOutline();
+    }
+    this.session.replaceDeck(JSON.parse(snap.deck));
   }
 
   async changed() {
@@ -88,8 +125,8 @@ export class AppState {
     const to = redo ? this.undoStack : this.redoStack;
     const prev = from.pop();
     if (!prev) return false;
-    to.push(JSON.stringify(this.session.deck));
-    this.session.replaceDeck(JSON.parse(prev));
+    to.push(await this.capture(prev.talk !== undefined));
+    await this.restore(prev);
     await this.changed();
     return true;
   }
@@ -101,13 +138,27 @@ export class AppState {
     return this.redoStack.length > 0;
   }
 
+  /** 絵が変わったスライドだけ描き直す（更新のたびに全部描くと、ブラウザの同時接続を塞ぎ、プレビューの画像が遅れる） */
   async thumb(slideId: string): Promise<Buffer> {
+    // サムネイルは一度に全部要求されるので、レイアウトは共有する
+    const { ir } = await (this.layouting ??= this.session.layout().finally(() => (this.layouting = undefined)));
+    const sub = { ...ir, slides: ir.slides.filter((x) => x.slideId === slideId) };
+    // 部品の中身は HTML に含まれる。画像はパスだけなので、更新時刻も見る
+    const times: number[] = [];
+    const html = deckHtml(sub, {
+      fontCss: [],
+      imageUrl: (src) => {
+        if (!src.startsWith("data:")) times.push(statSync(src, { throwIfNoEntry: false })?.mtimeMs ?? 0);
+        return src;
+      },
+    });
+    const key = createHash("sha1").update(JSON.stringify([html, times])).digest("hex");
     const c = this.thumbs.get(slideId);
-    if (c && c.version === this.version) return c.png;
-    const { ir } = await this.session.layout();
-    const { pngs } = await this.renderer.render(ir, [slideId], { scale: 0.5 });
-    const png = pngs[pngs.length - 1]?.png ?? Buffer.alloc(0);
-    this.thumbs.set(slideId, { version: this.version, png });
+    if (c?.key === key) return c.png;
+    const png = this.renderer.render(ir, [slideId], { scale: 0.5 }).then(({ pngs }) => pngs.at(-1)?.png ?? Buffer.alloc(0));
+    const entry = { key, png };
+    this.thumbs.set(slideId, entry);
+    png.catch(() => this.thumbs.get(slideId) === entry && this.thumbs.delete(slideId));
     return png;
   }
 
@@ -134,7 +185,19 @@ export class HttpError extends Error {
   }
 }
 
-export function createApp(state: AppState, opts: { webDist?: string } = {}) {
+/** プレビューの画像の URL。アイコン・記号は小さいので埋め込む（ほかの通信が混んでいても、文字と同時に出るように） */
+function previewAsset(src: string): string {
+  if (src.endsWith(".png") && path.resolve(src).startsWith(path.resolve(iconsDir()) + path.sep)) {
+    try {
+      return `data:image/png;base64,${readFileSync(src).toString("base64")}`;
+    } catch {
+      // 消えていたら、下の URL（404）にする
+    }
+  }
+  return `/api/asset?p=${encodeURIComponent(src)}`;
+}
+
+export function createApp(state: AppState, opts: { webDist?: string; /** テスト用に差し替える */ merge?: (s: DeckSession, ids: string[]) => Promise<unknown> } = {}) {
   const app = new Hono();
   const s = state.session;
 
@@ -283,6 +346,25 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     return c.json(await deckView());
   });
 
+  /** 続いているスライドを 1 枚に統合する（違う項目なら talk.md の項目もまとめる）。失敗したら元に戻す */
+  app.post("/api/merge", async (c) => {
+    const { slideIds } = await body<{ slideIds: string[] }>(c);
+    if (!Array.isArray(slideIds)) throw new HttpError(400, "slideIds が必要");
+    const problem = mergeProblem(s.deck.slides, slideIds);
+    if (problem) throw new HttpError(400, problem);
+    await state.task("統合", async () => {
+      const snap = await state.snapshotWithOutline();
+      try {
+        await (opts.merge ?? mergeSlides)(s, slideIds, { ...(state.source ? { source: state.source } : {}), log: (t) => state.emit({ type: "log", text: t }) });
+      } catch (e) {
+        await state.rollback(snap);
+        throw e;
+      }
+      await state.changed();
+    });
+    return c.json(await deckView());
+  });
+
   app.post("/api/undo", async (c) => {
     await state.undo();
     return c.json(await deckView());
@@ -304,7 +386,7 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
   app.put("/api/outline", async (c) => {
     const { text } = await body<{ text: string }>(c);
     const { warnings } = parseOutline(text); // 文法エラーなら OutlineError → 400
-    state.snapshot();
+    await state.snapshotWithOutline();
     await writeFile(s.outlineFile, text);
     await s.reloadOutline();
     const changes = syncWithOutline(s);
@@ -355,7 +437,7 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
   app.get("/api/preview/:id", async (c) => {
     const x = slideOr404(c.req.param("id"));
     const { ir } = await s.layout();
-    return c.html(previewHtml(ir, x.id, (src) => `/api/asset?p=${encodeURIComponent(src)}`));
+    return c.html(previewHtml(ir, x.id, previewAsset));
   });
 
   app.get("/api/thumb/:id", async (c) => {

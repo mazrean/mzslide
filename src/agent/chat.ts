@@ -19,5 +19,5 @@ ${message}
 
 指示に従ってスライドを直す（upsert_slide）。「別案」と言われたら add_variant で見せ方の違う案を作る。直したら render_slide で確かめ、何を変えたかを 1〜2 文で答える。${source ? `
 必要なら題材のコードを読み、Bash で実験して確かめる。題材のファイルは変更せず、実験の生成物は mktemp -d に置く。` : ""}`;
-  return runAgent({ system: await systemPrompt(), prompt, tools: deckTools(session, { outlineRefs: [s.outlineRef], autosave: true }), ...(source ? { source: { access: source, exec: true } } : {}), model: cfg.generate, maxTurns: cfg.maxTurns });
+  return runAgent({ system: await systemPrompt(), prompt, tools: deckTools(session, { outlineRefs: [s.outlineRef], slideId, autosave: true }), ...(source ? { source: { access: source, exec: true } } : {}), model: cfg.generate, maxTurns: cfg.maxTurns });
 }
