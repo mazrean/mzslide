@@ -1,5 +1,5 @@
 // Claude Code 用の stdio MCP サーバ（SPEC F11）。GUI・generate と同じツール群（src/agent/tools.ts）を公開する。
-// 使い方: claude mcp add mzslide -- <repo>/node_modules/.bin/tsx <repo>/src/cli/index.ts mcp <talk-dir>
+// 使い方: claude mcp add mzslide -- npx -y mzslide mcp <talk-dir>
 // （pnpm 経由は不可。pnpm が stdout にコマンドを表示し、プロトコルを壊す）
 // stdout は MCP のプロトコルに使うので、ログは stderr に出す。
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
