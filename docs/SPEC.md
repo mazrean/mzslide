@@ -1,6 +1,7 @@
 # mzslide 仕様書 v0.1
 
 > 本書は Claude Code が実装するための仕様書である。
+> 2026-12-11: Google スライド／Drive への書き出しは削除し、発表はツール内の発表モードで行う（§15、`docs/DECISIONS.md`）。以下の M0〜M3 の記述に残る「書き出し」は当時の経緯。
 > 「推定値」と書かれた数値は既存スライド画像からの目測であり、M0 で実物（.pptx）から校正すること。
 
 ---
@@ -17,12 +18,12 @@
 
 ### 0.2 目的
 
-本人の書いたアウトラインから、本人の既存スライドと同じデザイン・同じリズムのスライドを安定して生成する。ローカル GUI で手直しして、Google スライドに書き出す。発表は Google スライドで行う。
+本人の書いたアウトラインから、本人の既存スライドと同じデザイン・同じリズムのスライドを安定して生成する。ローカル GUI で手直しして、そのままツール内で発表する。
 
 ### 0.3 非目標
 
 - 汎用テンプレートエンジン（本人のデザイン 1 種類に特化する）
-- Google スライドからの逆同期
+- Google スライドなど外部サービスへの書き出し・同期
 - 複数人での共同編集、SaaS 化
 - スライド内アニメーション（段階表示は「複製スライド」で表現する）
 
@@ -37,8 +38,8 @@
 | 論理ラベル | 項目先頭の `問い:` `例:` などの接頭辞。スライドの型を決める |
 | Deck | `deck.yaml`。AI が生成し、GUI で編集されるスライド定義 |
 | Slide | Deck 内の 1 要素。`type` を持つ |
-| Step | 段階表示の 1 コマ。書き出し時は独立したスライドになる |
-| LayoutIR | 座標確定済みの描画命令列。プレビューと書き出しの共通中間表現 |
+| Step | 段階表示の 1 コマ。発表・PNG では独立した 1 枚になる |
+| LayoutIR | 座標確定済みの描画命令列。プレビュー・発表・PNG の共通中間表現 |
 | 3 秒テスト | 描画画像だけを AI に見せて主張を 1 文で答えさせ、意図と一致するかを判定するレビュー |
 
 ---
@@ -54,7 +55,7 @@
 | F3 | スキーマ違反・情報量超過をリンターで検出し、AI に自動修正させる |
 | F4 | 3 秒テストで「直感的に伝わるか」を判定し、不合格なら作り直す |
 | F5 | ローカル GUI で、プレビュー・テキストの直接編集・案の選択・AI への指示・アイコン差し替えができる |
-| F6 | Google スライド（個人アカウント）へ、ネイティブの図形・テキストとして書き出す |
+| F6 | ツール内で発表できる（段階表示のコマ送り、全画面、発表者用の窓: 次のスライド・ノート・経過時間） |
 | F7 | 図を宣言的 DSL で記述し、自動レイアウトする。段階表示（差分）に対応する |
 | F8 | コードブロックをシンタックスハイライトし、文字列一致で囲み注釈を付ける |
 | F9 | アイコンを検索・選択・再着色し、ローカルライブラリにライセンス情報付きで蓄積する |
@@ -64,7 +65,7 @@
 ### 2.2 非機能要件
 
 - **AI はサブスク内で完結する。** Claude Agent SDK を、`claude login` 済み環境のプラン認証で使う。API キーは要求しない。
-- **決定性。** 同じ `deck.yaml` からは常に同じ LayoutIR と同じ書き出し結果になる。
+- **決定性。** 同じ `deck.yaml` からは常に同じ LayoutIR と同じ描画結果になる。
 - **ローカル完結。** サーバは localhost のみで待ち受ける。
 - **管理容易性。** 単一の pnpm パッケージ（モノレポにしない）。依存は最小限にする。
 
@@ -80,8 +81,8 @@
    ├ 案の選択／テキストの直接編集／アイコン差し替え
    └ スライドごとの AI チャット（「もっと短く」「図にして」など）
 ④ アウトラインを直したら、該当項目だけ再生成（他は保持）
-⑤ 「Google スライドへ書き出し」→ URL が返る
-⑥ 発表は Google スライドで行う（直前の微調整は Google スライド上で。逆同期はしない）
+⑤ 「発表」→ 選んだスライドから発表モード（S で発表者用の窓）
+⑥ 直前の微調整も GUI で行う（発表中の窓は Deck の変更で読み直す）
 ```
 
 ---
@@ -106,9 +107,6 @@ mzslide/
     render/
       html/          # LayoutIR → HTML（GUI プレビューと PNG 化で共用）
       png/           # Playwright で HTML → PNG
-    export/
-      gslides/       # LayoutIR → Slides API batchUpdate
-      auth/          # Google OAuth（loopback）
     icons/           # Iconify 検索、ローカルライブラリ、再着色、PNG 化
     agent/
       tools/         # AI に渡す操作（MCP ツール定義）
@@ -136,7 +134,7 @@ talk.md ──parse──▶ Outline
            expandSteps → layout(tokens)
                      ▼
                   LayoutIR ──┬──▶ HTML プレビュー / PNG（review・visual test）
-                             └──▶ Google Slides batchUpdate
+                             └──▶ 発表モード（HTML、1 コマずつ）
 ```
 
 **LayoutIR がすべての描画の唯一の入力であることを厳守する。**
@@ -229,7 +227,7 @@ type Deck = {
 };
 
 type SlideBase = {
-  id: string;               // 安定 ID（nanoid）。書き出しの objectId にも使う
+  id: string;               // 安定 ID（nanoid）
   outlineRef: string;       // 対応する OutlineItem の ID（章 index + 項目 index のハッシュ）
   type: SlideType;
   transition?: string;      // 前スライドからのつなぎ（例: "では", "でも", "つまり"）
@@ -285,7 +283,7 @@ steps:
 
 - 操作: `reveal`（非表示→表示）、`hide`、`highlight`（赤くする）、`dim`（グレーにする）
 - 対象: `node:<id>` / `edge:<from>-><to>` / `group:<id>` / `bullet:<index>` / `annot:<index>`
-- 書き出し時は 1 コマ = 1 スライドに展開する。ページ番号はコマごとに進める（既存資料と同じ）。
+- 発表・PNG では 1 コマ = 1 枚に展開する。ページ番号はコマごとに進める（既存資料と同じ）。
 
 ---
 
@@ -293,7 +291,7 @@ steps:
 
 ### 7.1 キャンバス
 
-- 16:9、**720 × 405 pt**（Google スライド標準の 10in × 5.625in）。内部単位は pt。書き出し時に EMU（1pt = 12700 EMU）に変換する。
+- 16:9、**720 × 405 pt**（Google スライド標準の 10in × 5.625in）。内部単位は pt（HTML では 1pt = 4/3 px）。
 
 ### 7.2 色（推定値。M0 で校正）
 
@@ -422,7 +420,7 @@ code:
   focus: [3]      # 任意: 強調する行（他は薄く）
 ```
 
-- ハイライトは shiki（ライトテーマ）。書き出し時はトークンの色ごとに `updateTextStyle` する。
+- ハイライトは shiki（ライトテーマ）。トークンの色ごとに run を分ける。
 - 注釈: 等幅フォントの文字幅 × 列位置から矩形を計算し、色付きの枠（2pt）を描く。ラベルは同じ色で、枠の左か下に置く。
 - `match` が見つからない、または複数あって `nth` がない場合は lint エラー。
 
@@ -527,7 +525,7 @@ code:
 
 ## 12. リンター
 
-ルール ID と重大度。`error` が 1 つでもあれば書き出せない。
+ルール ID と重大度。`error` は GUI と CLI で知らせる（発表は止めない）。
 
 | ID | 重大度 | 内容 |
 |---|---|---|
@@ -598,25 +596,18 @@ code:
 
 - **単体**: パーサ、スキーマ、各 lint ルール、steps の展開、コード注釈の位置計算、EMU 変換。
 - **ビジュアル回帰**: fixture の LayoutIR を HTML → PNG にし、ゴールデン画像と比べる（しきい値は 0.5%）。トークンを変えたらゴールデン画像を更新する。
-- **書き出し**: batchUpdate のリクエストをスナップショットで比較する（API は呼ばない）。実際の書き出しは手動のスクリプトで確認する。
+- **発表モード**: `/api/present` の HTML に全コマとノートが入ることをサーバのテストで確かめる。
 - **AI**: 実行コストがかかるので CI では動かさない。`pnpm eval` で手動評価し、結果を `evals/` に保存する。
 
 ---
 
-## 15. Google スライド書き出しの詳細
+## 15. 発表モード
 
-- 認証: OAuth 2.0 のデスクトップアプリ（loopback リダイレクト）。スコープは `https://www.googleapis.com/auth/presentations` と `https://www.googleapis.com/auth/drive.file`。
-  - クライアント ID の JSON とトークンは `~/.config/mzslide/google/` に保存する。
-  - README に「OAuth 同意画面を本番モードにしておく（テストモードだと更新トークンが 7 日で失効する）」と書く。
-- 書き出しの手順:
-  1. `presentations.create` で新しいプレゼンテーションを作る（または、既に書き出し済みの `presentationId` があれば全スライドを削除して作り直す。設定で選ぶ）
-  2. 既定のスライドを削除する
-  3. LayoutIR の各スライドについて `createSlide`（BLANK）→ 背景 `updatePageProperties` → 要素ごとに `createShape` / `insertText` / `updateTextStyle` / `updateParagraphStyle` / `createLine` / `updateLineProperties` / `createImage`
-  4. ノート: `notesPage` の `speakerNotesObjectId` に `insertText`
-  5. 一時公開した画像を後片付けする
-- objectId は `slideId + 要素のパス` から決定的に作る（英数字と `_`、5〜50 文字）。
-- 1 回の batchUpdate は適切な単位に分け、レート制限に当たったら指数バックオフで再試行する。
-- 書き出し後の URL と `presentationId` を `deck.yaml` の meta に保存する。
+- `GET /api/present`: LayoutIR の全コマを `deckHtml` で 1 枚の HTML にし、1 コマずつ表示する（プレビューと同じ描画。編集用のスクリプトは入れない）。`?slide=<id>` でそのスライドから始める。位置は URL の `#<n>` に残す。
+- 聴衆用: 黒地に、画面に合わせて拡大縮小したスライドだけ。→ / Space / Enter / PageDown / クリックで次、← / PageUp / 右クリックで前、Home / End、F で全画面、B で暗転、S で発表者用の窓。
+- 発表者用（`?view=presenter`）: 今のコマ、次のコマ、ノート（`notes`）、何枚目か、経過時間（クリックでリセット）、時刻。
+- 窓どうしは `BroadcastChannel` で同じコマを指す。Deck が変わったら（`/api/events` の版が変わったら）同じ位置で読み直す。
+- lint の error があっても発表は止めない（ボタンの説明に件数を出す）。
 
 ---
 
@@ -629,7 +620,7 @@ code:
   - 案のタブ（A/B/C）
   - lint 結果と 3 秒テストの結果（AI が受け取った主張を表示）
   - アイコンピッカー
-- **サーバ API（Hono）**: `GET/PUT /deck`、`GET /outline`、`POST /generate`、`POST /slides/:id/chat`、`GET /render/:id.png`、`POST /export`、`WS /events`（AI の進捗をストリーミング）。
+- **サーバ API（Hono）**: `GET/PUT /deck`、`GET /outline`、`POST /generate`、`POST /slides/:id/chat`、`GET /render/:id.png`、`GET /present`、`WS /events`（AI の進捗をストリーミング）。
 
 ---
 

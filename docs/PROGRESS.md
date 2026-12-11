@@ -10,8 +10,8 @@
 - [x] アウトライン ID（位置 + 内容ハッシュ）
 - [x] スケルトン Deck の生成（タイトル、自己紹介、章ごとの目次、項目ごとのスライド、まとめ、告知）
 - [x] リンター全ルール（`src/core/lint/`、上限は `limits.ts`）、`lintOverride`
-- [x] 書き出しの関門（error が 1 つでもあれば書き出さない。L020 も含む）
-- [x] CLI: `skeleton`、`lint`、`build`、`export`
+- [x] 書き出しの関門（error が 1 つでもあれば書き出さない。L020 も含む）— 2026-12-11 に書き出しごと削除
+- [x] CLI: `skeleton`、`lint`、`build`、`export`（`export`・`auth` は 2026-12-11 に削除）
 - [x] 受け入れ: fixture のアウトラインからスケルトンを作り、lint（`--render` 込み）が通る。手書きの deck.yaml と型・outlineRef の並びが全 20 枚で一致（`tests/outline.test.ts`）
 - 段階表示の展開は M0 で実装済み（`src/core/steps/expand.ts`）
 
@@ -48,3 +48,11 @@
 - [x] 既知の問題の修正: 小さい図は拡大して縦も中央に。線のラベルがノードに重ならないよう、ノードの間隔を広げる
 - [x] 受け入れ（機械で確かめた分）: `fixtures/m4/deck.yaml` で 3 枚（Kessoku の注釈付きコード、kanata の構成図、mTLS の比較）を作り、lint は error なし。Google スライドにも書き出して、プレビューとほぼ同じ見た目になることを確かめた（確認後に削除）。元資料との違いは docs/DECISIONS.md
 - [ ] 受け入れ（ユーザーの判断）: 「再現できている」か — 比べた画像は `pnpm mzslide build fixtures/m4`（アイコンは先に `pnpm mzslide icons fetch fixtures/m4`）
+
+## Google 書き出しの削除と発表モード（2026-12-11）
+
+- [x] Google スライド／Drive への書き出しを削除（`src/export/`、`auth`・`export` コマンド、`/api/export`、GUI のボタン、`meta.presentationId`・`meta.url`、googleapis）
+- [x] 発表モード（`/api/present`）: 1 コマずつ、全画面、暗転、発表者用の窓（次のスライド・ノート・経過時間）、窓どうしの同期、Deck の変更で読み直し
+- [x] GUI のヘッダに「発表」ボタン（選んでいるスライドから）
+- [x] ブラウザで確認: 段階表示のコマ送り、発表者用の窓とのどちら向きの同期、ノートの表示、GUI から開いた位置
+- [ ] ユーザーが実際の発表環境（外部ディスプレイ・全画面）で確かめる

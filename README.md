@@ -1,6 +1,6 @@
 # mzslide
 
-mazrean の登壇スライドを、本人のアウトラインから生成し、Google スライドへ書き出すツール。仕様は [docs/SPEC.md](docs/SPEC.md)。判断の記録は [docs/DECISIONS.md](docs/DECISIONS.md)。
+mazrean の登壇スライドを、本人のアウトラインから生成し、手直しして、そのまま発表するツール。仕様は [docs/SPEC.md](docs/SPEC.md)。判断の記録は [docs/DECISIONS.md](docs/DECISIONS.md)。
 
 ## セットアップ
 
@@ -24,9 +24,7 @@ pnpm mzslide ir fixtures/godebug                 # LayoutIR を JSON で出力
 pnpm mzslide icons search server               # アイコンを探す
 pnpm mzslide icons fetch fixtures/m4            # Deck で使うアイコンを素材集に取り込む
 pnpm mzslide mcp path/to/talk-dir               # Claude Code 用の MCP サーバ（登録方法は下）
-pnpm mzslide auth                                # Google の認可（初回のみ）
-pnpm mzslide export fixtures/godebug --thumbnails  # Google スライドへ書き出し。サムネイルを out/gslides/ に保存
-pnpm tsx scripts/compare.ts fixtures/godebug --diff  # 元資料・プレビュー・Google スライドを並べた比較画像
+pnpm tsx scripts/compare.ts fixtures/godebug --diff  # 元資料とプレビューを並べた比較画像
 pnpm test
 ```
 
@@ -69,21 +67,13 @@ claude mcp add mzslide -- /path/to/mzslide/node_modules/.bin/tsx /path/to/mzslid
 
 `get_outline`・`upsert_slide`・`render_slide`・`search_icons`・`sync_outline` などのツールが使える（GUI・generate と同じもの）。
 
-## Google スライド書き出しの準備
+## 発表する
 
-1. [Google Cloud Console](https://console.cloud.google.com/) でプロジェクトを作り、**Google Slides API** と **Google Drive API** を有効にする。
-2. OAuth 同意画面を作る。スコープは `https://www.googleapis.com/auth/presentations` と `https://www.googleapis.com/auth/drive.file`。
-   - **公開ステータスを「本番環境」にしておく。** テストモードのままだと、更新トークンが 7 日で失効する。テストモードで、自分のアカウントを「テストユーザー」に入れていないと「アクセスをブロック: … は Google の審査プロセスを完了していません」になる。
-   - 本番環境にしても審査は不要（自分だけで使う）。認可のときに「このアプリは Google で確認されていません」と出るので、「詳細」→「mzslide（安全ではないページ）に移動」で進む。
-3. 「認証情報」→「OAuth クライアント ID」→ 種類は **デスクトップ アプリ**。JSON をダウンロードして次に置く。
+GUI のヘッダの「発表」で、選んでいるスライドから発表モードが新しいタブで開く（`/api/present?slide=<id>`）。
 
-   ```sh
-   mkdir -p ~/.config/mzslide/google
-   mv ~/Downloads/client_secret_*.json ~/.config/mzslide/google/client_secret.json
-   chmod 600 ~/.config/mzslide/google/client_secret.json
-   ```
-
-4. `pnpm mzslide auth` でブラウザから認可する。トークンは `~/.config/mzslide/google/token.json` に保存される。
+- → / Space / Enter / クリック: 次（段階表示は 1 コマずつ）、← / 右クリック: 前、Home / End
+- F: 全画面、B: 暗転、S: 発表者用の窓（今・次のスライド、ノート、経過時間。窓どうしは同じ位置を指す）
+- GUI で直すと、発表中の窓も同じ位置で読み直す
 
 ## fixture の参照画像
 
