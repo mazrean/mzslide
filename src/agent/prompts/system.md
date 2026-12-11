@@ -84,7 +84,7 @@
   - 線（`edges`）: `route: elbow`（木構造の枝分かれ）、`arrow: false`（矢じりなし）、`kind: block`（「コマンド → 結果」のような大きな流れの太い矢印）、`labelColor`（ラベルの色）。同じ 2 つのノードの往復は自動で上下にずれる。
   - `groups` は点線の枠（`label` で名前）。線の端にグループの id も書ける（例: コマンド → クラスタ全体）。
   - `callouts: [{target, text}]` で、ノードの下に吹き出しで一言添えられる。
-- `content` の `visual` には `diagram`・`code`・`image` のほか、`icons: [{icon, label, iconColor}]`（アイコンを横に並べる。2〜4 個）、`chart`（下記）が使える。
+- `content` の `visual` には `diagram`・`code`・`image`（人が入れた画像。`images` は横に並べた複数枚。あれば消さない）のほか、`icons: [{icon, label, iconColor}]`（アイコンを横に並べる。2〜4 個）、`chart`（下記）が使える。
 - `chart: {unit, items: [{label, value, highlight}]}`: 数値を比べる横棒グラフ（2〜6 本）。測った値の差が主張のときに使う。値は調査結果かアウトラインにあるものだけで、丸めてよいが変えない。主張の棒 1 本だけに `highlight: true`（赤になる）。測った条件はノートに書く。
 - `code`: コードそのものが主張のとき。12 行まで。注目箇所は `annotate` で枠を付ける。`label` はコードの左に同じ色で出る（`labelAt: below` で枠の下）。
 - `screenshot`: 画面・表・記事を見せるとき。画像は人が後で入れるので、`caption` だけ書く。

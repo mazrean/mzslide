@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, assetUrl, iconThumb, slideLabel, type DeckView, type Diagnostic, type Slide } from "./api.js";
 import { color as tokenColor, colorNames, type ColorName } from "../../src/core/layout/tokens.js";
 import { colorPropsOf, diagramItemName } from "../../src/core/deck/edit.js";
@@ -330,6 +330,21 @@ function Images({ slide, onSave, onError }: { slide: Slide; onSave: (patch: Part
   const [over, setOver] = useState(false);
   const [sending, setSending] = useState(false);
   const info = slideImages(slide);
+  const addRef = useRef<(files: File[]) => Promise<void>>(async () => {});
+  // 貼り付け（Ctrl+V）は画面のどこでも。文字の入力欄への貼り付けは邪魔しない
+  useEffect(() => {
+    if (!info) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest?.("input, textarea, [contenteditable], .cm-editor")) return;
+      const fs = [...(e.clipboardData?.files ?? [])];
+      if (!fs.length) return;
+      e.preventDefault();
+      void addRef.current(fs);
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [!!info]);
   if (!info) return null;
   const { list, max, other } = info;
   const single = max === 1;
@@ -348,6 +363,7 @@ function Images({ slide, onSave, onError }: { slide: Slide; onSave: (patch: Part
       setSending(false);
     }
   };
+  addRef.current = add;
   const move = (i: number, d: -1 | 1) => {
     const next = [...list];
     [next[i], next[i + d]] = [next[i + d]!, next[i]!];
@@ -382,7 +398,6 @@ function Images({ slide, onSave, onError }: { slide: Slide; onSave: (patch: Part
       {room > 0 ? (
         <label
           className={`drop${over ? " over" : ""}`}
-          tabIndex={0}
           onDragOver={(e) => {
             e.preventDefault();
             setOver(true);
@@ -393,13 +408,6 @@ function Images({ slide, onSave, onError }: { slide: Slide; onSave: (patch: Part
             setOver(false);
             void add([...e.dataTransfer.files]);
           }}
-          onPaste={(e) => {
-            const fs = [...e.clipboardData.files];
-            if (fs.length) {
-              e.preventDefault();
-              void add(fs);
-            }
-          }}
         >
           {sending ? (
             <>
@@ -407,7 +415,7 @@ function Images({ slide, onSave, onError }: { slide: Slide; onSave: (patch: Part
             </>
           ) : (
             <>
-              {single && list.length ? "差し替える画像" : "画像"}をドロップ・クリックして選ぶ・ここを選んで Ctrl+V（PNG / JPEG / SVG{single ? "" : `、あと ${room} 枚`}）
+              {single && list.length ? "差し替える画像" : "画像"}をドロップ・クリックして選ぶ・Ctrl+V で貼り付け（PNG / JPEG / SVG{single ? "" : `、あと ${room} 枚`}）
             </>
           )}
           <input type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" multiple={!single} hidden onChange={(e) => {
