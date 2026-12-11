@@ -1,0 +1,11 @@
+{
+  "$schema": "https://jsr.io/schema/config-file.v1.json",
+  "name": "@mazrean/mzslide",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": "./src/cli/index.ts",
+  "publish": {
+    "include": ["src", "web/dist", "README.md", "LICENSE", "jsr.json"],
+    "exclude": ["!web/dist"]
+  }
+}

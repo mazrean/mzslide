@@ -1,0 +1,30 @@
+name: Publish to JSR
+
+# v1.2.3 のような tag を push すると、その番号で JSR に公開する（jsr.json の version は使わない）
+on:
+  push:
+    tags: ["v*.*.*"]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # JSR の認証（OIDC）。トークンの secret は要らない
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12.6.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build:web # GUI の画面（web/dist）も同梱する
+      # リポジトリが非公開なので、provenance（リポジトリとコミットの公開記録）は付けない
+      - name: Publish
+        run: npx --yes jsr@0.16.1 publish --set-version "${GITHUB_REF_NAME#v}" --allow-dirty --no-provenance
