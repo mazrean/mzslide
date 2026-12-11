@@ -5,6 +5,7 @@ import { formatDiagnostic } from "../check/index.js";
 import type { Diagnostic } from "../core/lint/index.js";
 import { CodeBody, ConceptSymbol, ContentBody, DiagramBody, InverseBody, ScreenshotBody, SectionBody, SummaryBody } from "../core/schema/deck.js";
 import { builtinComponentNames } from "../core/layout/index.js";
+import { symbolColor, usesOfColor } from "../core/symbols/index.js";
 import { writeComponent } from "./components.js";
 import { ensureIcon, iconsInDeck, searchIcons } from "../icons/store.js";
 import type { DeckSession } from "./session.js";
@@ -46,8 +47,14 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
     const ds = await session.check(slideId);
     return { text: `${head}\n${lintText(ds)}` };
   };
+  // 緑は線・枠・文字に使うと見づらいので、AI にはアイコンの色にだけ使わせる（手書き・GUI では使える）。
   // 使うアイコンを素材集に取り込む（ライセンスを確かめる）。取り込めないものがあれば保存しない
   const icons = async (slide: z.infer<typeof AiSlideBody>) => {
+    const green = usesOfColor(slide, "green").filter((p) => !p.endsWith(".iconColor"));
+    if (green.length) throw new Error(`緑は見づらいので、線・枠・文字・塗りには使えない（${green.join("、")}）。アイコンと記号の色にだけ使い、ここは teal・purple などに変える`);
+    // 紺は図の飾りの色。ノード・アイコン（＝概念）の色にはさせない
+    const navy = usesOfColor(slide, "navy").filter((p) => /(nodes|icons)\[\d+\]/.test(p));
+    if (navy.length) throw new Error(`紺は飾りの色なので、ノードやアイコンには使えない（${navy.join("、")}。style: dark も紺）。概念の色は purple・teal・orange・gray などにし、強調は highlight（赤）で示す`);
     for (const id of iconsInDeck({ slides: [slide] })) await ensureIcon(id, { countUse: true, ...(scope.fetchImpl ? { fetchImpl: scope.fetchImpl } : {}) });
   };
   const guard = (f: (a: any) => Promise<ToolOutput>) => async (a: any) => {
@@ -131,7 +138,7 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
     def({
       name: "define_symbols",
       description:
-        "記号の辞書に足す（特殊な単語 1 つに記号 1 つ）。term・aliases の語がスライドに出ると自動で記号が付き、図では icon: \"sym:<id>\" で使える。icons は search_icons で見つけた id（2 つ目は右下に小さく重なる）。shape は地の図形。決まった記号は変えられない（aliases は足せる）",
+        "記号の辞書に足す（特殊な単語 1 つに記号 1 つ）。図のラベルが term・aliases そのものなら自動で記号が付き、ノードには icon: \"sym:<id>\" で使える。icons は search_icons で見つけた id（2 つ目は右下に小さく重なる）。shape は地の図形。決まった記号は変えられない（aliases は足せる）",
       input: { symbols: z.array(ConceptSymbol).min(1).max(40) },
       run: async ({ symbols }) => {
         const out: string[] = [];
@@ -192,7 +199,7 @@ export function lintText(ds: Diagnostic[]): string {
 export function symbolLines(session: DeckSession): string {
   const list = session.deck.symbols ?? [];
   if (!list.length) return "（まだない）";
-  return list.map((s) => `- sym:${s.id} — ${[s.term, ...s.aliases].join(" / ")}（${s.color}${s.shape ? `、${s.shape}` : ""}${s.icons.length ? `、${s.icons.join(" + ")}` : ""}）`).join("\n");
+  return list.map((s) => `- sym:${s.id} — ${[s.term, ...s.aliases].join(" / ")}（${symbolColor(s)}${s.shape ? `、${s.shape}` : ""}${s.icons.length ? `、${s.icons.join(" + ")}` : ""}）`).join("\n");
 }
 
 export function outlineText(session: DeckSession): string {

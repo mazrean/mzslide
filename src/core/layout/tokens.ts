@@ -188,8 +188,8 @@ export const diagram = {
   lineBoxRatio: 1.4,
 } as const;
 
-/** 文章の中の記号（SPEC §18）。大きさ・間隔・下げ幅は文字サイズ比。fit は、付けてよい幅（箱の幅比。見積もりの誤差の余裕） */
-export const symbol = { inlineSize: 0.95, inlineGap: 0.18, inlineLead: 0.06, inlineDrop: 0.12, fit: 1 } as const;
+/** 図の中のラベルの頭に付ける記号（SPEC §18）。大きさ・間隔・下げ幅は文字サイズ比 */
+export const symbol = { inlineSize: 0.95, inlineGap: 0.18, inlineLead: 0.06, inlineDrop: 0.12 } as const;
 
 /** 図の再掲（SPEC §18）。主役があれば左の sideRatio、なければ中央の soloRatio の幅に置く */
 export const recall = { sideRatio: 0.28, gap: 20, soloRatio: 0.7, minH: 40, divider: { color: "gray" as ColorName, width: 0.75 } } as const;
@@ -208,7 +208,7 @@ export const chart = {
   /** 幅の見積もりの余裕（見積もりは実際の字幅と少しずれる） */
   textSlack: 1.15,
   bar: "gray" as ColorName,
-  highlight: "navy" as ColorName,
+  highlight: "red" as ColorName,
   text: "text" as ColorName,
 } as const;
 

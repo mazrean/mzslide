@@ -225,7 +225,7 @@ function mzMotion(M) {
     frame.appendChild(ghost);
 
     const kept = new Set();
-    const enter = [];
+    let enter = [];
     const pulsing = [];
     for (const el of sec.querySelectorAll("[data-k]")) {
       const key = el.dataset.k;
@@ -265,6 +265,12 @@ function mzMotion(M) {
       return (r) => `${cx - r.x}px ${cy - r.y}px`;
     };
 
+    // 動いた所に視線が集まる。ほかの動きが終わってから、強調したものを最後に動かす
+    const supporting = enter.filter((el) => !(el.dataset.t || "").startsWith("bullet:"));
+    const hlDelay = M.pulse.delay + (pulsing.length && supporting.length ? Math.min(new Set(supporting.map((el) => el.dataset.t)).size * M.stagger.step, M.stagger.max) + M.grow.duration : 0);
+    // 粒は 1 コマに 1 つだけ（同時に何本も流れると視線が散る）: 強調した線、なければ最後に引く線
+    const hlLine = [...pulsing, ...enter].filter((el) => isLine(el) && "hl" in el.dataset).pop();
+
     // 新しく強調されたもの: 一度だけ脈打つ。線は粒を流す
     const beats = new Map();
     for (const el of pulsing) {
@@ -275,13 +281,16 @@ function mzMotion(M) {
       const origin = originOf(els);
       for (const el of els) {
         if (isLine(el)) {
-          packet(el, M.pulse.delay);
+          if (el === hlLine) packet(el, hlDelay);
           continue;
         }
         const transformOrigin = origin(rectIn(el, sr, k));
-        anim(el, [{ transformOrigin, transform: "none" }, { transformOrigin, transform: `scale(${M.pulse.scale})` }, { transformOrigin, transform: "none" }], { duration: M.pulse.duration, delay: M.pulse.delay, easing: "ease-in-out" });
+        anim(el, [{ transformOrigin, transform: "none" }, { transformOrigin, transform: `scale(${M.pulse.scale})` }, { transformOrigin, transform: "none" }], { duration: M.pulse.duration, delay: hlDelay, easing: "ease-in-out" });
       }
     }
+
+    // 箇条書きは動かさず、すぐ出す（目立たせる行＝強調されているものだけ動かす）
+    enter = enter.filter((el) => !(el.dataset.t || "").startsWith("bullet:") || "hl" in el.dataset);
 
     if (!opt.step) {
       // 別のスライドへ: 文章などは静かに出し（読む邪魔をしない）、図だけを組み立てる
@@ -294,6 +303,10 @@ function mzMotion(M) {
 
     // 段階表示: 対象ごとにまとめ、出てきた順に少しずつずらす
     function stage(enter) {
+    // 再掲した図と、薄くしたものは、静かに出す（主役から視線を奪わない）
+    const quiet = (el) => /_r(_|div$)/.test(el.dataset.id || "") || !!el.style.opacity;
+    for (const el of enter) if (quiet(el)) fadeIn(el, M.fadeIn.delay);
+    enter = enter.filter((el) => !quiet(el));
     const order = [];
     const groups = new Map();
     for (const el of enter) {
@@ -304,6 +317,18 @@ function mzMotion(M) {
       }
       groups.get(t).push(el);
     }
+    // 視線が流れに沿って進むように並べる: 枠 → （ノードへ来る線 → そのノード）… → 残り。強調するものは最後
+    const isEdge = (t) => t.startsWith("edge:");
+    const sorted = order.filter((t) => t.startsWith("group:"));
+    for (const t of order) {
+      if (!t.startsWith("node:")) continue;
+      for (const e of order) if (isEdge(e) && e.endsWith("->" + t.slice(5)) && !sorted.includes(e)) sorted.push(e);
+      sorted.push(t);
+    }
+    for (const t of order) if (!sorted.includes(t)) sorted.push(t);
+    const strong = (t) => groups.get(t).some((el) => "hl" in el.dataset);
+    order.splice(0, order.length, ...sorted.filter((t) => !strong(t)), ...sorted.filter(strong));
+    const runner = hlLine || order.flatMap((t) => groups.get(t)).filter(isLine).pop();
     order.forEach((t, i) => {
       const els = groups.get(t);
       const st = Math.min(i * M.stagger.step, M.stagger.max);
@@ -317,7 +342,7 @@ function mzMotion(M) {
           anim(el, [{ opacity: 0, transform: `scale(${M.symbol.from})` }, { opacity: 1, transform: "none" }], { duration: M.symbol.duration, delay: M.symbol.delay + st, easing: M.symbol.easing });
         } else if (how === "draw") {
           drawLine(el, M.draw.delay + st);
-          packet(el, M.draw.delay + st + M.draw.duration);
+          if (el === runner) packet(el, M.draw.delay + st + M.draw.duration);
         }
         else if (how === "wipe") {
           const from = el.dataset.shape === "downArrow" ? "inset(0px 0px 100% 0px)" : "inset(0px 100% 0px 0px)";

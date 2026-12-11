@@ -9,7 +9,7 @@ export type Run = {
   color: string;
   font: "sans" | "mono";
   size: number;
-  /** 文中の記号（画像のパス）。text は空 */
+  /** ラベルの頭の記号（画像のパス）。text は空 */
   icon?: string;
 };
 

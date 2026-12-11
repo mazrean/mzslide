@@ -71,7 +71,7 @@
   diagram:
     direction: right
     nodes:
-      - { id: api, label: "API Server", style: box-navy }
+      - { id: api, label: "API Server", style: box-purple }
       - { id: kubelet, label: kubelet, style: box-orange }
     edges: [ { from: kubelet, to: api, label: "POST /api/v1/nodes" } ]
 ```

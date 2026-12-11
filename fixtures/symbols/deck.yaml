@@ -8,8 +8,8 @@ symbols:
   - { id: client, term: クライアント, aliases: [client], icons: [ "mdi:laptop" ], color: green }
   - { id: server, term: サーバー, icons: [ "mdi:server" ], shape: hexagon, color: purple }
   - { id: cert, term: 証明書, icons: [ "mdi:certificate" ], color: orange }
-  - { id: expired, term: 期限切れ, icons: [ "mdi:certificate", "mdi:close-circle-outline" ], color: red }
-  - { id: cluster, term: クラスタ, icons: [ "mdi:kubernetes" ], shape: circle, color: navy }
+  - { id: expired, term: 期限切れ, icons: [ "mdi:certificate", "mdi:close-circle-outline" ], color: gray }
+  - { id: cluster, term: クラスタ, icons: [ "mdi:kubernetes" ], shape: circle, color: teal }
 slides:
   - id: f1
     type: diagram
@@ -23,7 +23,7 @@ slides:
         - { id: s, label: サーバー }
         - { id: k, label: クラスタ }
       edges:
-        - { from: c, to: s, label: 証明書, color: green }
+        - { from: c, to: s, label: 証明書, color: teal }
         - { from: s, to: k, color: purple }
     steps:
       - {}
@@ -75,4 +75,5 @@ slides:
     outlineRef: c0.i2
     title: まとめ方
     bullets: [ "**client**と**サーバー**", "**期限切れ**に注意" ]
+    steps: [ {}, { highlight: [ "bullet:1" ] } ]
     visual: { icons: [ { icon: "sym:client" }, { icon: "sym:server" }, { icon: "sym:expired" } ] }

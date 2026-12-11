@@ -24,7 +24,7 @@ const mo = (m: MotionAttrs | undefined) => (m ? ` data-k="${esc(m.key)}"${m.targ
 
 const urlOf = (src: string, opt: HtmlOptions) => (opt.imageUrl ?? defaultImageUrl)(src);
 
-/** 文中の記号。行の高さを変えないよう、文字より少し小さくして下げる */
+/** ラベルの頭の記号。行の高さを変えないよう、文字より少し小さくして下げる */
 function inlineIcon(src: string, size: number, opt: HtmlOptions): string {
   const t = symbolTokens;
   const px = n(size * t.inlineSize);

@@ -1,7 +1,7 @@
 // 記号の辞書（SPEC §18）。概念（特殊な単語）1 つに記号を 1 つ決め、Deck のどこでも同じ記号を出す。
 // - 図のノード: icon に "sym:<id>"。ラベルが辞書の語そのものなら、書かなくても記号が付く
-// - 文章: 辞書の語の前に、小さな記号を自動で付ける（スライドの中で最初の 1 回）
-import type { Element, Run, TextEl } from "../layout/ir.js";
+// - 図の中のラベル: 辞書の語そのものなら、頭に小さな記号を付ける。文章には付けない
+import type { Element } from "../layout/ir.js";
 import { estimateWidth } from "../layout/measure.js";
 import { color, symbol as T } from "../layout/tokens.js";
 import type { ConceptSymbol, Deck, Diagram, Slide } from "../schema/deck.js";
@@ -11,6 +11,23 @@ const PREFIX = "sym:";
 /** "sym:<id>" → id */
 export const symbolIdOf = (icon: string | undefined): string | undefined => (icon?.startsWith(PREFIX) ? icon.slice(PREFIX.length) : undefined);
 export const symbolIcon = (id: string) => `${PREFIX}${id}`;
+
+/** 記号の色。赤と紺は概念に使わない（§18.4）ので、前に決めたものは灰にする */
+export const symbolColor = (s: ConceptSymbol) => (s.color === "red" || s.color === "navy" ? "gray" : s.color);
+/** 記号の色を枠線に使うときの色。緑は線にすると見づらいので、灰にする（絵だけが緑になる） */
+const symbolLineColor = (s: ConceptSymbol) => (symbolColor(s) === "green" ? "gray" : symbolColor(s));
+
+/** 指定された色（〜Color・color の値と、ノードの style。dark は紺）が c である所 */
+export function usesOfColor(v: unknown, c: string, path = ""): string[] {
+  if (Array.isArray(v)) return v.flatMap((x, i) => usesOfColor(x, c, `${path}[${i}]`));
+  if (!v || typeof v !== "object") return [];
+  return Object.entries(v).flatMap(([k, x]) => {
+    const p = path ? `${path}.${k}` : k;
+    if (k === "props" || k === "variants" || k === "proposedSplit") return [];
+    if (typeof x === "string") return (/color$/i.test(k) && x === c) || (k === "style" && (x.endsWith(`-${c}`) || (x === "dark" && c === "navy"))) ? [p] : [];
+    return usesOfColor(x, c, p);
+  });
+}
 
 export const termsOf = (s: ConceptSymbol) => [s.term, ...s.aliases];
 const norm = (t: string) => t.trim().toLowerCase();
@@ -68,53 +85,32 @@ export function withSymbols(d: Diagram, symbols: ConceptSymbol[]): Diagram {
         icon: symbolIcon(s.id),
         // ラベルは語で補う。大きな記号だけで見せたい plain は、書かなければ付けない
         ...(n.label === undefined && n.style !== "plain" ? { label: s.term } : {}),
-        ...(n.style === "box-gray" && !n.borderColor ? { borderColor: s.color } : {}),
+        ...(n.style === "box-gray" && !n.borderColor ? { borderColor: symbolLineColor(s) } : {}),
       };
     }),
   };
 }
 
-/** 記号を付ける文章の要素（ID はレイアウトの命名。コード・ページ番号・ノードのラベル・目次などには付けない） */
-const decorated = /_(ttl|lead|b\d+(_\d+)?|l\d+|d_(el|ct)\d+|d_gl_.+|chart_l\d+)$/;
+/** 記号を付ける図の中の短い文字（線のラベル・吹き出し・グループの見出し・グラフの項目） */
+const figureLabel = /_(d_(el|ct)\d+|d_gl_.+|chart_l\d+)$/;
 
 export type SymbolImage = (s: ConceptSymbol, onDark: boolean) => string | undefined;
 
-/** 文章の中の語に記号を付ける。1 枚の中では、見出しと本文でそれぞれ最初の 1 回（図の中の文字は毎回）。入りきらない行には付けない */
-export function decorateText(els: Element[], symbols: ConceptSymbol[], image: SymbolImage): Element[] {
+/**
+ * 図の中のラベルが、辞書の語そのものなら、頭に記号を付ける。入りきらなければ付けない。
+ * 文章（見出し・リード文・箇条書きなど）には付けない（文の途中に絵があると目が滑る）
+ */
+export function decorateLabels(els: Element[], symbols: ConceptSymbol[], image: SymbolImage): Element[] {
   if (!symbols.length) return els;
-  const seen = new Set<string>();
-  const one = (e: TextEl): TextEl => {
-    let room = e.w * T.fit - e.paragraphs.reduce((m, p) => Math.max(m, p.runs.reduce((n, r) => n + estimateWidth(r.text, r.size), 0)), 0);
-    const title = e.id.endsWith("_ttl");
-    // 図の中の文字（線のラベル・吹き出しなど）は、離れた所にあるので毎回付ける
-    const scope = title ? "ttl:" : /_d_(el|ct|gl)/.test(e.id) ? `${e.id}:` : "";
-    const key = (s: ConceptSymbol) => scope + s.id;
-    return {
-      ...e,
-      paragraphs: e.paragraphs.map((p) => ({
-        ...p,
-        runs: p.runs.flatMap((r): Run[] => {
-          const out: Run[] = [];
-          let at = 0;
-          for (const h of findTerms(r.text, symbols)) {
-            const need = r.size * (T.inlineLead + T.inlineSize + T.inlineGap);
-            if (seen.has(key(h.symbol)) || need > room) continue;
-            const src = image(h.symbol, r.color === color.white);
-            if (!src) continue;
-            seen.add(key(h.symbol));
-            room -= need;
-            if (h.start > at) out.push({ ...r, text: r.text.slice(at, h.start) });
-            out.push({ ...r, text: "", icon: src });
-            at = h.start;
-          }
-          if (!out.length) return [r];
-          out.push({ ...r, text: r.text.slice(at) });
-          return out;
-        }),
-      })),
-    };
-  };
-  return els.map((e) => (e.kind === "text" && decorated.test(e.id) ? one(e) : e));
+  return els.map((e) => {
+    const p = e.kind === "text" && figureLabel.test(e.id) ? e.paragraphs[0] : undefined;
+    const r = p?.runs[0];
+    if (e.kind !== "text" || !p || !r) return e;
+    const s = symbolFor(symbols, p.runs.map((x) => x.text).join(""));
+    const width = p.runs.reduce((n, x) => n + estimateWidth(x.text, x.size), r.size * (T.inlineLead + T.inlineSize + T.inlineGap));
+    const src = s && width <= e.w ? image(s, r.color === color.white) : undefined;
+    return src ? { ...e, paragraphs: [{ ...p, runs: [{ ...r, text: "", icon: src }, ...p.runs] }, ...e.paragraphs.slice(1)] } : e;
+  });
 }
 
 /**

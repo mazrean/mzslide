@@ -21,7 +21,7 @@ import { motionAttrs } from "../src/render/html/motion.js";
 const raw = [
   { id: "go", term: "Go", shape: "circle", color: "teal" },
   { id: "server", term: "サーバー", aliases: ["server"], shape: "hexagon", color: "purple" },
-  { id: "client", term: "クライアント", shape: "square", color: "green" },
+  { id: "client", term: "クライアント", shape: "square", color: "orange" },
 ];
 const symbols = raw.map((s) => ConceptSymbol.parse(s));
 const figure = {
@@ -44,19 +44,15 @@ describe("記号", () => {
     const two = [ConceptSymbol.parse({ id: "a", term: "証明書", shape: "circle" }), ConceptSymbol.parse({ id: "b", term: "証明書ストア", shape: "circle" })];
     expect(findTerms("証明書ストアの証明書", two).map((h) => h.symbol.id)).toEqual(["b", "a"]);
   });
-  it("文章: 最初の 1 回だけ記号が付き、文字は変わらない", async () => {
-    const { ir } = await lay([{ id: "s", type: "content", outlineRef: "x", title: "t", lead: "**Go**は速い", bullets: ["Goの話"] }]);
-    const texts = ir.slides[0]!.elements.filter((e): e is TextEl => e.kind === "text");
-    const runs = texts.flatMap((t) => t.paragraphs.flatMap((p) => p.runs));
-    expect(runs.filter((r) => r.icon)).toHaveLength(1);
-    expect(texts.find((t) => t.id === "s_lead")!.paragraphs[0]!.runs.map((r) => r.text).join("")).toBe("Goは速い");
+  it("文章には付けない。図の中のラベルは、語そのもののときだけ頭に付く", async () => {
+    const icons = (els: { kind: string }[]) => els.filter((e): e is TextEl => e.kind === "text" && (e as TextEl).paragraphs.some((p) => p.runs.some((r) => r.icon))).map((e) => e.id);
+    const { ir } = await lay([
+      { id: "s", type: "content", outlineRef: "x", title: "Go", lead: "**Go**は速い", bullets: ["Go"] },
+      { id: "i", type: "inverse", outlineRef: "x", lines: ["Go"] },
+      { id: "d", type: "diagram", outlineRef: "x", title: "Go", diagram: { nodes: [{ id: "a", label: "あ" }, { id: "b", label: "い" }], edges: [{ from: "a", to: "b", label: "Go" }, { from: "b", to: "a", label: "Goで返す" }] } },
+    ]);
+    expect(ir.slides.map((s) => icons(s.elements))).toEqual([[], [], ["d_d_el0"]]);
     expect(deckHtml(ir, { fontCss: [] })).toContain('class="ri"');
-  });
-  it("入りきらない行には付けない。辞書がなければ何も変わらない", async () => {
-    const long = { id: "s", type: "content", outlineRef: "x", title: "t", lead: `Go${"あ".repeat(23)}` };
-    const iconRuns = (r: Awaited<ReturnType<typeof lay>>) => r.ir.slides[0]!.elements.flatMap((e) => (e.kind === "text" ? e.paragraphs.flatMap((p) => p.runs.filter((x) => x.icon)) : []));
-    expect(iconRuns(await lay([long]))).toHaveLength(0);
-    expect(iconRuns(await lay([{ ...long, lead: "Goだけ" }], []))).toHaveLength(0);
   });
   it("図: ラベルが語ならノードに記号と色が付き、別のスライドの同じ記号と対応する", async () => {
     const other = { ...figure, id: "f2", diagram: { nodes: [{ id: "zzz", icon: "sym:server", style: "plain" }] } };
@@ -118,12 +114,35 @@ describe("見せ方の lint", () => {
   const rules = (slides: unknown[], syms?: unknown[]) => lintDeck(deckOf(slides, syms)).map((d) => d.ruleId).filter((r) => r.startsWith("L09"));
   it("辞書にない記号は error、記号のない語・段階表示のない図は warn", () => {
     expect(rules([{ id: "s", type: "content", outlineRef: "x", title: "あ", visual: { icons: [{ icon: "sym:no" }] } }])).toEqual(["L090"]);
-    expect(rules([{ id: "s", type: "content", outlineRef: "x", title: "kubeletとGo" }])).toEqual(["L092"]);
+    expect(rules([{ id: "s", type: "content", outlineRef: "x", title: "kubelet" }])).toEqual(["L092"]);
+    expect(rules([{ id: "s", type: "content", outlineRef: "x", title: "Go" }])).toEqual(["L092"]);
+    expect(rules([{ id: "s", type: "content", outlineRef: "x", title: "Go", visual: { icons: [{ icon: "sym:go" }] } }])).toEqual([]);
     expect(rules([figure])).toEqual(["L094"]);
     expect(rules([{ ...figure, steps: [{}, { reveal: ["node:s"] }] }])).toEqual([]);
   });
   it("色分けのない図は warn", () => {
     expect(rules([{ ...figure, steps: [{}, {}], diagram: { nodes: ["a", "b", "c"].map((id) => ({ id, label: "あ", icon: "mdi:x" })) } }])).toContain("L093");
+  });
+  it("1 コマで 3 つ以上のノードを動かすと warn（最初のコマは除く）", () => {
+    const all = ["node:c", "node:s", "node:k"];
+    expect(rules([{ ...figure, steps: [{}, { reveal: all }] }])).toEqual(["L097"]);
+    expect(rules([{ ...figure, steps: [{ reveal: all }, { highlight: ["node:s"] }] }])).toEqual([]);
+  });
+  it("箇条書きを順に出す・赤が多いときは warn", () => {
+    const list = { id: "s", type: "summary", outlineRef: "x", bullets: ["あ", "い"] };
+    expect(rules([{ ...list, steps: [{}, { reveal: ["bullet:1"] }] }])).toEqual(["L095"]);
+    expect(rules([{ ...list, steps: [{}, { reveal: ["bullet:1"], highlight: ["bullet:1"] }] }])).toEqual([]);
+    const red = (n: number) => ({ ...figure, steps: [{}, { highlight: ["node:s"] }], diagram: { ...figure.diagram, nodes: figure.diagram.nodes.map((x, i) => (i < n ? { ...x, borderColor: "red" } : x)) } });
+    expect(rules([red(1)])).toEqual([]);
+    expect(rules([red(2)])).toEqual(["L096"]);
+    expect(rules([{ ...figure, steps: [{}, { highlight: ["node:s", "node:c", "node:k"] }] }])).toEqual(["L096"]);
+  });
+  it("記号の赤・紺は灰で描き、緑は枠線には使わない", async () => {
+    const { ir } = await lay([figure], [{ ...raw[1], color: "red" }, { ...raw[2], color: "green" }]);
+    const stroke = (id: string) => (ir.slides[0]!.elements.find((e) => e.id === id) as { stroke: { color: string } }).stroke.color;
+    expect([stroke("f1_d_n_s"), stroke("f1_d_n_c")]).toEqual(["#777777", "#777777"]);
+    const navy = await lay([figure], [{ ...raw[1], color: "navy" }]);
+    expect(navy.ir.slides[0]!.elements.find((e) => e.id === "f1_d_n_s")).toMatchObject({ stroke: { color: "#777777" } });
   });
   it("辞書のない Deck・locked のスライドには言わない", () => {
     expect(rules([figure, { id: "s", type: "content", outlineRef: "x", title: "kubelet" }], [])).toEqual([]);
@@ -144,9 +163,29 @@ describe("AI のツール", () => {
   it("define_symbols: 保存され、決まった記号は変わらず、同じ絵は断る", async () => {
     const { dir, run } = await open();
     await run("define_symbols", { symbols: [symbols[0]] });
-    await run("define_symbols", { symbols: [{ ...symbols[0], aliases: ["Golang"], color: "red" }, { ...symbols[1], shape: "circle", color: "teal" }] });
+    await run("define_symbols", { symbols: [{ ...symbols[0], aliases: ["Golang"], color: "orange" }, { ...symbols[1], shape: "circle", color: "teal" }] });
     const again = await DeckSession.open(dir);
     expect(again.deck.symbols).toEqual([{ ...symbols[0], aliases: ["Golang"] }]);
+  });
+  it("赤い記号、緑の枠・線のスライドは保存しない（アイコンの緑はよい）", async () => {
+    const { run, session } = await open();
+    expect(ConceptSymbol.safeParse({ ...symbols[0], color: "red" }).success).toBe(false);
+    expect(ConceptSymbol.safeParse({ ...symbols[0], color: "green" }).success).toBe(true);
+    const slide = { type: "diagram", title: "あ", diagram: { nodes: [{ id: "a", label: "あ", style: "box-green" }] } };
+    const r = await run("upsert_slide", { outlineRef: "c0.i0", slide });
+    expect(r.text).toMatch(/緑は見づらい/);
+    expect(session.deck.slides.some((s) => s.type === "diagram")).toBe(false);
+    expect((await run("upsert_slide", { outlineRef: "c0.i0", slide: { ...slide, diagram: { nodes: [{ id: "a", label: "あ", iconColor: "green" }] } } })).isError).toBeFalsy();
+  });
+  it("紺は、記号・ノード・アイコンの色にできない（枠・線・吹き出しの飾りにはよい）", async () => {
+    const { run, session } = await open();
+    expect(ConceptSymbol.safeParse({ ...symbols[0], color: "navy" }).success).toBe(false);
+    const save = (node: object, extra: object = {}) => run("upsert_slide", { outlineRef: "c0.i0", slide: { type: "diagram", title: "あ", diagram: { nodes: [{ id: "a", label: "あ", ...node }, { id: "b", label: "い" }], ...extra } } });
+    for (const n of [{ style: "box-navy" }, { style: "dark" }, { iconColor: "navy" }, { borderColor: "navy" }]) expect((await save(n)).text).toMatch(/紺は飾り/);
+    expect((await run("upsert_slide", { outlineRef: "c0.i0", slide: { type: "content", title: "あ", visual: { icons: [{ icon: "mdi:x", iconColor: "navy" }] } } })).text).toMatch(/紺は飾り/);
+    const ok = await save({}, { edges: [{ from: "a", to: "b", color: "navy" }], groups: [{ id: "g", label: "う", children: ["a"], color: "navy" }], callouts: [{ target: "a", text: "え", color: "navy" }] });
+    expect(ok.isError, ok.text).toBeFalsy();
+    expect(session.deck.slides.some((s) => s.type === "diagram")).toBe(true);
   });
   it("write_component: 使えない機能・構文の誤り・ユーザーの部品の上書きを断る", async () => {
     const { dir, run } = await open();
@@ -155,6 +194,9 @@ describe("AI のツール", () => {
     expect(await readFile(path.join(dir, "components", "my-part.js"), "utf8")).toMatch(/^\/\/ mzslide:generated/);
     expect((await run("write_component", { name: "my-part", code: code("this.innerHTML = '<p>Worker Node / location</p>';") })).isError).toBeFalsy();
     expect((await run("write_component", { name: "my-part", code: code("fetch('/api/deck');") })).text).toMatch(/使えない機能/);
+    const css = (c: string) => run("write_component", { name: "my-part", code: code(`this.innerHTML = "<style>p{${c}}</style>";`) });
+    expect((await css("background:var(--mz-green)")).isError).toBeFalsy();
+    for (const c of ["color:var(--mz-green)", "border:1pt solid var(--mz-green)", "animation:x 1s infinite"]) expect((await css(c)).isError).toBe(true);
     expect((await run("write_component", { name: "my-part", code: code("((") })).text).toMatch(/構文/);
     expect((await run("write_component", { name: "../x-y", code: code("", "../x-y") })).isError).toBe(true);
     await mkdir(path.join(dir, "components"), { recursive: true });

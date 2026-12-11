@@ -10,7 +10,7 @@ import { diag, type Diagnostic } from "../lint/index.js";
 import { Diagram, type BulletItem, type Deck, type Profile, type Slide } from "../schema/deck.js";
 import { expandSteps, type StepState } from "../steps/expand.js";
 import { symbolPng, symbolResolver } from "../../icons/symbol.js";
-import { decorateText, iconOnly, recallSource, symbolIdOf, uniqueSymbols, withSymbols } from "../symbols/index.js";
+import { decorateLabels, iconOnly, recallSource, symbolIdOf, uniqueSymbols, withSymbols } from "../symbols/index.js";
 import { chartEls } from "./chart.js";
 import { fitContain, imageSize } from "./image-size.js";
 import type { DeckIR, Element, SlideIR } from "./ir.js";
@@ -49,7 +49,7 @@ export async function layoutDeck(deck: Deck, lc: LayoutContext): Promise<LayoutR
       const ctx: Ctx = { ...lc, deck, page, diagnostics, icons };
       const laid = await layoutSlide(s, ctx);
       const { background } = laid;
-      const elements = uniqueSymbols(decorateText(laid.elements, symbols, (x, onDark) => symbolPng(x, library, onDark)));
+      const elements = uniqueSymbols(decorateLabels(laid.elements, symbols, (x, onDark) => symbolPng(x, library, onDark)));
       slides.push({
         id: states.length > 1 ? `${s.id}_${step}` : s.id,
         slideId: s.id,
@@ -83,7 +83,6 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
       const b = layoutBody(s.id, s.lead, s.bullets ?? []);
       els.push(...b.elements);
       const { area, recall } = await withRecall(s, b.bottom, !!s.visual, ctx);
-      els.push(...recall);
       if (s.visual) {
         if ("diagram" in s.visual) els.push(...(await diagramEls(s.id, s.visual.diagram, area, ctx)));
         else if ("code" in s.visual) els.push(...(await layoutCode(s.visual.code, area, `${s.id}_code`)));
@@ -92,6 +91,8 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
         else if ("chart" in s.visual) els.push(...chartEls(`${s.id}_chart`, s.visual.chart, area));
         else if ("component" in s.visual) els.push(...componentEls(s.id, s.visual.component, area, ctx));
       }
+      // 主役の後に置く（同じ記号が両方にあるとき、動いてつながるのは主役のほうになる）
+      els.push(...recall);
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
     case "diagram": {

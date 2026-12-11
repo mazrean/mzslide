@@ -6,7 +6,7 @@ import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { color, iconPngPx } from "../core/layout/tokens.js";
 import type { ConceptSymbol } from "../core/schema/deck.js";
-import { symbolIdOf } from "../core/symbols/index.js";
+import { symbolColor, symbolIdOf } from "../core/symbols/index.js";
 import { iconsDir } from "./library.js";
 
 type IconResolver = (id: string, hex: string) => string | undefined;
@@ -27,7 +27,7 @@ const inner = (shape: ConceptSymbol["shape"]) => (shape === "triangle" ? { x: 29
 
 /** アイコンが素材集になければ undefined。onDark: 紺地・色地の上に置く */
 export function symbolPng(s: ConceptSymbol, icons: IconResolver, onDark = false): string | undefined {
-  const base = color[s.color];
+  const base = color[symbolColor(s)];
   const [main, badge] = s.icons;
   // 図形なし・アイコン 1 つ・明るい地なら、アイコンそのもの
   if (!s.shape && main && !badge && !onDark) return icons(main, base);

@@ -236,7 +236,7 @@ export function itemPrompt(session: DeckSession, slideId: string, feedback = "",
   }
   lines.push("", "# 前後の項目（文脈。変更しない）", `- 前: ${prev ?? "（なし）"}`, `- 次: ${next ?? "（なし）"}`);
   lines.push("", "今のスライドはスケルトン（文言を切り詰めただけ）。get_slide で見てから作り直す。title は章名やトーク名の繰り返しにせず、その 1 枚の話題にする。");
-  lines.push("", "# 記号の辞書（この語がスライドに出ると、自動で記号が付く。図のノードには icon: \"sym:<id>\"）", symbolLines(session));
+  lines.push("", "# 記号の辞書（図のラベルがこの語そのものなら、自動で記号が付く。ノードには icon: \"sym:<id>\"）", symbolLines(session));
   const figures = figureLines(session, slideId);
   if (figures.length) lines.push("", "# 前のスライドで説明済みの図（recall で再掲できる）", ...figures);
   for (const r of material.recalls ?? []) {

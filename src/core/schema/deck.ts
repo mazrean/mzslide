@@ -25,9 +25,12 @@ export const ConceptSymbol = z.object({
   icons: z.array(z.string()).max(2).default([]),
   /** 地の図形。アイコンがなければ図形だけの記号になる */
   shape: z.enum(["circle", "square", "hexagon", "diamond", "triangle", "cylinder", "document"]).optional(),
-  color: z.enum(["navy", "red", "green", "purple", "orange", "teal", "gray"]).default("navy"),
+  /** 赤（強調）と紺（図の飾り）は、概念の色にしない。緑は絵だけに使い、線には出さない */
+  color: z.enum(["gray", "purple", "teal", "green", "orange"]).default("gray"),
 });
-export type ConceptSymbol = z.infer<typeof ConceptSymbol>;
+/** deck.yaml に残っている形。前に決めた赤・紺の記号も読めるようにし、描くときに別の色にする（symbolColor） */
+export const StoredSymbol = ConceptSymbol.extend({ color: z.enum(["gray", "purple", "teal", "green", "orange", "navy", "red"]).default("gray") });
+export type ConceptSymbol = z.infer<typeof StoredSymbol>;
 
 // ---- 図 DSL（§8） ----
 export const NodeStyle = z
@@ -310,7 +313,7 @@ export const Deck = z.object({
     profile: z.string().optional(),
   }),
   /** 記号の辞書（§18） */
-  symbols: z.array(ConceptSymbol).optional(),
+  symbols: z.array(StoredSymbol).optional(),
   slides: z.array(Slide),
 });
 export type Deck = z.infer<typeof Deck>;

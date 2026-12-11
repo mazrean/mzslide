@@ -77,16 +77,16 @@
             ]
           },
           "color": {
-            "default": "navy",
+            "default": "gray",
             "type": "string",
             "enum": [
-              "navy",
-              "red",
-              "green",
+              "gray",
               "purple",
-              "orange",
               "teal",
-              "gray"
+              "green",
+              "orange",
+              "navy",
+              "red"
             ]
           }
         },

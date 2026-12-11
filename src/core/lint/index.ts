@@ -5,7 +5,7 @@ import { zenkakuLength } from "../layout/measure.js";
 import { outlineIndex, type Outline } from "../outline/parse.js";
 import type { BulletItem, ConceptSymbol, Deck, Slide } from "../schema/deck.js";
 import { countEmphasis, parseInline, plainText } from "../schema/inline.js";
-import { diagramOf, findTerms, recallSource, symbolIdOf, withSymbols } from "../symbols/index.js";
+import { diagramOf, findTerms, recallSource, symbolIdOf, usesOfColor, withSymbols } from "../symbols/index.js";
 import { limits as L } from "./limits.js";
 
 export type Severity = "error" | "warn";
@@ -49,10 +49,13 @@ export const severities: Record<string, Severity> = {
   L092: "warn",
   L093: "warn",
   L094: "warn",
+  L095: "warn",
+  L096: "warn",
+  L097: "warn",
 };
 
 /** 見せ方を良くするための警告（§18）。生成では、残っていれば 1 回だけ作り直させる */
-export const visualRules = new Set(["L092", "L093", "L094"]);
+export const visualRules = new Set(["L092", "L093", "L094", "L095", "L096", "L097"]);
 
 export type LintOptions = {
   /** あれば L050 / L051 を調べる */
@@ -288,9 +291,24 @@ function lintVisual(deck: Deck, s: Slide, p: string): Diagnostic[] {
   const nodes = dg ? withSymbols(dg, symbols).nodes.filter((n) => n.style !== "code") : [];
   for (const n of nodes) if (!n.icon) words.add(plainText(n.label ?? n.id));
   if (words.size) d("L092", p, `記号のない語: ${[...words].join("、")}`, "特殊な単語なら define_symbols で記号を決める（同じ概念の別の書き方は、その記号の aliases に入れる）。説明文のようなノードは、概念の名前に短くする");
+  if (s.type === "content" && !s.visual && !s.recall) {
+    const said = new Set(textFields(s, p).flatMap((f) => findTerms(plainText(f.text), symbols).map((h) => h.symbol)));
+    if (said.size) d("L092", p, `記号のある語（${[...said].map((x) => x.term).join("、")}）が、文字だけで出ている`, "図か visual.icons（icon: sym:<id>）で見せる。前に図で説明したものなら recall");
+  }
   if (nodes.length >= L.diagram.colored && nodes.every((n) => ["box-gray", "plain"].includes(n.style) && !n.borderColor && !n.fillColor && !n.iconColor && symbolIdOf(n.icon) === undefined))
     d("L093", p, "図が色分けされていない", "役割ごとに色を分ける（記号の色、ノードの style、グループの color）");
   if (dg && dg.nodes.length >= L.diagram.stepped && (s.steps?.length ?? 0) < 2) d("L094", `${p}.steps`, `図のノードが ${dg.nodes.length} 個あるのに、一度に全部出る`, "話す順に steps の reveal で出す（線と行き先のノードを一緒に）。最後に注目する所を highlight する");
+  (s.steps ?? []).forEach((st, i) => {
+    const bullets = (st.reveal ?? []).filter((t) => t.startsWith("bullet:") && !st.highlight?.includes(t));
+    if (bullets.length) d("L095", `${p}.steps[${i}]`, `箇条書きを順に出している（${bullets.join("、")}）`, "箇条書きは最初から全部出す（steps から外す）。特に目立たせたい 1 行だけ、同じコマで highlight もする");
+    const shown = i > 0 ? (st.reveal ?? []).filter((t) => t.startsWith("node:")) : [];
+    if (shown.length > L.diagram.perStep) d("L097", `${p}.steps[${i}]`, `1 コマでノードが ${shown.length} 個動く（${L.diagram.perStep} まで）`, "動いた所に視線が集まるので、今話す 1 か所だけを出す（線と行き先のノード）。コマを分ける");
+    if ((st.highlight?.length ?? 0) > L.red.perStep) d("L096", `${p}.steps[${i}]`, `1 コマで ${st.highlight!.length} か所を赤くしている（${L.red.perStep} まで）`, "そのコマで見てほしい 1 か所に絞る");
+  });
+  const { steps: _, ...still } = s;
+  const bars = s.type === "content" && s.visual && "chart" in s.visual ? s.visual.chart.items.flatMap((x, i) => (x.highlight ? [`visual.chart.items[${i}].highlight`] : [])) : [];
+  const reds = [...usesOfColor(still, "red"), ...bars];
+  if (reds.length > L.red.perSlide) d("L096", p, `赤が ${reds.length} か所（${L.red.perSlide} まで）: ${reds.join("、")}`, "赤は視線を集めたい 1 か所だけ。役割や概念の区別は purple・teal・gray・orange で");
   return out;
 }
 

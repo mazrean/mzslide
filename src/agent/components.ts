@@ -24,6 +24,8 @@ export async function writeComponent(deckDir: string, name: string, code: string
   if (!code.includes(`customElements.define("${name}"`)) throw new Error(`customElements.define("${name}", …) がない`);
   const bad = code.match(forbidden);
   if (bad) throw new Error(`使えない機能: ${bad[0]}（部品は見た目だけ。通信・保存・外部の読み込みはできない）`);
+  if (/(?<![-\w])(color|border[\w-]*|outline[\w-]*|stroke|text-decoration[\w-]*)\s*:[^;}]*--mz-green\b|stroke="var\(--mz-green/.test(code)) throw new Error("緑（--mz-green）は線・枠・文字には見づらいので使えない。絵や面だけに使う");
+  if (/\binfinite\b|iterations\s*:\s*(Infinity|1e)|\bsetInterval\s*\(/.test(code)) throw new Error("動き続けるものは、話している間も視線を奪うので使えない。1 回で終わらせる");
   try {
     new vm.Script(code, { filename: `${name}.js` });
   } catch (e) {
