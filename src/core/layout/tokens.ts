@@ -131,8 +131,8 @@ export const profile = {
   avatar: { x: 50, y: 77, w: 250, ring: 6, stroke: 1.5, fill: "white" as ColorName, border: "navy" as ColorName },
   /** 右の段の左端。アバターがなければ本文の左端 */
   x: 328,
-  /** QR の札。名前の右 */
-  card: { x: 582, y: 62, w: 108, pad: 11, radius: 11, border: 2, band: 22, size: 15 },
+  /** QR の札。名前のすぐ右（x から、名前が長ければ maxX まで右へ寄る） */
+  card: { x: 532, maxX: 582, y: 62, w: 108, pad: 11, radius: 11, border: 2, band: 22, size: 15 },
   /** 名前と札の間隔 */
   gap: 12,
   ruby: { cy: 100, size: 16, lineBox: 22, color: "text" as ColorName },
@@ -142,12 +142,12 @@ export const profile = {
 } as const;
 
 /**
- * 連絡先（X）の QR の札。自己紹介以外の全スライドの右上に置く。
+ * 連絡先（X）の QR の札。自己紹介以外の全スライドの右下に置く。
  * 紺の札 1 枚に、QR（白地、真ん中にロゴ）とアカウント名（下の帯）を収めて、ひとまとまりに見せる
  */
 export const qr = {
   /** w は札の幅（スライドの約 11%）。pad は札の端から QR まで、border は紺の縁、band は帯の高さ、size はアカウント名の文字 */
-  card: { x: 632, y: 6, w: 78, pad: 8, radius: 8, border: 1.5, band: 16, size: 11 },
+  card: { x: 632, y: 303, w: 78, pad: 8, radius: 8, border: 1.5, band: 16, size: 11 },
   fill: "white" as ColorName,
   color: "navy" as ColorName,
   handleColor: "white" as ColorName,
@@ -163,7 +163,7 @@ export const qr = {
   gap: 6,
   /** PNG にするときの、QR のセル 1 つの大きさ（px） */
   cellPx: 20,
-  /** 文字幅の見積もりの余裕（本文が QR に届くかの判定と、アカウント名） */
+  /** 文字幅の見積もりの余裕（アカウント名、自己紹介の名前） */
   textSlack: 1.08,
 } as const;
 

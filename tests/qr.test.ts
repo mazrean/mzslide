@@ -31,7 +31,7 @@ const at = (ss: SlideIR[], id: string) => ss.find((s) => s.slideId === id)!;
 const c = T.qr.card;
 
 describe("連絡先の QR", () => {
-  it("自己紹介以外の全コマの右上に出る。自己紹介では少し大きいが、アバターのほうが目立つ", () => {
+  it("自己紹介以外の全コマの右下に出る。自己紹介では少し大きいが、アバターのほうが目立つ", () => {
     for (const s of slides) {
       const q = find(s, "qr")!;
       if (s.type === "profile") {
@@ -58,9 +58,10 @@ describe("連絡先の QR", () => {
       }
     }
   });
-  it("QR に届く長い行があるときだけ、本文を下げる", () => {
-    expect(find(at(slides, "short"), "lead")!.y).toBe(find(at(plain, "short"), "lead")!.y);
-    expect(find(at(slides, "long"), "lead")!.y).toBeGreaterThan(find(at(plain, "long"), "lead")!.y);
+  it("ページ番号は札の左へずれる", () => {
+    const n = find(at(slides, "short"), "pn")!;
+    expect(n.x + n.w).toBeLessThan(c.x);
+    expect(find(at(plain, "short"), "pn")!.x).toBe(T.pageNumber.box.x);
   });
   it("自己紹介からほかのスライドへ、QR が動いてつながる", () => {
     const keys = new Set(slides.map((s) => motionAttrs(s).get(`${s.slideId}_qr`)!.key));

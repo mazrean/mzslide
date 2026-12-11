@@ -8,7 +8,6 @@ import { layoutDiagram, type IconResolver } from "../diagram/layout.js";
 import { libraryIconResolver } from "../../icons/store.js";
 import { diag, type Diagnostic } from "../lint/index.js";
 import { Diagram, type BulletItem, type Deck, type Profile, type Slide } from "../schema/deck.js";
-import { plainText } from "../schema/inline.js";
 import { expandSteps, type StepState } from "../steps/expand.js";
 import { symbolPng, symbolResolver } from "../../icons/symbol.js";
 import { decorateLabels, iconOnly, recallSource, symbolIdOf, uniqueSymbols, withSymbols } from "../symbols/index.js";
@@ -79,11 +78,11 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
     case "section":
       return { background: C[T.inverse.bg], elements: layoutInverse(s.id, [s.text]) };
     case "agenda":
-      return { background: bg, elements: [...header(s.id, "目次", ctx), ...layoutAgenda(s.id, ctx.deck.meta.chapters, s.current), ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...header(s.id, "目次"), ...layoutAgenda(s.id, ctx.deck.meta.chapters, s.current), ...pageNum(s.id, ctx)] };
     case "profile":
-      return { background: bg, elements: [...(await layoutProfile(s.id, ctx)), ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...(await layoutProfile(s.id, ctx)), ...pageNum(s.id, ctx, true)] };
     case "content": {
-      const els = [...header(s.id, s.title, ctx)];
+      const els = [...header(s.id, s.title)];
       const b = layoutBody(s.id, s.lead, s.bullets ?? [], { avoid: keepOut(ctx) });
       els.push(...b.elements);
       const { area, recall } = await withRecall(s, b.bottom, !!s.visual, ctx);
@@ -103,22 +102,22 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
       const b = layoutBody(s.id, s.lead, s.bullets ?? [], { avoid: keepOut(ctx) });
       const { area, recall } = await withRecall(s, b.bottom, true, ctx);
       const d = await diagramEls(s.id, s.diagram, area, ctx);
-      return { background: bg, elements: [...header(s.id, s.title, ctx), ...b.elements, ...d, ...recall, ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...d, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "code": {
       const b = layoutBody(s.id, s.lead, s.bullets ?? [], { avoid: keepOut(ctx) });
       const { area, recall } = await withRecall(s, b.bottom, true, ctx);
       const c = await layoutCode(s.code, area, `${s.id}_code`);
-      return { background: bg, elements: [...header(s.id, s.title, ctx), ...b.elements, ...c, ...recall, ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...c, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "summary": {
       const b = layoutBody(s.id, undefined, s.bullets, { avoid: keepOut(ctx) });
       const { recall } = await withRecall(s, b.bottom, false, ctx);
-      return { background: bg, elements: [...header(s.id, s.title, ctx), ...b.elements, ...recall, ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "promo": {
       const b = layoutBody(s.id, s.lead, s.bullets, { avoid: keepOut(ctx) });
-      const els = [...header(s.id, s.title, ctx), ...b.elements];
+      const els = [...header(s.id, s.title), ...b.elements];
       let bottom = b.bottom;
       if (s.url) {
         const u = T.promo;
@@ -130,14 +129,15 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
       return { background: bg, elements: [...els, ...pageNum(s.id, ctx)] };
     }
     case "component": {
-      const els = s.title ? header(s.id, s.title, ctx) : [];
+      const els = s.title ? header(s.id, s.title) : [];
       const area = s.title ? visualArea(T.body.top - T.visual.gap, ctx) : fullArea(ctx);
       return { background: bg, elements: [...els, ...componentEls(s.id, s.component, area, ctx), ...pageNum(s.id, ctx)] };
     }
     case "screenshot": {
       const k = keepOut(ctx);
-      // 画像は右上の QR の左に収める
-      const b = k ? { ...T.screenshot.box, w: k.left - T.screenshot.box.x } : T.screenshot.box;
+      // 画像は右下の QR の札とページ番号に重ならないように収める
+      const B = T.screenshot.box;
+      const b = k ? { ...B, w: k.left - B.x, h: T.visual.bottom - B.y } : B;
       const P = T.screenshot.placeholder;
       const els: Element[] = s.image
         ? [imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.image.src), b)]
@@ -152,36 +152,38 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
 
 // ---- 共通部品 ----
 
-/** 右上の QR のために空ける場所（左端と下端） */
-type KeepOut = { left: number; bottom: number };
+/** 右下の QR の札のために空ける場所（左端と上端） */
+type KeepOut = { left: number; top: number };
 
 function keepOut(ctx: Ctx): KeepOut | undefined {
   const c = T.qr.card;
-  return ctx.qr ? { left: c.x - T.qr.gap, bottom: c.y + c.w + c.band + T.qr.gap } : undefined;
+  return ctx.qr ? { left: c.x - T.qr.gap, top: c.y - T.qr.gap } : undefined;
 }
 
-/** 見出しのない部品の枠。右上の QR があれば、その下から */
+/** 見出しのない部品の枠。右下に QR の札があれば、その左まで */
 function fullArea(ctx: Ctx) {
-  const y = keepOut(ctx)?.bottom ?? 0;
-  return { x: 0, y, w: T.canvas.w, h: T.canvas.h - y };
+  return { x: 0, y: 0, w: keepOut(ctx)?.left ?? T.canvas.w, h: T.canvas.h };
 }
 
-function header(id: string, title: string, ctx?: Ctx): Element[] {
+function header(id: string, title: string): Element[] {
   const h = T.header;
   return [
     { kind: "shape", id: `${id}_mk`, shape: "rect", ...h.marker, fill: C.navy },
-    textLine(`${id}_ttl`, title, { size: h.title.size, color: h.title.color }, { x: h.title.x, cy: h.title.cy, w: ((ctx && keepOut(ctx)?.left) ?? T.body.right) - h.title.x, lineBox: h.title.h }),
+    textLine(`${id}_ttl`, title, { size: h.title.size, color: h.title.color }, { x: h.title.x, cy: h.title.cy, w: T.body.right - h.title.x, lineBox: h.title.h }),
   ];
 }
 
-function pageNum(id: string, ctx: Ctx): Element[] {
+function pageNum(id: string, ctx: Ctx, noCornerQr = false): Element[] {
   const p = T.pageNumber;
+  // 右下に QR の札があれば、その左に置く
+  const left = noCornerQr ? undefined : keepOut(ctx)?.left;
+  const box = left === undefined ? p.box : { ...p.box, x: left - p.box.w };
   return [
-    { kind: "shape", id: `${id}_pn`, shape: "rect", ...p.box, fill: C[p.fill] },
+    { kind: "shape", id: `${id}_pn`, shape: "rect", ...box, fill: C[p.fill] },
     {
       kind: "text",
       id: `${id}_pnt`,
-      ...p.box,
+      ...box,
       valign: "middle",
       singleLine: true,
       paragraphs: [{ align: "center", lineHeight: p.lineBox, runs: [{ text: String(ctx.page), font: "sans", size: p.size, color: C[p.color] }] }],
@@ -191,7 +193,7 @@ function pageNum(id: string, ctx: Ctx): Element[] {
 
 /**
  * リード文と箇条書き。返り値の bottom は最後の行ボックスの下端。
- * avoid（右上の QR）に届く長い行があれば、その行が QR の下に来るまで本文全体を下げる（文字は縮めない）
+ * avoid（右下の QR の札）の横の行は、札の手前まで（届いたら L020 で分かる）
  */
 export function layoutBody(id: string, lead: string | undefined, bullets: BulletItem[], opt: { dx?: number; top?: number; avoid?: KeepOut } = {}): { elements: Element[]; bottom: number } {
   const B = T.body;
@@ -199,28 +201,8 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
   const block = `${id}_body`;
   const { dx = 0, avoid } = opt;
   const left = B.left + dx;
-  const inkTop = (top: number, lv: { center: number; size: number }) => top + lv.center - lv.size / 2;
   let y = opt.top ?? B.top;
-  if (avoid) {
-    let at = y;
-    let shift = 0;
-    const row = (text: string, x: number, lv: { center: number; size: number; advance: number }) => {
-      const reach = x + dx + estimateWidth(plainText(text), lv.size) * T.qr.textSlack;
-      if (reach > avoid.left) shift = Math.max(shift, avoid.bottom - inkTop(at, lv));
-      at += lv.advance;
-    };
-    if (lead) {
-      row(lead, B.lead.x, B.lead);
-      at += B.lead.gapAfter;
-    }
-    for (const b of bullets) {
-      row(typeof b === "string" ? b : b.text, B.l1.textX, B.l1);
-      if (typeof b !== "string") for (const c of b.children ?? []) row(c, B.l2.textX, B.l2);
-    }
-    y += shift;
-  }
-  /** 行の右端。QR の横の行は QR の手前まで（見積もりが外れて届いたら L020 で分かる） */
-  const rightOf = (lv: { center: number; size: number }) => (avoid && inkTop(y, lv) < avoid.bottom ? avoid.left : B.right);
+  const rightOf = (lv: { advance: number }) => (avoid && y + lv.advance > avoid.top ? avoid.left : B.right);
   if (lead) {
     const t = textLine(`${id}_lead`, lead, { size: B.lead.size, color: B.lead.color }, { x: B.lead.x + dx, cy: y + B.lead.center, w: rightOf(B.lead) - B.lead.x - dx, lineBox: B.lead.advance });
     els.push(t);
@@ -249,8 +231,9 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
 
 function visualArea(bodyBottom: number, ctx: Ctx): { x: number; y: number; w: number; h: number } {
   const v = T.visual;
-  const y = Math.max(bodyBottom + v.gap, keepOut(ctx)?.bottom ?? 0);
-  return { x: v.left, y, w: v.right - v.left, h: v.bottom - y };
+  const y = bodyBottom + v.gap;
+  // 右下に QR の札があれば、その左まで
+  return { x: v.left, y, w: (keepOut(ctx)?.left ?? v.right) - v.left, h: v.bottom - y };
 }
 
 /**
@@ -403,7 +386,7 @@ function layoutAgenda(id: string, chapters: string[], current: number): Element[
   return els;
 }
 
-// ---- 連絡先の QR（自己紹介では大きく、ほかの全スライドでは右上に） ----
+// ---- 連絡先の QR（自己紹介では名前の横、ほかの全スライドでは右下に） ----
 
 /** X のロゴ（24×24） */
 const X_LOGO = "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z";
@@ -468,10 +451,13 @@ async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
     els.push({ kind: "shape", id: `${id}_avring`, shape: "ellipse", x: A.x, y: A.y, w: A.w, h: A.w, fill: C[A.fill], stroke: { color: C[A.border], width: A.stroke } });
     els.push({ kind: "image", id: `${id}_avatar`, src: resolve(ctx.profileDir ?? ctx.baseDir, p.avatar), x: A.x + A.ring, y: A.y + A.ring, w: A.w - A.ring * 2, h: A.w - A.ring * 2, round: true });
   }
-  const w = (ctx.qr ? P.card.x - P.gap : T.body.right) - x;
+  // 札は名前のすぐ右。名前が長ければ右へ寄せる
+  const nameW = estimateWidth(p.name, P.name.size) * T.qr.textSlack;
+  const cardX = Math.min(P.card.maxX, Math.max(P.card.x, x + nameW + P.gap));
+  const w = (ctx.qr ? cardX - P.gap : T.body.right) - x;
   if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x, cy: P.ruby.cy, w, lineBox: P.ruby.lineBox }));
   els.push(textLine(`${id}_name`, p.name, { size: P.name.size, color: P.name.color, bold: true }, { x, cy: p.ruby ? P.name.cy : P.name.cyAlone, w, lineBox: P.name.lineBox }));
-  if (ctx.qr) els.push(...qrCard(id, ctx.qr, P.card, false));
+  if (ctx.qr) els.push(...qrCard(id, ctx.qr, { ...P.card, x: cardX }, false));
   els.push(...layoutBody(id, undefined, p.bullets, { dx: x - T.body.left, top: P.bulletsTop }).elements);
   return els;
 }
