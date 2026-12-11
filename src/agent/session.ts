@@ -89,13 +89,15 @@ export class DeckSession {
 
   /**
    * outlineRef のスライドを作成・更新する。既にあれば（最初の 1 枚を）置き換え、なければアウトライン順の位置に入れる。
+   * slideId を指定すると、同じ outlineRef のスライドのうちそれを置き換える（分割した 2 枚目以降）。
    * 並べ替え・outlineRef なしの追加・座標の指定はできない（§11.2）。
    */
-  upsert(outlineRef: string, body: SlideBody): Slide {
+  upsert(outlineRef: string, body: SlideBody, slideId?: string): Slide {
     const idx = outlineIndex(this.outline);
     const at = idx.get(outlineRef);
     if (!at) throw new SessionError(`outlineRef ${outlineRef} はアウトラインにない`);
-    const i = this.deck.slides.findIndex((s) => s.outlineRef === outlineRef && !autoTypes.has(s.type));
+    const i = this.deck.slides.findIndex((s) => s.outlineRef === outlineRef && !autoTypes.has(s.type) && (!slideId || s.id === slideId));
+    if (slideId && i < 0) throw new SessionError(`スライド ${slideId}（${outlineRef}）がない`);
     const old = i >= 0 ? this.deck.slides[i] : undefined;
     if (old?.locked) throw new SessionError(`スライド ${old.id} は locked（手で編集済み）なので変更できない`);
     const id = old?.id ?? this.newId(outlineRef);

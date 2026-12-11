@@ -146,11 +146,11 @@ export async function runGeneration(session: DeckSession, opts: GenerateOptions 
   return { results, summary, file };
 }
 
-async function generateItem(session: DeckSession, slideId: string, cfg: AiConfig, review: boolean, log: (s: string) => void, source?: string, access?: SourceAccess, plan: Pick<Material, "recalls" | "components"> = {}): Promise<ItemResult> {
+export async function generateItem(session: DeckSession, slideId: string, cfg: AiConfig, review: boolean, log: (s: string) => void, source?: string, access?: SourceAccess, plan: Pick<Material, "recalls" | "components" | "merged"> = {}): Promise<ItemResult> {
   const s0 = session.slide(slideId);
   const ref = s0.outlineRef;
   const res: ItemResult = { slideId, outlineRef: ref, attempts: 0, ok: false, lintErrors: 0, claim: "", costUsd: 0, toolCalls: [] };
-  const tools = deckTools(session, { outlineRefs: [ref], autosave: true });
+  const tools = deckTools(session, { outlineRefs: [ref], slideId, autosave: true });
   const system = await systemPrompt();
   const material: Material = { research: await readResearch(session), source: access, ...plan };
   let nudged = false;
@@ -218,7 +218,7 @@ export async function systemPrompt(): Promise<string> {
 const itemLine = (i: OutlineItem) => `${i.label}: ${i.text}${i.answer ? ` → ${i.answer}` : ""}`;
 
 /** アウトライン以外の材料 */
-export type Material = { research?: string; source?: SourceAccess; recalls?: RecallPlan[]; components?: ComponentPlan[] };
+export type Material = { research?: string; source?: SourceAccess; recalls?: RecallPlan[]; components?: ComponentPlan[]; /** 1 枚に統合する、元のスライド */ merged?: Slide[] };
 
 /** 1 項目分の指示（§11.3-1: 項目・子項目・前後の項目・論理ラベル） */
 export function itemPrompt(session: DeckSession, slideId: string, feedback = "", material: Material = {}): string {
@@ -235,7 +235,14 @@ export function itemPrompt(session: DeckSession, slideId: string, feedback = "",
     lines.push("", "# 担当: まとめ", "トーク全体のまとめ（summary）。各章の主張を 1 行ずつ。get_deck で他のスライドの lead を見て、言い直さずに要点を拾う。新しい事実を足さない。");
   }
   lines.push("", "# 前後の項目（文脈。変更しない）", `- 前: ${prev ?? "（なし）"}`, `- 次: ${next ?? "（なし）"}`);
-  lines.push("", "今のスライドはスケルトン（文言を切り詰めただけ）。get_slide で見てから作り直す。title は章名やトーク名の繰り返しにせず、その 1 枚の話題にする。");
+  if (material.merged) {
+    lines.push(
+      "",
+      `# 統合（次の ${material.merged.length} 枚を、この 1 枚にまとめる）`,
+      "ユーザーが、複数のスライドを 1 枚に統合すると決めた。全体を貫く主張を 1 つに絞って作り直す。並べて詰め込まない: 重複を消し、図は 1 つにまとめ、削った説明はノートに移す。ノートには元のノートの内容を残す。できあがった文言・図のノードの id は、使えるものをそのまま使う。分割は提案しない。",
+      ...material.merged.map((m) => JSON.stringify(mergeSource(m))),
+    );
+  } else lines.push("", "今のスライドはスケルトン（文言を切り詰めただけ）。get_slide で見てから作り直す。title は章名やトーク名の繰り返しにせず、その 1 枚の話題にする。");
   lines.push("", "# 記号の辞書（図のラベルがこの語そのものなら、自動で記号が付く。ノードには icon: \"sym:<id>\"）", symbolLines(session));
   const figures = figureLines(session, slideId);
   if (figures.length) lines.push("", "# 前のスライドで説明済みの図（recall で再掲できる）", ...figures);
@@ -250,6 +257,9 @@ export function itemPrompt(session: DeckSession, slideId: string, feedback = "",
   if (feedback) lines.push("", "# 前回の結果", feedback);
   return lines.join("\n");
 }
+
+/** 統合の材料にする本文（管理用の項目は除く） */
+const mergeSource = ({ outlineRef: _o, variants: _v, proposedSplit: _p, source: _s, review: _r, lintOverride: _l, ...body }: Slide) => body;
 
 /** このスライドより前の、図のあるスライド（スケルトンの仮の図は除く） */
 function figureLines(session: DeckSession, slideId: string): string[] {

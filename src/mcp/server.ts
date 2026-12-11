@@ -4,10 +4,12 @@
 // stdout は MCP のプロトコルに使うので、ログは stderr に出す。
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
 import { syncWithOutline } from "../agent/generate.js";
+import { mergeStructure } from "../agent/merge.js";
 import { toResult } from "../agent/sdk.js";
 import { DeckSession } from "../agent/session.js";
-import { deckTools, type ToolDef } from "../agent/tools.js";
+import { AiSlideBody, deckTools, type ToolDef } from "../agent/tools.js";
 import { openRenderer } from "../render/png/index.js";
 
 /** ツール一覧（deckTools + アウトラインの再読み込み）。Claude Code は talk.md を直接編集できるので、反映するツールを足す */
@@ -27,7 +29,25 @@ export function mcpTools(session: DeckSession): ToolDef[] {
       }
     },
   };
-  return [...deckTools(session, { autosave: true, markSource: true }), sync];
+  // 粒度を変えるので、生成・GUI のチャットの AI には渡さない（SPEC §11.2）
+  const merge: ToolDef = {
+    name: "merge_slides",
+    description:
+      "続いている複数のスライドを 1 枚に統合する（ユーザーに頼まれたときだけ）。slide は統合後の本文。違う項目のスライドなら、talk.md の項目も先頭の項目の子項目にまとめる。先に get_slide で元の本文を見ること",
+    input: { slideIds: z.array(z.string()).min(2), slide: AiSlideBody },
+    run: async (a) => {
+      try {
+        const { slideIds, slide } = a as { slideIds: string[]; slide: z.infer<typeof AiSlideBody> };
+        const { slideId } = await mergeStructure(session, slideIds);
+        const upsert = deckTools(session, { autosave: true, markSource: true, slideId }).find((t) => t.name === "upsert_slide")!;
+        const r = await upsert.run({ outlineRef: session.slide(slideId).outlineRef, slide } as never);
+        return r.isError ? { ...r, text: `${slideId} に統合したが、本文は書けなかった（先頭のスライドのまま）。${r.text}` } : r;
+      } catch (e) {
+        return { text: `失敗: ${(e as Error).message}`, isError: true };
+      }
+    },
+  };
+  return [...deckTools(session, { autosave: true, markSource: true }), sync, merge];
 }
 
 export async function startMcpServer(dir: string) {
