@@ -40,6 +40,8 @@ export const OutlineMeta = z.object({
   event: z.string().optional(),
   duration: z.string().optional(),
   author: z.string().default("@mazrean"),
+  /** 自己紹介の箇条書き。トークごとに違うので profile.yaml ではなく talk.md に書く（docs/DECISIONS.md） */
+  intro: z.array(BulletItem).optional(),
   /** 末尾の告知スライド。トークごとに違うので talk.md に書く（docs/DECISIONS.md） */
   promo: z.array(PromoDef).default([]),
 });

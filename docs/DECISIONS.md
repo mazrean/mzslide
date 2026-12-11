@@ -445,3 +445,8 @@
 - node_modules の中の TypeScript は Node.js で動かせないため、`tsc` で `dist/` にビルドして配る。開発中は今までどおり tsx で動かす。
 - 番号は tag（`v1.2.3`）から付け、認証は npm の Trusted Publishing（OIDC）を使う。
 - （追記）ユーザーの希望で、公開先を npmjs.com から GitHub Packages（npm.pkg.github.com）に変えた。スコープが必須なので名前は `@mazrean/mzslide`、認証は Actions の `GITHUB_TOKEN`。取得にもトークンが要る。
+
+## 2026-12-11: 自己紹介の箇条書きを profile.yaml から talk.md に移す
+
+- ユーザーの依頼。箇条書きは毎回変わるので、告知（`promo`）と同じく `talk.md` の frontmatter（`intro`）に書く。`profile.yaml` には名前・ルビ・アイコン・QR だけを残す。
+- deck.yaml では `profile` スライドの `bullets` に入る。`profile.yaml` に残った `bullets` は無視する。

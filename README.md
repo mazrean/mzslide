@@ -115,6 +115,9 @@ GUI のヘッダの「発表」で、選んでいるスライドから発表モ�
 ---
 title: Go 1.27からのGODEBUG
 event: Go 1.27 リリースパーティ
+intro:                                # 自己紹介の箇条書き（名前・アイコン・QR は ~/.config/mzslide/profile.yaml）
+  - { text: Goでツール等を作っている, children: [DIツール Kessoku] }
+  - SRE @DeNA
 promo:
   - { title: "宣伝: ...", bullets: [...], url: https://... }
 ---

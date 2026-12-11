@@ -195,7 +195,7 @@ export const Recall = z.object({
 export type Recall = z.infer<typeof Recall>;
 
 export const TitleBody = z.object({ ...Common, type: z.literal("title") });
-export const ProfileBody = z.object({ ...Common, type: z.literal("profile"), topic: z.string().optional() });
+export const ProfileBody = z.object({ ...Common, type: z.literal("profile"), /** 自己紹介の箇条書き。talk.md の intro から入る */ bullets: z.array(BulletItem).optional(), topic: z.string().optional() });
 export const AgendaBody = z.object({ ...Common, type: z.literal("agenda"), current: z.number().int().min(0) });
 export const SectionBody = z.object({ ...Common, type: z.literal("section"), text: z.string() });
 export const InverseBody = z.object({
@@ -323,6 +323,5 @@ export const Profile = z.object({
   ruby: z.string().optional(),
   avatar: z.string().optional(),
   qr: z.object({ url: z.string(), label: z.string(), icon: z.string().optional() }).optional(),
-  bullets: z.array(BulletItem).default([]),
 });
 export type Profile = z.infer<typeof Profile>;

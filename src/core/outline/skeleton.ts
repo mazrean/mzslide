@@ -54,7 +54,7 @@ export function buildSkeleton(o: Outline, opts: SkeletonOptions = {}): Deck {
   };
 
   slides.push({ id: "title", type: "title", outlineRef: "meta" });
-  slides.push({ id: "profile", type: "profile", outlineRef: "meta" });
+  slides.push({ id: "profile", type: "profile", outlineRef: "meta", ...(o.meta.intro?.length ? { bullets: o.meta.intro } : {}) });
   const context = o.meta.title;
   for (const it of o.preamble) slides.push(itemSlide(it, context, sid(it.hash)));
 

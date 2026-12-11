@@ -498,6 +498,8 @@ function mime(f: string): string {
 const TEMPLATE = `---
 title: トークのタイトル
 event: イベント名
+intro:
+  - 自己紹介に書くこと
 ---
 
 - 問い: 聴衆への問いかけ？
