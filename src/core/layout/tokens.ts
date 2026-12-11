@@ -79,7 +79,8 @@ export const body = {
 } as const;
 
 /** 図・コードなどを置く領域（箇条書きの下端 + gap 〜 bottom） */
-export const visual = { gap: 12, bottom: 372, left: 60, right: 660 } as const;
+/** imageGap: visual.images の画像どうしの間 */
+export const visual = { gap: 12, bottom: 372, left: 60, right: 660, imageGap: 12 } as const;
 
 export const pageNumber = {
   box: { x: 671.0, y: 375.32, w: 29.01, h: 29.68 },

@@ -93,6 +93,7 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
         if ("diagram" in s.visual) els.push(...(await diagramEls(s.id, s.visual.diagram, area, ctx)));
         else if ("code" in s.visual) els.push(...(await layoutCode(s.visual.code, area, `${s.id}_code`)));
         else if ("image" in s.visual) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.visual.image.src), area));
+        else if ("images" in s.visual) els.push(...imageRow(`${s.id}_img`, s.visual.images.map((x) => resolve(ctx.baseDir, x.src)), area));
         else if ("icons" in s.visual) els.push(...(await diagramEls(s.id, iconsAsDiagram(s.visual.icons), area, ctx)));
         else if ("chart" in s.visual) els.push(...chartEls(`${s.id}_chart`, s.visual.chart, area));
         else if ("component" in s.visual) els.push(...componentEls(s.id, s.visual.component, area, ctx));
@@ -338,6 +339,27 @@ function imageEl(id: string, src: string, box: { x: number; y: number; w: number
     // 画像が読めない場合は枠いっぱい（HTML 側でプレースホルダ表示）
   }
   return { kind: "image", id, src, ...r };
+}
+
+/** 画像を横に並べる。高さを揃え、枠に収まる最大の大きさで中央に置く（読めない画像は 16:9 の枠） */
+function imageRow(id: string, srcs: string[], box: { x: number; y: number; w: number; h: number }): Element[] {
+  const ratios = srcs.map((src) => {
+    try {
+      const { w, h } = imageSize(src);
+      return w > 0 && h > 0 ? w / h : 16 / 9;
+    } catch {
+      return 16 / 9;
+    }
+  });
+  const gap = T.visual.imageGap;
+  const h = Math.min(box.h, (box.w - gap * (srcs.length - 1)) / ratios.reduce((a, b) => a + b, 0));
+  let x = box.x + (box.w - gap * (srcs.length - 1) - ratios.reduce((a, r) => a + r * h, 0)) / 2;
+  return srcs.map((src, i) => {
+    const w = ratios[i]! * h;
+    const e: Element = { kind: "image", id: `${id}${i + 1}`, src, x, y: box.y + (box.h - h) / 2, w, h };
+    x += w + gap;
+    return e;
+  });
 }
 
 // ---- 各型 ----

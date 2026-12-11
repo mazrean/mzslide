@@ -154,6 +154,8 @@ export const Visual = z.union([
   z.object({ diagram: Diagram }),
   z.object({ code: Code }),
   z.object({ image: Image }),
+  /** 画像を横に並べる（高さを揃える）。1 枚なら image と同じ */
+  z.object({ images: z.array(Image).min(1).max(4) }),
   Icons,
   z.object({ chart: Chart }),
   z.object({ component: Component }),

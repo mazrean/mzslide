@@ -269,7 +269,8 @@ type SlideBase = {
 - `lead`: 1 行、全角 24 字以内。そのスライドの主張を言い切る文
 - `bullets`: 最大 4 項目、ネスト 2 段まで。各 20 字以内。`visual` がある場合は最大 2 項目
 - `**強調**`: 1 行に最大 2 か所、スライド全体で最大 5 か所
-- `visual`: `diagram | code | image | icons | component`（下半分に置く。`component` は §17）
+- `visual`: `diagram | code | image | images | icons | component`（下半分に置く。`component` は §17）
+  - `images`: 画像 1〜4 枚を横に並べる。高さを揃え、枠に収まる最大の大きさで中央に置く（間はトークン `visual.imageGap`）。読めない画像は 16:9 の枠
 - 文末の「。」は禁止（既存資料に合わせる）
 
 **`steps`（段階表示）**

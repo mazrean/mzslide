@@ -125,6 +125,11 @@ h4.inline, .hint.inline { display: inline; }
 .icon-import label.row { flex-direction: row; align-items: center; gap: 6px; }
 .icon-import .drop { display: flex; flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border: 1.5px dashed var(--line); border-radius: 6px; cursor: pointer; color: var(--sub); text-align: center; padding: 6px; }
 .icon-import .drop.over { border-color: var(--navy); }
+.side .drop { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; border: 1.5px dashed var(--line); border-radius: 6px; cursor: pointer; color: var(--sub); text-align: center; padding: 6px; font-size: 12px; }
+.side .drop.over { border-color: var(--navy); }
+.image-list li { display: flex; align-items: center; gap: 6px; }
+.image-list img { width: 48px; height: 32px; object-fit: contain; background: #f4f4f4; border-radius: 3px; flex: none; }
+.image-list code { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* プレビューで選んだ図の要素と、色・文字の編集バー */
 .pick-box { position: absolute; border: 2px solid var(--teal); border-radius: 3px; pointer-events: none; }

@@ -507,12 +507,24 @@ export function createApp(state: AppState, opts: { webDist?: string; /** テス�
     return c.json({ errors, ...(await deckView()) });
   });
 
-  /** 画像。Deck・プロフィール・アイコンの素材集のディレクトリの下だけ */
+  /** 画像を Deck の assets/ に保存する（GUI のドロップ・貼り付け）。返る src を deck.yaml に書く。Deck は変えない */
+  app.post("/api/images", async (c) => {
+    const b = await body<{ name?: string; data?: string }>(c);
+    if (typeof b.data !== "string" || !b.data) throw new HttpError(400, "data（base64）が必要");
+    if (b.data.length > Math.ceil((maxImageBytes * 4) / 3) + 8) throw new HttpError(400, `画像が大きすぎる（${maxImageBytes / 1024 / 1024} MiB まで）`);
+    const data = Buffer.from(b.data, "base64");
+    const ext = imageExt(data);
+    if (!ext) throw new HttpError(400, "PNG・JPEG・SVG の画像だけ");
+    return c.json({ src: await saveAsset(s.loaded.dir, typeof b.name === "string" ? b.name : "", ext, data) });
+  });
+
+  /** 画像。Deck・プロフィール・アイコンの素材集のディレクトリの下だけ。相対パスは Deck のディレクトリから */
   app.get("/api/asset", async (c) => {
-    const p = path.resolve(c.req.query("p") ?? "");
+    const p = path.resolve(s.loaded.dir, c.req.query("p") ?? "");
     const roots = [s.loaded.dir, s.loaded.profileDir, iconsDir()].filter(Boolean).map((r) => path.resolve(r!) + path.sep);
     if (!roots.some((r) => p.startsWith(r)) || !existsSync(p)) throw new HttpError(404, "画像がない");
-    return c.body(new Uint8Array(await readFile(p)), 200, { "content-type": mime(p) });
+    // SVG を直接開かれても、中のスクリプトは動かさない
+    return c.body(new Uint8Array(await readFile(p)), 200, { "content-type": mime(p), "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:" });
   });
 
   app.get("/fonts/emoji.css", (c) => c.text('@font-face{font-family:"Noto Color Emoji";src:url("/fonts/emoji.ttf") format("truetype");}', 200, { "content-type": "text/css" }));
@@ -554,6 +566,42 @@ export function createApp(state: AppState, opts: { webDist?: string; /** テス�
     });
   }
   return app;
+}
+
+const maxImageBytes = 10 * 1024 * 1024;
+
+/** 中身から画像の種類を決める（拡張子は信じない）。描画で大きさを読める種類だけ */
+export function imageExt(b: Buffer): ".png" | ".jpg" | ".svg" | undefined {
+  if (b.length >= 24 && b.readUInt32BE(0) === 0x89504e47) return ".png";
+  if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return ".jpg";
+  const head = b.subarray(0, 2048).toString("utf8").replace(/^\uFEFF/, "").trimStart();
+  if (/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!DOCTYPE svg[^>]*>\s*)?<svg[\s>]/i.test(head)) return ".svg";
+  return undefined;
+}
+
+/** <dir>/assets/<name><ext> に保存し、Deck からの相対パスを返す。同じ中身のファイルがあればそれを使い、名前がぶつかれば -2, -3… */
+export async function saveAsset(dir: string, name: string, ext: string, data: Buffer): Promise<string> {
+  const { mkdir } = await import("node:fs/promises");
+  const base =
+    path
+      .basename(name)
+      .replace(/\.[^.]*$/, "")
+      .normalize("NFKC")
+      .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || `image-${createHash("sha1").update(data).digest("hex").slice(0, 8)}`;
+  const assets = path.join(dir, "assets");
+  await mkdir(assets, { recursive: true });
+  for (let n = 1; ; n++) {
+    const file = `${base}${n > 1 ? `-${n}` : ""}${ext}`;
+    const f = path.join(assets, file);
+    if (existsSync(f)) {
+      if (Buffer.compare(await readFile(f), data) === 0) return `assets/${file}`;
+      continue;
+    }
+    await writeFile(f, data, { flag: "wx" });
+    return `assets/${file}`;
+  }
 }
 
 function mime(f: string): string {

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { api, iconThumb, slideLabel, type DeckView, type Diagnostic, type Slide } from "./api.js";
+import { useEffect, useRef, useState } from "react";
+import { api, assetUrl, iconThumb, slideLabel, type DeckView, type Diagnostic, type Slide } from "./api.js";
 import { color as tokenColor, colorNames, type ColorName } from "../../src/core/layout/tokens.js";
 import { colorPropsOf, diagramItemName } from "../../src/core/deck/edit.js";
 import { pickColors } from "./Preview.js";
@@ -238,6 +238,7 @@ function Props({ view, slide, onDeck, onError }: { view: DeckView; slide: Slide;
         </label>
       </section>
       {slide.type === "profile" && <ProfileFile view={view} onDeck={onDeck} onError={onError} />}
+      <Images slide={slide} onSave={save} onError={onError} />
       <Icons slide={slide} onSave={save} onDeck={onDeck} onError={onError} />
       <DiagramColors slide={slide} onDeck={onDeck} onError={onError} />
       <section>
@@ -292,6 +293,141 @@ function ProfileFile({ view, onDeck, onError }: { view: DeckView; onDeck: (v: De
         <input value={v} placeholder="../profile.yaml" onChange={(e) => setV(e.target.value)} />
         <Btn state={act.is("set")}>設定</Btn>
       </form>
+    </section>
+  );
+}
+
+type Img = { src: string; alt?: string };
+
+/** スライドの画像。content は visual.image / visual.images（4 枚まで）、screenshot は image（1 枚）。other は画像に入れ替わる今の visual */
+function slideImages(s: Slide): { list: Img[]; max: number; other?: string } | undefined {
+  if (s.type === "screenshot") return { list: s.image ? [s.image] : [], max: 1 };
+  if (s.type !== "content") return undefined;
+  const v = s.visual;
+  if (!v) return { list: [], max: 4 };
+  if ("image" in v) return { list: [v.image], max: 4 };
+  if ("images" in v) return { list: v.images, max: 4 };
+  return { list: [], max: 4, other: Object.keys(v)[0] };
+}
+
+/** 画像の並びをスライドの差分にする（1 枚なら visual.image、0 枚なら消す） */
+function withImages(s: Slide, list: Img[]): Partial<Slide> {
+  if (s.type === "screenshot") return { image: list[0] } as Partial<Slide>;
+  return { visual: list.length === 0 ? undefined : list.length === 1 ? { image: list[0]! } : { images: list } } as Partial<Slide>;
+}
+
+/** File → base64（data URL の後ろ） */
+const readBase64 = (f: File) =>
+  new Promise<string>((ok, ng) => {
+    const r = new FileReader();
+    r.onload = () => ok(String(r.result).replace(/^[^,]*,/, ""));
+    r.onerror = () => ng(r.error);
+    r.readAsDataURL(f);
+  });
+
+/** 画像の追加・並べ替え・削除。ドロップ、ファイル選択、貼り付け（Ctrl+V）で入れる。入れたファイルは Deck の assets/ に置く */
+function Images({ slide, onSave, onError }: { slide: Slide; onSave: (patch: Partial<Slide>, key: string) => Promise<void>; onError: (e: unknown) => void }) {
+  const [over, setOver] = useState(false);
+  const [sending, setSending] = useState(false);
+  const info = slideImages(slide);
+  const addRef = useRef<(files: File[]) => Promise<void>>(async () => {});
+  // 貼り付け（Ctrl+V）は画面のどこでも。文字の入力欄への貼り付けは邪魔しない
+  useEffect(() => {
+    if (!info) return;
+    const onPaste = (e: ClipboardEvent) => {
+      const t = e.target as Element | null;
+      if (t?.closest?.("input, textarea, [contenteditable], .cm-editor")) return;
+      const fs = [...(e.clipboardData?.files ?? [])];
+      if (!fs.length) return;
+      e.preventDefault();
+      void addRef.current(fs);
+    };
+    document.addEventListener("paste", onPaste);
+    return () => document.removeEventListener("paste", onPaste);
+  }, [!!info]);
+  if (!info) return null;
+  const { list, max, other } = info;
+  const single = max === 1;
+  const room = single ? 1 : max - list.length;
+  const add = async (files: File[]) => {
+    const imgs = files.filter((f) => /^image\//.test(f.type) || /\.(png|jpe?g|svg)$/i.test(f.name)).slice(0, room);
+    if (!imgs.length || sending) return;
+    setSending(true);
+    try {
+      const added: Img[] = [];
+      for (const f of imgs) added.push({ src: (await api.uploadImage(f.name, await readBase64(f))).src });
+      await onSave(withImages(slide, single ? added : [...list, ...added]), "images");
+    } catch (e) {
+      onError(e);
+    } finally {
+      setSending(false);
+    }
+  };
+  addRef.current = add;
+  const move = (i: number, d: -1 | 1) => {
+    const next = [...list];
+    [next[i], next[i + d]] = [next[i + d]!, next[i]!];
+    void onSave(withImages(slide, next), "images");
+  };
+  return (
+    <section>
+      <h4>画像</h4>
+      {list.length > 0 && (
+        <ul className="mini image-list">
+          {list.map((im, i) => (
+            <li key={`${i}:${im.src}`}>
+              <img src={assetUrl(im.src)} alt={im.alt ?? ""} onError={(e) => (e.currentTarget.style.visibility = "hidden")} />
+              <code title={im.src}>{im.src}</code>
+              {!single && (
+                <>
+                  <button className="ghost" disabled={sending || i === 0} title="左へ" onClick={() => move(i, -1)}>
+                    ←
+                  </button>
+                  <button className="ghost" disabled={sending || i === list.length - 1} title="右へ" onClick={() => move(i, 1)}>
+                    →
+                  </button>
+                </>
+              )}
+              <button className="ghost" disabled={sending} onClick={() => void onSave(withImages(slide, list.filter((_, j) => j !== i)), "images")}>
+                外す
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {room > 0 ? (
+        <label
+          className={`drop${over ? " over" : ""}`}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            void add([...e.dataTransfer.files]);
+          }}
+        >
+          {sending ? (
+            <>
+              <Spinner /> 入れている…
+            </>
+          ) : (
+            <>
+              {single && list.length ? "差し替える画像" : "画像"}をドロップ・クリックして選ぶ・Ctrl+V で貼り付け（PNG / JPEG / SVG{single ? "" : `、あと ${room} 枚`}）
+            </>
+          )}
+          <input type="file" accept=".png,.jpg,.jpeg,.svg,image/png,image/jpeg,image/svg+xml" multiple={!single} hidden onChange={(e) => {
+            void add([...(e.target.files ?? [])]);
+            e.target.value = "";
+          }} />
+        </label>
+      ) : (
+        <div className="hint">{max} 枚まで</div>
+      )}
+      {other && <div className="hint">入れると、いまの {other} と入れ替わる（元に戻すは undo）</div>}
+      {!single && list.length > 1 && <div className="hint">横に並ぶ。高さは揃う</div>}
     </section>
   );
 }
