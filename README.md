@@ -4,12 +4,19 @@ mazrean の登壇スライドを、本人のアウトラインから生成し、
 
 ## npx で使う
 
-```sh
-npx -p mzslide playwright install chromium   # 初回だけ（PNG 化に使う）
-npx mzslide gui path/to/talk-dir
+GitHub Packages（`npm.pkg.github.com`）から入れるので、最初に `~/.npmrc` を設定する。トークンは、`read:packages` を付けた GitHub の personal access token (classic)。
+
+```ini
+@mazrean:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=<トークン>
 ```
 
-Node.js 22 以上が要る。コマンドは下の「使い方」と同じ（`pnpm mzslide` を `npx mzslide` に読み替える）。
+```sh
+npx -p @mazrean/mzslide playwright install chromium   # 初回だけ（PNG 化に使う）
+npx @mazrean/mzslide gui path/to/talk-dir
+```
+
+Node.js 22 以上が要る。コマンドは下の「使い方」と同じ（`pnpm mzslide` を `npx @mazrean/mzslide` に読み替える）。
 
 ## セットアップ（開発）
 
@@ -85,7 +92,7 @@ GUI からも取り込める（プロパティタブ → アイコン）:
 ## Claude Code から使う（MCP）
 
 ```sh
-claude mcp add mzslide -- npx -y mzslide mcp /path/to/talk-dir
+claude mcp add mzslide -- npx -y @mazrean/mzslide mcp /path/to/talk-dir
 ```
 
 `get_outline`・`upsert_slide`・`render_slide`・`search_icons`・`sync_outline` などのツールが使える（GUI・generate と同じもの）。
@@ -126,4 +133,4 @@ promo:
 
 ## 公開する
 
-`v1.2.3` の形の tag を push すると、GitHub Actions がその番号で npm に公開する（`.github/workflows/publish.yml`）。
+`v1.2.3` の形の tag を push すると、GitHub Actions がその番号で GitHub Packages に公開する（`.github/workflows/publish.yml`）。

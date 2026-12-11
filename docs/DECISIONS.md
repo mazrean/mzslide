@@ -444,3 +444,4 @@
 - ユーザーの依頼。最初は JSR を考えたが、JSR の npm 互換は `bin` に対応していないので npm だけにした。
 - node_modules の中の TypeScript は Node.js で動かせないため、`tsc` で `dist/` にビルドして配る。開発中は今までどおり tsx で動かす。
 - 番号は tag（`v1.2.3`）から付け、認証は npm の Trusted Publishing（OIDC）を使う。
+- （追記）ユーザーの希望で、公開先を npmjs.com から GitHub Packages（npm.pkg.github.com）に変えた。スコープが必須なので名前は `@mazrean/mzslide`、認証は Actions の `GITHUB_TOKEN`。取得にもトークンが要る。
