@@ -1,11 +1,14 @@
 {
-  "name": "mzslide",
+  "name": "@mazrean/mzslide",
   "version": "0.0.0",
   "description": "アウトラインから登壇スライドを生成し、手直しして、そのまま発表するツール",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mazrean/mzslide.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   },
   "type": "module",
   "engines": {
