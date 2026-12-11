@@ -90,6 +90,19 @@ describe("発表モードの動き: 対応キー", () => {
     expect(cs[0]).toHaveLength(3);
     expect(cs[0]!.filter((k) => cs[1]!.includes(k))).toEqual([]);
   });
+  it("箇条書きは別のスライドとは対応しない（同じスライドの段階どうしは対応する）", async () => {
+    const d = Deck.parse({
+      meta: { title: "t", chapters: ["c"] },
+      slides: [
+        { id: "x", type: "content", outlineRef: "c0.i0", title: "A", lead: "主張", bullets: ["一", "二"], steps: [{}, { highlight: ["bullet:1"] }] },
+        { id: "y", type: "content", outlineRef: "c0.i0", title: "A", bullets: ["一", "二"] },
+      ],
+    });
+    const r = await layoutDeck(d, { baseDir: ".", icons: () => undefined });
+    const b = r.ir.slides.map((s) => keyOf(s, (id) => /_bm?\d/.test(id)));
+    expect(b[0]).toEqual(b[1]);
+    expect(b[0]!.filter((k) => b[2]!.includes(k))).toEqual([]);
+  });
   it("HTML には data-k と、グループの子にも data-t が付く", () => {
     const html = slideHtml(at("d1", 1), { fontCss: [] });
     expect(html).toContain('data-type="diagram"');
