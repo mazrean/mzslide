@@ -32,7 +32,7 @@ export type LayoutContext = {
 
 type Ctx = LayoutContext & { deck: Deck; page: number; diagnostics: LayoutDiagnostic[]; icons: IconResolver; qr?: Qr };
 
-/** 右下に QR の札を置くスライド（内容を伝えるもの）。タイトル・目次・章扉・反転には置かない */
+/** 右下に QR を置くスライド（内容を伝えるもの）。タイトル・目次・章扉・反転には置かない */
 const qrTypes = new Set<Slide["type"]>(["content", "diagram", "code", "screenshot", "component", "summary", "promo"]);
 
 export type LayoutDiagnostic = Diagnostic;
@@ -54,7 +54,7 @@ export async function layoutDeck(deck: Deck, lc: LayoutContext): Promise<LayoutR
       const ctx: Ctx = { ...lc, deck, page, diagnostics, icons, ...(qr ? { qr } : {}) };
       const laid = await layoutSlide(s, ctx);
       const { background } = laid;
-      if (qr && qrTypes.has(s.type)) laid.elements.push(...qrCard(s.id, qr, T.qr.card));
+      if (qr && qrTypes.has(s.type)) laid.elements.push(...cornerQr(s.id, qr));
       const elements = uniqueSymbols(decorateLabels(laid.elements, symbols, (x, onDark) => symbolPng(x, library, onDark)));
       slides.push({
         id: states.length > 1 ? `${s.id}_${step}` : s.id,
@@ -138,7 +138,7 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
     }
     case "screenshot": {
       const k = keepOut(ctx);
-      // 画像は右下の QR の札の左に収める
+      // 画像は右下の QR の左に収める
       const B = T.screenshot.box;
       const b = k ? { ...B, w: k.left - B.x } : B;
       const P = T.screenshot.placeholder;
@@ -155,15 +155,15 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
 
 // ---- 共通部品 ----
 
-/** 右下の QR の札のために空ける場所（左端と上端） */
+/** 右下の QR のために空ける場所（左端と上端） */
 type KeepOut = { left: number; top: number };
 
 function keepOut(ctx: Ctx): KeepOut | undefined {
-  const c = T.qr.card;
+  const c = T.qr.corner;
   return ctx.qr ? { left: c.x - T.qr.gap, top: c.y - T.qr.gap } : undefined;
 }
 
-/** 見出しのない部品の枠。右下に QR の札があれば、その左まで */
+/** 見出しのない部品の枠。右下に QR があれば、その左まで */
 function fullArea(ctx: Ctx) {
   return { x: 0, y: 0, w: keepOut(ctx)?.left ?? T.canvas.w, h: T.canvas.h };
 }
@@ -194,7 +194,7 @@ function pageNum(id: string, ctx: Ctx): Element[] {
 
 /**
  * リード文と箇条書き。返り値の bottom は最後の行ボックスの下端。
- * avoid（右下の QR の札）の横の行は、札の手前まで（届いたら L020 で分かる）
+ * avoid（右下の QR）の横の行は、QR の手前まで（届いたら L020 で分かる）
  */
 export function layoutBody(id: string, lead: string | undefined, bullets: BulletItem[], opt: { dx?: number; top?: number; avoid?: KeepOut } = {}): { elements: Element[]; bottom: number } {
   const B = T.body;
@@ -233,7 +233,7 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
 function visualArea(bodyBottom: number, ctx: Ctx): { x: number; y: number; w: number; h: number } {
   const v = T.visual;
   const y = bodyBottom + v.gap;
-  // 右下に QR の札があれば、その左まで
+  // 右下に QR があれば、その左まで
   return { x: v.left, y, w: (keepOut(ctx)?.left ?? v.right) - v.left, h: v.bottom - y };
 }
 
@@ -392,18 +392,20 @@ function layoutAgenda(id: string, chapters: string[], current: number): Element[
 /** X のロゴ（24×24） */
 const X_LOGO = "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z";
 
-type Qr = { png: string; label: string; x: boolean };
+type Qr = { png: string; cornerPng: string; label: string; x: boolean };
 
 async function makeQr(p: Profile | undefined): Promise<Qr | undefined> {
   if (!p?.qr) return undefined;
   // 余白は札の白で取る。真ん中にロゴを重ねるので、誤り訂正は Q（約 25%）
-  const png = await QRCode.toBuffer(p.qr.url, { margin: 0, scale: T.qr.cellPx, errorCorrectionLevel: "Q", color: { dark: C[T.qr.color], light: C[T.qr.fill] } });
-  return { png: `data:image/png;base64,${png.toString("base64")}`, label: p.qr.label, x: p.qr.icon === "x" };
+  const url = p.qr.url;
+  const png = async (dark: string, light: string) => `data:image/png;base64,${(await QRCode.toBuffer(url, { margin: 0, scale: T.qr.cellPx, errorCorrectionLevel: "Q", color: { dark, light } })).toString("base64")}`;
+  const k = T.qr.corner;
+  return { png: await png(C[T.qr.color], C[T.qr.fill]), cornerPng: await png(C[k.color], C[k.bg]), label: p.qr.label, x: p.qr.icon === "x" };
 }
 
-/** 白い X のロゴ。中心と一辺で置く */
-function xLogo(id: string, cx: number, cy: number, w: number): Element {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${C[T.qr.handleColor]}" d="${X_LOGO}"/></svg>`;
+/** X のロゴ。中心と一辺で置く */
+function xLogo(id: string, cx: number, cy: number, w: number, color: T.ColorName): Element {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path fill="${C[color]}" d="${X_LOGO}"/></svg>`;
   return { kind: "image", id, src: `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`, x: cx - w / 2, y: cy - w / 2, w, h: w };
 }
 
@@ -423,13 +425,30 @@ function qrCard(id: string, q: Qr, c: { x: number; y: number; w: number; pad: nu
     const t = w * K.logo.tile;
     els.push({ kind: "shape", id: `${id}_qrxbg`, shape: "rect", x: cx - b / 2, y: cy - b / 2, w: b, h: b, fill: C[K.fill] });
     els.push({ kind: "shape", id: `${id}_qrxtile`, shape: "roundRect", x: cx - t / 2, y: cy - t / 2, w: t, h: t, radius: t * K.logo.radiusRatio, fill: C[K.color] });
-    els.push(xLogo(`${id}_qrx`, cx, cy, w * K.logo.size));
+    els.push(xLogo(`${id}_qrx`, cx, cy, w * K.logo.size, K.handleColor));
   }
   const bw = c.w - K.bandPadX * 2;
   const size = Math.min(c.size, bw / (estimateWidth(q.label, 1) * K.textSlack));
   // 帯のうち、白地の下端から札の下端までの中央
   const by = c.y + c.w + (c.band - c.border) / 2;
   els.push(textLine(`${id}_handle`, q.label, { size, color: K.handleColor }, { x: c.x + K.bandPadX, cy: by, w: bw, lineBox: c.band }, "center"));
+  return els;
+}
+
+/** 右下の QR: 囲みなしで、灰色で静かに置く */
+function cornerQr(id: string, q: Qr): Element[] {
+  const K = T.qr;
+  const c = K.corner;
+  const cx = c.x + c.w / 2;
+  const cy = c.y + c.w / 2;
+  const els: Element[] = [{ kind: "image", id: `${id}_qr`, src: q.cornerPng, x: c.x, y: c.y, w: c.w, h: c.w }];
+  if (q.x) {
+    const b = c.w * K.logo.bg;
+    els.push({ kind: "shape", id: `${id}_qrxbg`, shape: "rect", x: cx - b / 2, y: cy - b / 2, w: b, h: b, fill: C[c.bg] }, xLogo(`${id}_qrx`, cx, cy, c.w * K.logo.tile, c.color));
+  }
+  const L = c.label;
+  const size = Math.min(L.size, L.w / (estimateWidth(q.label, 1) * K.textSlack));
+  els.push(textLine(`${id}_handle`, q.label, { size, color: c.color }, { x: cx - L.w / 2, cy: L.cy, w: L.w, lineBox: L.lineBox }, "center"));
   return els;
 }
 

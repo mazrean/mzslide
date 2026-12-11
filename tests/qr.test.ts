@@ -28,7 +28,7 @@ const slides = await lay(profile);
 const plain = await lay();
 const find = (s: SlideIR, name: string) => flatten(s.elements).find((e) => e.id === `${s.slideId}_${name}`) as (Extract<Element, { kind: "shape" }>) | undefined;
 const at = (ss: SlideIR[], id: string) => ss.find((s) => s.slideId === id)!;
-const c = T.qr.card;
+const c = T.qr.corner;
 
 describe("連絡先の QR", () => {
   it("内容を伝えるスライドだけ、右下に出る。自己紹介では少し大きいが、アバターのほうが目立つ", () => {
@@ -42,14 +42,14 @@ describe("連絡先の QR", () => {
         expect(q.w).toBeGreaterThan(c.w);
         expect(find(s, "avatar")!.w).toBeGreaterThan(q.w * 2);
       }
-      else expect([q.x, q.y, q.w]).toEqual([c.x + c.pad, c.y + c.pad, c.w - c.pad * 2]);
+      else expect([q.x, q.y, q.w]).toEqual([c.x, c.y, c.w]);
     }
   });
   it("プロフィールか qr がなければ出ない", async () => {
     const { qr: _, ...rest } = profile;
     for (const s of [...plain, ...(await lay(rest))]) expect(find(s, "qr")).toBeUndefined();
   });
-  it("ほかの要素は QR のカードに重ならない", () => {
+  it("ほかの要素は QR に重ならない", () => {
     for (const s of slides) {
       if (s.type === "profile" || !find(s, "qr")) continue;
       for (const e of flatten(s.elements)) {
@@ -57,12 +57,12 @@ describe("連絡先の QR", () => {
         // 1 行の文字は、箱ではなく見積もった幅で見る（箱は右端まである）
         const centered = e.kind === "text" && e.paragraphs[0]!.align !== "left";
         const w = e.kind === "text" && !centered ? estimateWidth(e.paragraphs[0]!.runs.map((r) => r.text).join(""), e.paragraphs[0]!.runs[0]!.size) : e.w;
-        const hit = e.x < c.x + c.w && e.x + w > c.x && e.y < c.y + c.w + c.band && e.y + e.h > c.y;
+        const hit = e.x < c.x + c.w && e.x + w > c.x && e.y < c.label.cy + c.label.lineBox / 2 && e.y + e.h > c.y;
         expect(hit, e.id).toBe(false);
       }
     }
   });
-  it("ページ番号は札の右", () => {
+  it("ページ番号は QR の右", () => {
     const n = find(at(slides, "short"), "pn")!;
     expect(n.x).toBeGreaterThan(c.x + c.w);
     expect(n.x + n.w).toBeLessThanOrEqual(T.canvas.w);

@@ -262,7 +262,7 @@ type SlideBase = {
 | `diagram` | `title`, `lead?`, `diagram`, `steps?` | 下記 |
 | `code` | `title`, `lead?`, `bullets?`, `code` | コードは 12 行以内 |
 | `screenshot` | `image`, `caption?` | 全面表示 |
-| `component` | `title?`, `component: {name, props}` | 専用の部品（§17）。title がなければ全面（QR の札があれば、その左まで）。AI は生成しない |
+| `component` | `title?`, `component: {name, props}` | 専用の部品（§17）。title がなければ全面（QR があれば、その左まで）。AI は生成しない |
 | `summary` | `bullets` | 最大 5 項目、2 段まで |
 | `promo` | `title`, `bullets`, `image?`, `url?` | 末尾のみ |
 
@@ -357,9 +357,10 @@ export const color = {
 
 **`profile`**: 2 段組。左に大きな円いアバター（`w=250`。このスライドの主役）。右にルビ（16pt）と名前（46pt、navy、太字）、そのすぐ右に QR の札（`w=108`）。下に箇条書き。
 
-**連絡先の QR の札**: 紺の札 1 枚に、白地の QR（真ん中に X のアイコン）と、下の帯のアカウント名をまとめる。`profile.yaml` に `qr` があれば、内容を伝えるスライド（`content` / `diagram` / `code` / `screenshot` / `component` / `summary` / `promo`）の右下に置く（ページ番号はその右、スライドの右端。`w=78`、スライドの約 11%）。値はトークン `qr`。
-- 図など（`visual` の領域）・見出しのない `component` の枠・`screenshot` の画像は、札の左に収める。札の横に来る本文の行も、札の手前まで（届いたら L020）。
-- 発表モードでは、自己紹介の札が右下へ動いてつながる（要素 ID をそろえてある）。
+**連絡先の QR**: `profile.yaml` に `qr` があれば出す。値はトークン `qr`。
+- `profile`: 紺の札 1 枚に、白地の QR（真ん中に X のアイコン）と、下の帯のアカウント名をまとめる。
+- 内容を伝えるスライド（`content` / `diagram` / `code` / `screenshot` / `component` / `summary` / `promo`）: 右下に、囲みなしの灰色の QR（`w=60`）と小さなアカウント名（9pt）。内容の邪魔にならないよう目立たせない。ページ番号はその右、スライドの右端。
+- 図など（`visual` の領域）・見出しのない `component` の枠・`screenshot` の画像は、QR の左に収める。QR の横に来る本文の行も、QR の手前まで（届いたら L020）。
 
 ### 7.5 レイアウトエンジン
 
@@ -689,7 +690,7 @@ HTML の表現力を使うが、デザインのルールは変えない。
 ```yaml
 - type: content            # 下半分に置く（diagram や image と同じ場所）
   visual: { component: { name: mz-counter, props: { value: 2080, label: フォロワー, goal: 2000 } } }
-- type: component          # 見出しの下いっぱい。title を省くと全面（QR の札があればその左まで）
+- type: component          # 見出しの下いっぱい。title を省くと全面（QR があればその左まで）
   title: 投票の結果
   component: { name: demo-bars, props: { values: "Go:42,Rust:30" } }
   steps: [{}, {}]          # 段階の番号が部品の data-step に入る
