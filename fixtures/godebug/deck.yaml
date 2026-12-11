@@ -8,7 +8,14 @@ meta:
   chapters: [ GODEBUGとは, GODEBUG削除ポリシー策定, これからの注意点, まとめ ]
 slides:
   - { id: s01, type: title, outlineRef: meta }
-  - { id: s02, type: profile, outlineRef: meta }
+  - id: s02
+    type: profile
+    outlineRef: meta
+    bullets:
+      - text: Goでツール等を作っている
+        children: [DIツール Kessoku]
+      - Proposalまとめサイト開発
+      - SRE @DeNA
   - id: s03
     type: inverse
     outlineRef: "p.i0"

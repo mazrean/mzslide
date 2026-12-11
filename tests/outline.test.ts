@@ -9,6 +9,9 @@ import { Deck } from "../src/core/schema/deck.js";
 const src = `---
 title: T
 event: E
+intro:
+  - 普段は Go を書く
+  - { text: SRE, children: [子] }
 promo:
   - { title: 宣伝, bullets: [a] }
 ---
@@ -85,6 +88,11 @@ describe("buildSkeleton", () => {
       "summary:c1",
       "promo:promo.0",
     ]);
+  });
+  it("intro は自己紹介の箇条書きになる（なければ付けない）", () => {
+    const bullets = ["普段は Go を書く", { text: "SRE", children: ["子"] }];
+    expect(deck.slides[1]).toMatchObject({ type: "profile", bullets });
+    expect(buildSkeleton(parseOutline("---\ntitle: T\n---\n").outline).slides[1]).not.toHaveProperty("bullets");
   });
   it("問い → 答え は 2 行 + 段階表示", () => {
     const s = deck.slides[4]!;

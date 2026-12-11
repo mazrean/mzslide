@@ -83,7 +83,7 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
     case "agenda":
       return { background: bg, elements: [...header(s.id, "目次"), ...layoutAgenda(s.id, ctx.deck.meta.chapters, s.current), ...pageNum(s.id, ctx)] };
     case "profile":
-      return { background: bg, elements: [...(await layoutProfile(s.id, ctx)), ...pageNum(s.id, ctx)] };
+      return { background: bg, elements: [...(await layoutProfile(s.id, s.bullets ?? [], ctx)), ...pageNum(s.id, ctx)] };
     case "content": {
       const els = [...header(s.id, s.title)];
       const b = layoutBody(s.id, s.lead, s.bullets ?? [], { avoid: keepOut(ctx) });
@@ -452,7 +452,7 @@ function cornerQr(id: string, q: Qr): Element[] {
   return els;
 }
 
-async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
+async function layoutProfile(id: string, bullets: BulletItem[], ctx: Ctx): Promise<Element[]> {
   const p = ctx.profile;
   const P = T.profile;
   if (!p) {
@@ -473,7 +473,7 @@ async function layoutProfile(id: string, ctx: Ctx): Promise<Element[]> {
   if (p.ruby) els.push(textLine(`${id}_ruby`, p.ruby, { size: P.ruby.size, color: P.ruby.color }, { x, cy: P.ruby.cy, w, lineBox: P.ruby.lineBox }));
   els.push(textLine(`${id}_name`, p.name, { size: P.name.size, color: P.name.color, bold: true }, { x, cy: p.ruby ? P.name.cy : P.name.cyAlone, w, lineBox: P.name.lineBox }));
   if (ctx.qr) els.push(...qrCard(id, ctx.qr, { ...P.card, x: cardX }));
-  els.push(...layoutBody(id, undefined, p.bullets, { dx: x - T.body.left, top: P.bulletsTop }).elements);
+  els.push(...layoutBody(id, undefined, bullets, { dx: x - T.body.left, top: P.bulletsTop }).elements);
   return els;
 }
 

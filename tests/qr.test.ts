@@ -11,7 +11,7 @@ const deck = Deck.parse({
   meta: { title: "t", chapters: ["c"] },
   slides: [
     { id: "title", type: "title", outlineRef: "meta" },
-    { id: "profile", type: "profile", outlineRef: "meta" },
+    { id: "profile", type: "profile", outlineRef: "meta", bullets: ["b"] },
     { id: "ag", type: "agenda", outlineRef: "c0", current: 1 },
     { id: "se", type: "section", outlineRef: "c0", text: "章" },
     { id: "iv", type: "inverse", outlineRef: "c0.i0", lines: ["問い"] },
@@ -22,7 +22,7 @@ const deck = Deck.parse({
     { id: "cp", type: "component", outlineRef: "c0.i0", component: { name: "no-such" } },
   ],
 });
-const profile = Profile.parse({ name: "n", ruby: "r", avatar: "a.png", qr: { url: "https://x.com/example", label: "@example", icon: "x" }, bullets: ["b"] });
+const profile = Profile.parse({ name: "n", ruby: "r", avatar: "a.png", qr: { url: "https://x.com/example", label: "@example", icon: "x" } });
 const lay = async (p?: Profile) => (await layoutDeck(deck, { baseDir: ".", icons: () => undefined, ...(p ? { profile: p } : {}) })).ir.slides;
 const slides = await lay(profile);
 const plain = await lay();

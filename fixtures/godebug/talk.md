@@ -2,6 +2,11 @@
 title: Go 1.27からのGODEBUG
 event: Go 1.27 リリースパーティ
 duration: 10min
+intro:
+  - text: Goでツール等を作っている
+    children: [DIツール Kessoku]
+  - Proposalまとめサイト開発
+  - SRE @DeNA
 promo:
   - title: "宣伝2: DeNA.go ~ 1.27 Deep Dive ~"
     lead: "Go 1.27を**ワイワイ話して**深掘る(Not LT)"

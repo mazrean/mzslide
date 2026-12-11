@@ -173,13 +173,13 @@ duration: 10min
 
 **解析ルール**
 
-- frontmatter: `title`（必須）、`event`、`duration`、`author`（デフォルト `@mazrean`）
+- frontmatter: `title`（必須）、`event`、`duration`、`author`（デフォルト `@mazrean`）、`intro`（自己紹介の箇条書き）、`promo`（告知）
 - `#`（H1）= 章。章が 2 つ以上あれば、目次スライドを自動生成する。各章の先頭に「現在の章を強調した目次」を自動挿入する（既存資料と同じ）。
 - `-` = 項目。インデントした子項目は、その項目の補足材料（スライドにする／しないは AI 判断。ただし独立したスライドにはしない）。
 - 論理ラベルは `ラベル: 本文`。ラベルなしは `説明` とみなす。
 - `→` は「問い → 答え」などの対を表す。
 - 章名が `まとめ` の場合は、本文を空にしてよい（AI が全体から生成する）。
-- 冒頭のタイトル・自己紹介、末尾の告知は自動で付ける（`profile.yaml` / `promo` 設定から）。
+- 冒頭のタイトル・自己紹介、末尾の告知は自動で付ける（`profile.yaml` / `intro` / `promo` 設定から）。
 
 ### 5.2 論理ラベル → スライド型の対応
 
@@ -206,12 +206,9 @@ name: mazrean
 ruby: マズリーン
 avatar: ./assets/cat.png
 qr: { url: "https://x.com/mazrean22", label: "@mazrean22", icon: x }
-bullets:
-  - text: Goでツール等を作っている
-    children: [DIツールKessoku]
-  - text: Go Proposal Weekly Digest
-  - text: SRE @DeNA
 ```
+
+自己紹介の箇条書きはトークごとに違うので、`talk.md` の frontmatter の `intro` に書く。
 
 ---
 
@@ -254,7 +251,7 @@ type SlideBase = {
 | type | フィールド | 制約 |
 |---|---|---|
 | `title` | （meta から自動） | — |
-| `profile` | （profile.yaml から）`topic?: string` | 冒頭のみ |
+| `profile` | （profile.yaml から）`bullets?`（`intro` から）, `topic?: string` | 冒頭のみ |
 | `agenda` | `current: number` | 自動生成のみ。AI は生成しない |
 | `section` | `text` | 全角 16 字以内。`inverse` の別名で、章扉用 |
 | `inverse` | `lines: string[]` | 1〜2 行、各全角 20 字以内 |
