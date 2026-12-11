@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, connectEvents, slideLabel, type DeckView, type OutlineLine } from "./api.js";
+import { mergeProblem } from "../../src/core/deck/merge.js";
 import { OutlineEditor } from "./OutlineEditor.js";
 import { Preview } from "./Preview.js";
 import { SidePanel } from "./SidePanel.js";
@@ -10,6 +11,8 @@ export function App() {
   const [outline, setOutline] = useState<{ text: string; lines: OutlineLine[] }>();
   const [dirty, setDirty] = useState(false);
   const [sel, setSel] = useState<string>();
+  /** 複数選択の端（Shift+クリック）。もう一方の端は選択中のスライド */
+  const [rangeEnd, setRangeEnd] = useState<string>();
   const [busy, setBusy] = useState<string | null>(null);
   const [log, setLog] = useState<string[]>([]);
   const [error, setError] = useState("");
@@ -27,7 +30,11 @@ export function App() {
     void refresh();
     api.outline().then(setOutline, onError);
     return connectEvents((e) => {
-      if (e.type === "deck") void refresh();
+      if (e.type === "deck") {
+        void refresh();
+        // 統合・undo は talk.md も変える。同じ文なら、編集中の欄には触らない
+        api.outline().then((o) => setOutline((cur) => (cur?.text === o.text ? cur : o)), onError);
+      }
       if (e.type === "log") setLog((l) => [...l.slice(-200), e.text]);
       if (e.type === "busy") setBusy(e.task);
     });
@@ -35,6 +42,15 @@ export function App() {
 
   const slides = view?.deck.slides ?? [];
   const slide = slides.find((s) => s.id === sel) ?? slides[0];
+  const select = (id: string) => {
+    setSel(id);
+    setRangeEnd(undefined);
+  };
+  const from = slides.findIndex((s) => s.id === slide?.id);
+  const end = slides.findIndex((s) => s.id === rangeEnd);
+  const range = end < 0 || end === from ? [] : slides.slice(Math.min(from, end), Math.max(from, end) + 1);
+  const toMerge = (range.length ? range : slides.slice(from, from + 2)).map((s) => s.id);
+  const mergeBlock = dirty ? "アウトラインを保存してから" : mergeProblem(slides, toMerge);
 
   // undo / redo（テキスト入力中は各入力欄のものを使う）
   useEffect(() => {
@@ -54,7 +70,7 @@ export function App() {
         const n = slides[i + (e.key === "ArrowDown" ? 1 : -1)];
         if (n) {
           e.preventDefault();
-          setSel(n.id);
+          select(n.id);
         }
       }
     };
@@ -86,7 +102,7 @@ export function App() {
     // カーソル行以前で最も近い項目
     const hit = [...outline.lines].filter((l) => l.line <= line).sort((a, b) => b.line - a.line)[0];
     const s = hit && slides.find((x) => x.outlineRef === hit.id && !["agenda"].includes(x.type));
-    if (s) setSel(s.id);
+    if (s) select(s.id);
   };
 
   const errors = view?.diagnostics.filter((d) => d.severity === "error").length ?? 0;
@@ -158,11 +174,33 @@ export function App() {
         </section>
         <section className="center">
           {slide && view && <Preview slide={slide} version={view.version} onDeck={onDeck} onError={onError} />}
+          <div className="row">
+            <Btn
+              className={range.length ? "" : "ghost"}
+              state={busy === "統合" ? "pending" : act.is("merge")}
+              disabled={!!busy || !!mergeBlock}
+              title={mergeBlock ?? "AI が 1 枚に作り直す。項目が違うなら、アウトラインの項目もまとめる（元に戻せる）"}
+              onClick={() =>
+                act.run("merge", () => api.merge(toMerge), (v) => {
+                  onDeck(v);
+                  select(toMerge[0]!);
+                })
+              }
+            >
+              {busy === "統合" ? "統合中…" : range.length ? `選んだ ${range.length} 枚を 1 枚に統合` : "次のスライドと統合"}
+            </Btn>
+            {range.length ? (
+              <button className="ghost" onClick={() => setRangeEnd(undefined)}>
+                選択を解除
+              </button>
+            ) : null}
+            <span className="fix">{range.length ? mergeBlock : "Shift+クリックで、統合するスライドを複数選ぶ"}</span>
+          </div>
           <div className="thumbs">
             {slides.map((s, i) => {
               const bad = view?.diagnostics.some((d) => d.slideId === s.id && d.severity === "error");
               return (
-                <button key={s.id} className={`thumb ${s.id === slide?.id ? "on" : ""}`} onClick={() => setSel(s.id)} title={slideLabel(s)}>
+                <button key={s.id} className={`thumb ${s.id === slide?.id ? "on" : range.includes(s) ? "in-range" : ""}`} onClick={(e) => (e.shiftKey ? setRangeEnd(s.id) : select(s.id))} title={slideLabel(s)}>
                   <img src={`/api/thumb/${s.id}.png?v=${view?.version}`} alt="" loading="lazy" />
                   <span className="no">
                     {i + 1}

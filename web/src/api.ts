@@ -75,6 +75,7 @@ export const api = {
   lock: (slideId: string, locked: boolean) => call<DeckView>("POST", `/api/slides/${slideId}/lock`, { locked }),
   adopt: (slideId: string, n: number) => call<DeckView>("POST", `/api/slides/${slideId}/variants/${n}/adopt`),
   split: (slideId: string, accept: boolean) => call<DeckView>("POST", `/api/slides/${slideId}/split`, { accept }),
+  merge: (slideIds: string[]) => call<DeckView>("POST", "/api/merge", { slideIds }),
   undo: () => call<DeckView>("POST", "/api/undo"),
   redo: () => call<DeckView>("POST", "/api/redo"),
   outline: () => call<{ text: string; lines: OutlineLine[] }>("GET", "/api/outline"),
