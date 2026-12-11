@@ -28,7 +28,7 @@ export function emojiFontFile(): string | undefined {
   return existsSync(f) ? f : undefined;
 }
 
-const fontCss = () => [
+export const fontCss = () => [
   "/fonts/arimo/400.css",
   "/fonts/arimo/700.css",
   "/fonts/noto-sans-jp/400.css",

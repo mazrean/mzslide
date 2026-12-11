@@ -128,6 +128,14 @@ export function App() {
         >
           {busy === "生成" ? "生成中…" : `生成${pending ? `（未生成 ${pending}）` : ""}`}
         </Btn>
+        <Btn
+          className="primary"
+          disabled={!slide}
+          title={`このスライドから発表する（新しいタブ。F: 全画面、S: 発表者用の窓）${errors ? `\nlint の error が ${errors} 件ある` : ""}`}
+          onClick={() => window.open(`/api/present?slide=${encodeURIComponent(slide?.id ?? "")}`, "mzslide-present")}
+        >
+          発表
+        </Btn>
       </header>
       {error && (
         <div className="banner error">

@@ -19,6 +19,7 @@ import { outlineIndex, OutlineError, parseOutline } from "../core/outline/parse.
 import { Deck, Slide } from "../core/schema/deck.js";
 import { openRenderer, type Renderer } from "../render/png/index.js";
 import { emojiFontFile, fontFile, previewHtml } from "./preview.js";
+import { presentHtml } from "./present.js";
 
 export type ServerOptions = { dir: string; port?: number; webDist?: string; log?: (s: string) => void };
 
@@ -335,6 +336,13 @@ export function createApp(state: AppState, opts: { webDist?: string } = {}) {
     return c.json(await deckView());
   });
 
+
+  /** 発表モード（?view=presenter で発表者用。?slide=<id> でそのスライドから） */
+  app.get("/api/present", async (c) => {
+    const { ir } = await s.layout();
+    const view = c.req.query("view") === "presenter" ? "presenter" : "audience";
+    return c.html(presentHtml(ir, view, (src) => `/api/asset?p=${encodeURIComponent(src)}`));
+  });
 
   app.get("/api/preview/:id", async (c) => {
     const x = slideOr404(c.req.param("id"));

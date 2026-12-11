@@ -72,6 +72,17 @@ describe("サーバ", () => {
     const r = await (await send("PUT", "/api/outline", { text: talk.replace("title: T", "title: 新題") })).json();
     expect(r.deck.meta.title).toBe("新題");
   });
+  it("発表モード: 全スライドを 1 枚の HTML に。ノートは埋め込み、編集用のスクリプトは入れない", async () => {
+    const { deck } = (await get("/api/deck")) as { deck: Deck };
+    const slides = deck.slides.map((x, i) => (i === 0 ? { ...x, notes: "話す</script>こと" } : x));
+    await send("PUT", "/api/deck", { deck: { ...deck, slides } });
+    const html = await (await app.request("/api/present", { headers: H })).text();
+    expect(html.match(/<section class="slide"/g)?.length).toBe(deck.slides.length);
+    expect(html).toContain("話す\\u003c/script>こと");
+    expect(html).not.toContain("mzslide:edit");
+    expect(html).toContain('"view":"audience"');
+    expect(await (await app.request("/api/present?view=presenter", { headers: H })).text()).toContain('"view":"presenter"');
+  });
   it("画像は Deck・プロフィールの下だけ", async () => {
     expect((await app.request(`/api/asset?p=${encodeURIComponent("/etc/passwd")}`, { headers: H })).status).toBe(404);
     expect((await app.request(`/api/asset?p=${encodeURIComponent(path.join(dir, "talk.md"))}`, { headers: H })).status).toBe(200);
