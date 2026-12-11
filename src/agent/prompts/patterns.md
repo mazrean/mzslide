@@ -76,6 +76,41 @@
     edges: [ { from: kubelet, to: api, label: "POST /api/v1/nodes" } ]
 ```
 
+## 良い例: 登場人物には記号、役割で色分け、話す順に出す
+
+辞書に `sym:api`（API Server、purple）・`sym:kubelet`（kubelet、orange）・`sym:pod`（Pod、teal）があるとき:
+
+```yaml
+- type: diagram
+  title: Podが動くまで
+  lead: "**kubelet**が割り当てを**見に行く**"
+  diagram:
+    direction: right
+    nodes:
+      - { id: api, icon: "sym:api", label: API Server }
+      - { id: kubelet, icon: "sym:kubelet", label: kubelet }
+      - { id: pod, icon: "sym:pod", label: Pod }
+    edges:
+      - { from: kubelet, to: api, label: 監視, color: orange }
+      - { from: kubelet, to: pod, label: 起動, color: orange }
+  steps:
+    - {}
+    - { reveal: [ "edge:kubelet->api" ] }
+    - { reveal: [ "edge:kubelet->pod", "node:pod" ] }
+    - { highlight: [ "node:kubelet" ] }
+```
+
+## 良い例: 説明済みの図は、小さく再掲して「今ここ」を示す
+
+```yaml
+- type: content
+  title: 監視が切れたら
+  lead: "**kubelet**は**再接続**する"
+  recall: { from: s_pod, focus: [ kubelet, api ] }
+```
+
+- 図の中身を、もう一度言葉で説明しない。
+
 ## 良い例: まとめは各章の主張を 1 行ずつ
 
 ```yaml

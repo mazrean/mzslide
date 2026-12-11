@@ -45,7 +45,7 @@ function mzMotion(M) {
     const sr = sec.getBoundingClientRect();
     const k = scaleOf(sec);
     const items = new Map();
-    for (const el of sec.querySelectorAll("[data-k]")) items.set(el.dataset.k, { r: rectIn(el, sr, k), sig: sig(el), paints: paints(el), attrs: isComp(el) ? Object.fromEntries([...el.attributes].map((a) => [a.name, a.value])) : null });
+    for (const el of sec.querySelectorAll("[data-k]")) items.set(el.dataset.k, { r: rectIn(el, sr, k), hl: "hl" in el.dataset, sig: sig(el), paints: paints(el), attrs: isComp(el) ? Object.fromEntries([...el.attributes].map((a) => [a.name, a.value])) : null });
     return { items, bg: sec.style.background, ghost: sec.cloneNode(true) };
   };
   /** 表示していないコマ（目次の前の版）の色だけを記録する */
@@ -121,7 +121,7 @@ function mzMotion(M) {
       return "after";
     }
     if (t.startsWith("annot:") || t.startsWith("callout:")) return "pop";
-    if (t.startsWith("node:") || t.startsWith("group:")) return "grow";
+    if (t.startsWith("node:") || t.startsWith("group:") || t === "recall") return "grow";
     if (t.startsWith("bullet:") || t.startsWith("line:")) return "rise";
     return "fade";
   };
@@ -138,6 +138,8 @@ function mzMotion(M) {
       if (!f0.transformOrigin) f0.transformOrigin = "50% 50%";
       frames = [f0, ...frames.slice(1).map((f) => ({ transform: "none", ...f, ...(f0.transformOrigin && !f.transformOrigin ? { transformOrigin: f0.transformOrigin } : {}) }))];
     }
+    // 薄くしたアイコン（style の opacity）は、その濃さで出し終える
+    if (el.style.opacity) frames = frames.map((f) => (f.opacity === 1 ? { ...f, opacity: el.style.opacity } : f));
     return el.animate(frames, { fill: "backwards", ...opts });
   };
 
@@ -178,6 +180,28 @@ function mzMotion(M) {
     for (const head of svg.querySelectorAll("polygon")) fadeIn(head, delay + M.draw.duration * M.draw.headAt, M.draw.headDuration);
   };
 
+  /** 矢じりのある線の上に、粒を 1 回流す（どちらへ流れるかを示す） */
+  const packet = (svg, delay) => {
+    // 直下だけを見る（drawLine のマスクの中の線を拾わない）
+    const pl = svg.querySelector(":scope > polyline");
+    if (!pl || !svg.querySelector("polygon")) return;
+    const pts = [...pl.points].map((p) => ({ x: p.x, y: p.y }));
+    if (pts.length < 2) return;
+    const at = [0];
+    for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+    const total = at[at.length - 1];
+    if (!total) return;
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("r", String((Number(pl.getAttribute("stroke-width")) || 1) * M.packet.r));
+    c.setAttribute("fill", pl.getAttribute("stroke") || "currentColor");
+    c.setAttribute("opacity", "0");
+    svg.appendChild(c);
+    const clean = () => c.remove();
+    cleanups.push(clean);
+    const frames = pts.map((p, i) => ({ offset: at[i] / total, opacity: 1, transform: `translate(${p.x}px,${p.y}px)` }));
+    c.animate(frames, { duration: M.packet.duration, delay, easing: "ease-in-out" }).onfinish = clean;
+  };
+
   /**
    * めくった直後に呼ぶ。frame の先頭が新しいコマ。
    * opt.step: 同じスライドの段階どうし（対象ごとの出方と時間差を使う）
@@ -202,12 +226,14 @@ function mzMotion(M) {
 
     const kept = new Set();
     const enter = [];
+    const pulsing = [];
     for (const el of sec.querySelectorAll("[data-k]")) {
       const key = el.dataset.k;
       const old = cap.items.get(key);
       if (old && old.sig === sig(el)) {
         kept.add(key);
         morph(el, old, sr, k);
+        if (opt.step && "hl" in el.dataset && !old.hl) pulsing.push(el);
         continue;
       }
       const pre = !old && opt.pre ? opt.pre.get(key) : null;
@@ -229,13 +255,45 @@ function mzMotion(M) {
     const out = ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: sameBg ? M.fadeOut.duration : M.backdrop.duration, easing: "ease-out", fill: "forwards" });
     out.onfinish = () => ghost.remove();
 
-    if (!opt.step) {
-      // 別のスライドへ: 新しい要素は静かに出す（読む邪魔をしない）
-      for (const el of enter) fadeIn(el, M.fadeIn.delay);
-      return;
+    // 対象ごとにまとめる（拡大・脈動の中心は、対象全体（線を除く）の中心）
+    const originOf = (els) => {
+      const boxes = els.filter((e) => !isLine(e)).map((e) => rectIn(e, sr, k));
+      const L = Math.min(...boxes.map((b) => b.x));
+      const T = Math.min(...boxes.map((b) => b.y));
+      const cx = (L + Math.max(...boxes.map((b) => b.x + b.w))) / 2;
+      const cy = (T + Math.max(...boxes.map((b) => b.y + b.h))) / 2;
+      return (r) => `${cx - r.x}px ${cy - r.y}px`;
+    };
+
+    // 新しく強調されたもの: 一度だけ脈打つ。線は粒を流す
+    const beats = new Map();
+    for (const el of pulsing) {
+      const t = el.dataset.t || el.dataset.k;
+      beats.set(t, [...(beats.get(t) || []), el]);
+    }
+    for (const els of beats.values()) {
+      const origin = originOf(els);
+      for (const el of els) {
+        if (isLine(el)) {
+          packet(el, M.pulse.delay);
+          continue;
+        }
+        const transformOrigin = origin(rectIn(el, sr, k));
+        anim(el, [{ transformOrigin, transform: "none" }, { transformOrigin, transform: `scale(${M.pulse.scale})` }, { transformOrigin, transform: "none" }], { duration: M.pulse.duration, delay: M.pulse.delay, easing: "ease-in-out" });
+      }
     }
 
+    if (!opt.step) {
+      // 別のスライドへ: 文章などは静かに出し（読む邪魔をしない）、図だけを組み立てる
+      const isDiagram = (el) => /^(node|edge|group):|^recall$/.test(el.dataset.t || "");
+      for (const el of enter) if (!isDiagram(el)) fadeIn(el, M.fadeIn.delay);
+      stage(enter.filter(isDiagram));
+      return;
+    }
+    stage(enter);
+
     // 段階表示: 対象ごとにまとめ、出てきた順に少しずつずらす
+    function stage(enter) {
     const order = [];
     const groups = new Map();
     for (const el of enter) {
@@ -249,17 +307,18 @@ function mzMotion(M) {
     order.forEach((t, i) => {
       const els = groups.get(t);
       const st = Math.min(i * M.stagger.step, M.stagger.max);
-      // 拡大・はずみの中心は、対象全体（線を除く）の中心
-      const boxes = els.filter((e) => !isLine(e)).map((e) => rectIn(e, sr, k));
-      const L = Math.min(...boxes.map((b) => b.x));
-      const T = Math.min(...boxes.map((b) => b.y));
-      const cx = (L + Math.max(...boxes.map((b) => b.x + b.w))) / 2;
-      const cy = (T + Math.max(...boxes.map((b) => b.y + b.h))) / 2;
+      const origin0 = originOf(els);
       for (const el of els) {
         const how = entrance(el);
         const r = rectIn(el, sr, k);
-        const origin = `${cx - r.x}px ${cy - r.y}px`;
-        if (how === "draw") drawLine(el, M.draw.delay + st);
+        const origin = origin0(r);
+        if (el.dataset.sym) {
+          // 記号ははずんで出る（概念が登場したことが分かるように）
+          anim(el, [{ opacity: 0, transform: `scale(${M.symbol.from})` }, { opacity: 1, transform: "none" }], { duration: M.symbol.duration, delay: M.symbol.delay + st, easing: M.symbol.easing });
+        } else if (how === "draw") {
+          drawLine(el, M.draw.delay + st);
+          packet(el, M.draw.delay + st + M.draw.duration);
+        }
         else if (how === "wipe") {
           const from = el.dataset.shape === "downArrow" ? "inset(0px 0px 100% 0px)" : "inset(0px 100% 0px 0px)";
           anim(el, [{ clipPath: from }, { clipPath: "inset(0px 0px 0% 0px)" }], { duration: M.draw.duration, delay: M.draw.delay + st, easing: M.draw.easing });
@@ -279,6 +338,7 @@ function mzMotion(M) {
         } else fadeIn(el, M.fadeIn.delay + st);
       }
     });
+    }
   };
 
   return { capture, colorsOf, settle, play, reduced };

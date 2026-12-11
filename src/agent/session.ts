@@ -10,7 +10,8 @@ import type { DeckIR } from "../core/layout/ir.js";
 import { layoutDeck } from "../core/layout/index.js";
 import { applyOverrides, lintDeck, type Diagnostic } from "../core/lint/index.js";
 import { outlineIndex, parseOutline, type Outline } from "../core/outline/parse.js";
-import { Deck, Slide, type SlideBody } from "../core/schema/deck.js";
+import { Deck, Slide, type ConceptSymbol, type SlideBody } from "../core/schema/deck.js";
+import { termsOf } from "../core/symbols/index.js";
 import { iconLicenseChecker } from "../icons/library.js";
 import type { Renderer } from "../render/png/index.js";
 
@@ -124,6 +125,30 @@ export class DeckSession {
     const s = this.slide(slideId);
     if (bodies.length < 2) throw new SessionError("分割は 2 枚以上");
     s.proposedSplit = bodies;
+  }
+
+  /**
+   * 記号を辞書に足す（SPEC §18）。決まった記号は変えない（同じ概念の記号が、スライドによって変わらないように）。
+   * 同じ記号に別の書き方だけを足すことはできる。1 つずつ結果の文を返す
+   */
+  addSymbols(list: ConceptSymbol[]): string[] {
+    const symbols = (this.deck.symbols ??= []);
+    const look = (s: ConceptSymbol) => JSON.stringify([s.icons, s.shape ?? null, s.color]);
+    const lower = (t: string) => t.trim().toLowerCase();
+    const ownerOf = (t: string) => symbols.find((x) => termsOf(x).some((u) => lower(u) === lower(t)));
+    return list.map((s) => {
+      if (!s.icons.length && !s.shape) return `${s.id}: icons か shape が必要`;
+      const old = symbols.find((x) => x.id === s.id) ?? ownerOf(s.term);
+      if (old) {
+        const add = termsOf(s).filter((t) => !ownerOf(t));
+        old.aliases.push(...add);
+        return `${old.id}: もうある（term: ${old.term}）${add.length ? `。別の書き方に ${add.join("、")} を足した` : ""}`;
+      }
+      const same = symbols.find((x) => look(x) === look(s));
+      if (same) return `${s.id}: ${same.id} と同じ絵になる。アイコン・図形・色のどれかを変える`;
+      symbols.push({ ...s, aliases: s.aliases.filter((t) => !ownerOf(t)) });
+      return `${s.id}: 足した`;
+    });
   }
 
   setNotes(slideId: string, notes: string, transition?: string) {

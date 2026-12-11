@@ -132,4 +132,5 @@ export function slideLabel(s: Slide): string {
 
 /** アイコンのサムネイル URL。素材集のものはサーバから、Iconify のものは Iconify から */
 export const iconThumb = (id: string, source: "local" | "iconify" = id.startsWith("local:") ? "local" : "iconify") =>
-  source === "local" ? `/api/icons/file?id=${encodeURIComponent(id)}` : `https://api.iconify.design/${id.replace(":", "/")}.svg`;
+  // 記号（sym:）は Iconify のアイコンではないので、取りに行かない
+  id.startsWith("sym:") ? "data:," : source === "local" ? `/api/icons/file?id=${encodeURIComponent(id)}` : `https://api.iconify.design/${id.replace(":", "/")}.svg`;

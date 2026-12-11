@@ -105,13 +105,16 @@ export async function ensureIcon(id: string, opts: { fetchImpl?: typeof fetch; c
 }
 
 /** Deck で使っているアイコン ID */
-export function iconsInDeck(deck: { slides: unknown[] }): string[] {
-  const ids = new Set<string>();
+export function iconsInDeck(deck: { slides: unknown[]; symbols?: { icons: string[] }[] }): string[] {
+  const ids = new Set<string>((deck.symbols ?? []).flatMap((s) => s.icons));
   const walk = (v: unknown) => {
     if (Array.isArray(v)) v.forEach(walk);
     else if (v && typeof v === "object") {
       for (const [k, x] of Object.entries(v)) {
-        if (k === "icon" && typeof x === "string") ids.add(x);
+        if (k === "icon" && typeof x === "string") {
+          // 記号（sym:<id>）は、辞書のアイコンで数える
+          if (!x.startsWith("sym:")) ids.add(x);
+        }
         else if (k !== "variants" && k !== "proposedSplit") walk(x);
       }
     }
@@ -121,7 +124,7 @@ export function iconsInDeck(deck: { slides: unknown[] }): string[] {
 }
 
 /** Deck で使うアイコンをすべて素材集にそろえる（取得できないものはエラーの一覧で返す） */
-export async function ensureDeckIcons(deck: { slides: unknown[] }, opts: { fetchImpl?: typeof fetch } = {}): Promise<{ id: string; error: string }[]> {
+export async function ensureDeckIcons(deck: { slides: unknown[]; symbols?: { icons: string[] }[] }, opts: { fetchImpl?: typeof fetch } = {}): Promise<{ id: string; error: string }[]> {
   const errors: { id: string; error: string }[] = [];
   const have = new Set((await loadIconIndex()).map((e) => e.id));
   for (const id of iconsInDeck(deck)) {

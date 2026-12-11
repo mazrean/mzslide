@@ -9,6 +9,8 @@ import { libraryIconResolver } from "../../icons/store.js";
 import { diag, type Diagnostic } from "../lint/index.js";
 import { Diagram, type BulletItem, type Deck, type Profile, type Slide } from "../schema/deck.js";
 import { expandSteps, type StepState } from "../steps/expand.js";
+import { symbolPng, symbolResolver } from "../../icons/symbol.js";
+import { decorateText, iconOnly, recallSource, symbolIdOf, uniqueSymbols, withSymbols } from "../symbols/index.js";
 import { chartEls } from "./chart.js";
 import { fitContain, imageSize } from "./image-size.js";
 import type { DeckIR, Element, SlideIR } from "./ir.js";
@@ -37,13 +39,17 @@ export async function layoutDeck(deck: Deck, lc: LayoutContext): Promise<LayoutR
   const slides: SlideIR[] = [];
   const diagnostics: LayoutDiagnostic[] = [];
   let page = 0;
-  const icons = lc.icons ?? (await libraryIconResolver());
+  const library = lc.icons ?? (await libraryIconResolver());
+  const symbols = deck.symbols ?? [];
+  const icons = symbolResolver(symbols, library);
   for (const s of deck.slides) {
     const states = expandSteps(s.steps);
     for (const [step, state] of states.entries()) {
       page++;
       const ctx: Ctx = { ...lc, deck, page, diagnostics, icons };
-      const { background, elements } = await layoutSlide(s, ctx);
+      const laid = await layoutSlide(s, ctx);
+      const { background } = laid;
+      const elements = uniqueSymbols(decorateText(laid.elements, symbols, (x, onDark) => symbolPng(x, library, onDark)));
       slides.push({
         id: states.length > 1 ? `${s.id}_${step}` : s.id,
         slideId: s.id,
@@ -55,7 +61,8 @@ export async function layoutDeck(deck: Deck, lc: LayoutContext): Promise<LayoutR
       });
     }
   }
-  return { ir: { title: deck.meta.title, width: T.canvas.w, height: T.canvas.h, slides }, diagnostics };
+  const images = Object.fromEntries(symbols.map((x) => [x.id, symbolPng(x, library)]).filter((x): x is [string, string] => !!x[1]));
+  return { ir: { title: deck.meta.title, width: T.canvas.w, height: T.canvas.h, slides, ...(Object.keys(images).length ? { symbols: images } : {}) }, diagnostics };
 }
 
 async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; elements: Element[] }> {
@@ -75,8 +82,9 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
       const els = [...header(s.id, s.title)];
       const b = layoutBody(s.id, s.lead, s.bullets ?? []);
       els.push(...b.elements);
+      const { area, recall } = await withRecall(s, b.bottom, !!s.visual, ctx);
+      els.push(...recall);
       if (s.visual) {
-        const area = visualArea(b.bottom);
         if ("diagram" in s.visual) els.push(...(await diagramEls(s.id, s.visual.diagram, area, ctx)));
         else if ("code" in s.visual) els.push(...(await layoutCode(s.visual.code, area, `${s.id}_code`)));
         else if ("image" in s.visual) els.push(imageEl(`${s.id}_img`, resolve(ctx.baseDir, s.visual.image.src), area));
@@ -88,17 +96,20 @@ async function layoutSlide(s: Slide, ctx: Ctx): Promise<{ background: string; el
     }
     case "diagram": {
       const b = layoutBody(s.id, s.lead, s.bullets ?? []);
-      const d = await diagramEls(s.id, s.diagram, visualArea(b.bottom), ctx);
-      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...d, ...pageNum(s.id, ctx)] };
+      const { area, recall } = await withRecall(s, b.bottom, true, ctx);
+      const d = await diagramEls(s.id, s.diagram, area, ctx);
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...d, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "code": {
       const b = layoutBody(s.id, s.lead, s.bullets ?? []);
-      const c = await layoutCode(s.code, visualArea(b.bottom), `${s.id}_code`);
-      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...c, ...pageNum(s.id, ctx)] };
+      const { area, recall } = await withRecall(s, b.bottom, true, ctx);
+      const c = await layoutCode(s.code, area, `${s.id}_code`);
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...c, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "summary": {
       const b = layoutBody(s.id, undefined, s.bullets);
-      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...pageNum(s.id, ctx)] };
+      const { recall } = await withRecall(s, b.bottom, false, ctx);
+      return { background: bg, elements: [...header(s.id, s.title), ...b.elements, ...recall, ...pageNum(s.id, ctx)] };
     }
     case "promo": {
       const b = layoutBody(s.id, s.lead, s.bullets);
@@ -190,15 +201,50 @@ export function layoutBody(id: string, lead: string | undefined, bullets: Bullet
   return { elements: els, bottom: y };
 }
 
-function visualArea(bodyBottom: number) {
+function visualArea(bodyBottom: number): { x: number; y: number; w: number; h: number } {
   const v = T.visual;
   const y = bodyBottom + v.gap;
   return { x: v.left, y, w: v.right - v.left, h: v.bottom - y };
 }
 
+/**
+ * 説明済みの図の再掲（SPEC §18）。主役（図・コードなど）があれば左に小さく置き、主役の領域を右に狭める。
+ * 文字が小さくなりすぎるときは、記号のあるノードを記号だけにする
+ */
+async function withRecall(s: Slide, bodyBottom: number, hasMain: boolean, ctx: Ctx): Promise<{ area: ReturnType<typeof visualArea>; recall: Element[] }> {
+  const area = visualArea(bodyBottom);
+  const src = recallSource(ctx.deck, s);
+  // 使えない指定（src.error）は lint L091 で知らせる
+  if (!src || "error" in src || !("recall" in s) || !s.recall) return { area, recall: [] };
+  const R = T.recall;
+  const w = hasMain ? area.w * R.sideRatio : area.w * R.soloRatio;
+  const box = { x: hasMain ? area.x : area.x + (area.w - w) / 2, y: area.y, w, h: Math.max(area.h, R.minH) };
+  const main = hasMain ? { ...area, x: area.x + w + R.gap, w: area.w - w - R.gap } : area;
+  const d = withSymbols(src.diagram, ctx.deck.symbols ?? []);
+  // 自分の図がなければ元の図と同じ名前の要素にする（前のスライドの図が、動いて小さくなる）
+  const prefix = `${s.id}_${hasMain ? "r" : "d"}`;
+  let r = await layoutDiagram(d, box, prefix, ctx.icons);
+  if (r.labelSize < T.diagram.minLabelSize) {
+    const simple = iconOnly(d);
+    r = await layoutDiagram(simple, box, prefix, ctx.icons);
+    if (r.labelSize < T.diagram.minLabelSize && (simple.nodes.some((n) => n.label || !n.icon) || simple.groups.some((g) => g.label)))
+      ctx.diagnostics.push(diag("L031", s.id, "recall", `再掲した図の文字が ${r.labelSize.toFixed(1)}pt まで縮小される（${T.diagram.minLabelSize}pt まで）`, "recall.keep で残すノードを絞るか、ノードに記号を付ける（記号だけの表示になる）"));
+  }
+  const focus = s.recall.focus;
+  const dim = new Set(focus ? [...d.nodes.filter((n) => !focus.includes(n.id)).map((n) => `node:${n.id}`), ...d.edges.filter((e) => !focus.includes(e.from) || !focus.includes(e.to)).map((e) => `edge:${e.from}->${e.to}`)] : []);
+  const els = applyStep(r.elements, { hidden: new Set(), highlight: new Set(), dim });
+  // 主役の図とひと続きに見えないように、間に線を引く
+  const x = box.x + w + R.gap / 2;
+  if (hasMain) els.push({ kind: "line", id: `${s.id}_rdiv`, points: [{ x, y: box.y }, { x, y: box.y + box.h }], color: C[R.divider.color], width: R.divider.width });
+  return { area: main, recall: els.map((e) => ({ ...e, target: "recall" })) };
+}
+
 async function diagramEls(id: string, d: Parameters<typeof layoutDiagram>[0], area: ReturnType<typeof visualArea>, ctx: Ctx) {
-  const r = await layoutDiagram(d, area, `${id}_d`, ctx.icons);
+  const symbols = ctx.deck.symbols ?? [];
+  const r = await layoutDiagram(withSymbols(d, symbols), area, `${id}_d`, ctx.icons);
   for (const icon of new Set(r.missingIcons)) {
+    // 辞書にない記号は lint L090
+    if (symbolIdOf(icon) !== undefined && !symbols.some((x) => x.id === symbolIdOf(icon))) continue;
     ctx.diagnostics.push(diag("L061", id, "diagram", `アイコン ${icon} が素材集にない`, "GUI の「足りないアイコンを取り込む」か mzslide icons fetch で取り込む。持ち込み素材は GUI のプロパティ → アイコン → 持ち込む。別のアイコンなら search_icons"));
   }
   if (r.labelSize < T.diagram.minLabelSize) {
@@ -347,9 +393,11 @@ function applyStep(els: Element[], st: StepState): Element[] {
       out.push(e);
       continue;
     }
-    if (e.kind === "line") out.push({ ...e, color: c });
-    else if (e.kind === "shape") out.push(e.stroke ? { ...e, stroke: { ...e.stroke, color: c } } : { ...e, fill: c });
-    else if (e.kind === "text") out.push({ ...e, paragraphs: e.paragraphs.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r, color: c })) })) });
+    const pulse = hl ? { pulse: true } : {};
+    if (e.kind === "line") out.push({ ...e, color: c, ...pulse });
+    else if (e.kind === "shape") out.push(e.stroke ? { ...e, stroke: { ...e.stroke, color: c }, ...pulse } : { ...e, fill: c, ...pulse });
+    else if (e.kind === "image") out.push(hl ? { ...e, ...pulse } : { ...e, opacity: T.diagram.dimOpacity });
+    else if (e.kind === "text") out.push({ ...e, ...pulse, paragraphs: e.paragraphs.map((p) => ({ ...p, runs: p.runs.map((r) => ({ ...r, color: c })) })) });
     else out.push(e);
   }
   return out;

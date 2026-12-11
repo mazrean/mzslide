@@ -1,0 +1,78 @@
+# 記号の辞書・図の再掲・それらの動き（docs/SPEC.md §18）の検証用。
+# pnpm tsx scripts/verify-motion.ts fixtures/symbols
+meta:
+  title: 記号と再掲の確認
+  author: "@mazrean"
+  chapters: [ 構成 ]
+symbols:
+  - { id: client, term: クライアント, aliases: [client], icons: [ "mdi:laptop" ], color: green }
+  - { id: server, term: サーバー, icons: [ "mdi:server" ], shape: hexagon, color: purple }
+  - { id: cert, term: 証明書, icons: [ "mdi:certificate" ], color: orange }
+  - { id: expired, term: 期限切れ, icons: [ "mdi:certificate", "mdi:close-circle-outline" ], color: red }
+  - { id: cluster, term: クラスタ, icons: [ "mdi:kubernetes" ], shape: circle, color: navy }
+slides:
+  - id: f1
+    type: diagram
+    outlineRef: c0.i0
+    title: mTLSの登場人物
+    lead: 互いに**証明書**を見せ合う
+    diagram:
+      direction: right
+      nodes:
+        - { id: c, label: クライアント }
+        - { id: s, label: サーバー }
+        - { id: k, label: クラスタ }
+      edges:
+        - { from: c, to: s, label: 証明書, color: green }
+        - { from: s, to: k, color: purple }
+    steps:
+      - {}
+      - reveal: [ "edge:c->s", "node:s" ]
+      - reveal: [ "edge:s->k", "node:k" ]
+      - highlight: [ "edge:c->s", "node:s" ]
+  - id: f2
+    type: content
+    outlineRef: c0.i1
+    title: 期限切れの影響
+    lead: "**証明書**が切れると**クラスタ**に入れない"
+    recall: { from: f1, focus: [ c, s ] }
+  - id: f3
+    type: diagram
+    outlineRef: c0.i1
+    title: 再発行の流れ
+    recall: { from: f1, focus: [ s ] }
+    diagram:
+      direction: down
+      nodes:
+        - { id: a, icon: "sym:expired", style: plain, label: 期限切れ }
+        - { id: b, icon: "sym:cert", style: plain, label: 証明書 }
+      edges:
+        - { from: a, to: b, label: 再発行 }
+    steps:
+      - {}
+      - reveal: [ "edge:a->b", "node:b" ]
+      - dim: [ "node:a", "recall" ]
+  - { id: f4, type: inverse, outlineRef: c0.i1, lines: [ "Q. 証明書は誰が見る？", "A. クライアントとサーバー" ], steps: [ {}, { reveal: [ "line:2" ] } ] }
+  - id: f5
+    type: code
+    outlineRef: c0.i2
+    title: コードと並べる
+    recall: { from: f1, keep: [ c, s ] }
+    code:
+      lang: go
+      src: |
+        cfg := &tls.Config{
+            ClientAuth: tls.RequireAnyClientCert,
+        }
+  - id: f6
+    type: content
+    outlineRef: c0.i2
+    title: 部品の中の記号
+    lead: "**クライアント**は増える"
+    visual: { component: { name: mz-counter, props: { value: 120, label: clients } } }
+  - id: f7
+    type: content
+    outlineRef: c0.i2
+    title: まとめ方
+    bullets: [ "**client**と**サーバー**", "**期限切れ**に注意" ]
+    visual: { icons: [ { icon: "sym:client" }, { icon: "sym:server" }, { icon: "sym:expired" } ] }

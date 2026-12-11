@@ -21,6 +21,7 @@ export const limits = {
   summary: { items: 5 },
   /** 強調（**）: 1 行あたり・スライド全体 */
   emphasis: { perLine: 2, perSlide: 5 },
-  diagram: { nodes: 8, minLabelSize: 12, skeletonLabel: 12 },
+  /** colored・stepped: ノードがこの数以上なら、色分け・段階表示をすすめる */
+  diagram: { nodes: 8, minLabelSize: 12, skeletonLabel: 12, colored: 3, stepped: 3 },
   code: { lines: 12 },
 } as const;

@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { flatten, type ComponentEl, type DeckIR, type Element, type ImageEl, type LineEl, type ShapeEl, type SlideIR, type TextEl } from "../../core/layout/ir.js";
-import { arrow, canvas, color, component as componentTokens, diagram, font } from "../../core/layout/tokens.js";
+import { arrow, canvas, color, component as componentTokens, diagram, font, symbol as symbolTokens } from "../../core/layout/tokens.js";
 import { motionAttrs, type MotionAttrs } from "./motion.js";
 
 export type HtmlOptions = {
@@ -20,16 +20,25 @@ function defaultImageUrl(src: string) {
 }
 
 /** 発表モードの動きに使う属性（data-k: 対応キー、data-t: 段階表示の対象）。見た目には関わらない */
-const mo = (m: MotionAttrs | undefined) => (m ? ` data-k="${esc(m.key)}"${m.target ? ` data-t="${esc(m.target)}"` : ""}` : "");
+const mo = (m: MotionAttrs | undefined) => (m ? ` data-k="${esc(m.key)}"${m.target ? ` data-t="${esc(m.target)}"` : ""}${m.symbol ? ` data-sym="${esc(m.symbol)}"` : ""}${m.pulse ? " data-hl" : ""}` : "");
 
-function text(e: TextEl, m?: MotionAttrs): string {
+const urlOf = (src: string, opt: HtmlOptions) => (opt.imageUrl ?? defaultImageUrl)(src);
+
+/** 文中の記号。行の高さを変えないよう、文字より少し小さくして下げる */
+function inlineIcon(src: string, size: number, opt: HtmlOptions): string {
+  const t = symbolTokens;
+  const px = n(size * t.inlineSize);
+  return `<img class="ri" src="${esc(urlOf(src, opt))}" style="width:${px};height:${px};margin:0 ${n(size * t.inlineGap)} 0 ${n(size * t.inlineLead)};vertical-align:${n(-size * t.inlineDrop)}">`;
+}
+
+function text(e: TextEl, opt: HtmlOptions, m?: MotionAttrs): string {
   const just = e.valign === "top" ? "flex-start" : e.valign === "bottom" ? "flex-end" : "center";
   const ps = e.paragraphs
     .map((p) => {
       const runs = p.runs
         .map(
           (r) =>
-            `<span style="font-size:${n(r.size)};color:${r.color};font-weight:${r.bold ? 700 : 400};font-family:${esc(r.font === "mono" ? font.cssMono : font.cssSans)}">${esc(r.text)}</span>`,
+            r.icon ? inlineIcon(r.icon, r.size, opt) : `<span style="font-size:${n(r.size)};color:${r.color};font-weight:${r.bold ? 700 : 400};font-family:${esc(r.font === "mono" ? font.cssMono : font.cssSans)}">${esc(r.text)}</span>`,
         )
         .join("");
       const size = Math.max(...p.runs.map((r) => r.size), 1);
@@ -98,8 +107,8 @@ function line(e: LineEl, m?: MotionAttrs): string {
 }
 
 function image(e: ImageEl, opt: HtmlOptions, m?: MotionAttrs): string {
-  const url = (opt.imageUrl ?? defaultImageUrl)(e.src);
-  return `<img class="i" data-id="${esc(e.id)}"${mo(m)} src="${esc(url)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}">`;
+  const url = urlOf(e.src, opt);
+  return `<img class="i" data-id="${esc(e.id)}"${mo(m)} src="${esc(url)}" style="left:${n(e.x)};top:${n(e.y)};width:${n(e.w)};height:${n(e.h)}${e.opacity !== undefined ? `;opacity:${e.opacity}` : ""}">`;
 }
 
 const kebab = (k: string) => k.replace(/[A-Z]/g, (c) => "-" + c.toLowerCase()).replace(/[^a-z0-9-]/g, "");
@@ -117,7 +126,7 @@ function element(e: Element, opt: HtmlOptions, ms: Map<string, MotionAttrs>, ste
   const m = ms.get(e.id);
   switch (e.kind) {
     case "text":
-      return text(e, m);
+      return text(e, opt, m);
     case "shape":
       return shape(e, m);
     case "line":
@@ -178,10 +187,18 @@ export function componentScripts(ir: DeckIR): string {
     .join("");
 }
 
+/** 部品に渡す記号: --mz-sym-<id>（background-image などに使う）。部品のある Deck だけ */
+function symbolVars(ir: DeckIR, opt: HtmlOptions): string {
+  if (!ir.symbols || !ir.slides.some((s) => flatten(s.elements).some((e) => e.kind === "component"))) return "";
+  return `.slide{${Object.entries(ir.symbols)
+    .map(([id, src]) => `--mz-sym-${id}:url("${urlOf(src, opt).replace(/["\\<\n]/g, encodeURIComponent)}")`)
+    .join(";")}}`;
+}
+
 export function deckHtml(ir: DeckIR, opt: HtmlOptions): string {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(ir.title)}</title>${opt.fontCss
     .map((h) => `<link rel="stylesheet" href="${esc(h)}">`)
-    .join("")}<style>${baseCss}</style>${componentScripts(ir)}</head><body>${ir.slides.map((s) => slideHtml(s, opt)).join("")}</body></html>`;
+    .join("")}<style>${baseCss}${symbolVars(ir, opt)}</style>${componentScripts(ir)}</head><body>${ir.slides.map((s) => slideHtml(s, opt)).join("")}</body></html>`;
 }
 
 /**

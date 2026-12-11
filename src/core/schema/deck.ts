@@ -13,6 +13,22 @@ export const BulletItem = z.union([
 ]);
 export type BulletItem = z.infer<typeof BulletItem>;
 
+// ---- 記号の辞書（§18） ----
+/** 概念（特殊な単語）1 つと、その記号。図形だけ・アイコンだけ・重ね合わせのどれでもよい */
+export const ConceptSymbol = z.object({
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "英小文字・数字・ハイフン"),
+  /** スライドに出す語 */
+  term: z.string().min(1),
+  /** 同じ概念の別の書き方（略称・英語・表記ゆれ） */
+  aliases: z.array(z.string().min(1)).default([]),
+  /** アイコン ID。2 つ目は右下に小さく重ねる */
+  icons: z.array(z.string()).max(2).default([]),
+  /** 地の図形。アイコンがなければ図形だけの記号になる */
+  shape: z.enum(["circle", "square", "hexagon", "diamond", "triangle", "cylinder", "document"]).optional(),
+  color: z.enum(["navy", "red", "green", "purple", "orange", "teal", "gray"]).default("navy"),
+});
+export type ConceptSymbol = z.infer<typeof ConceptSymbol>;
+
 // ---- 図 DSL（§8） ----
 export const NodeStyle = z
   .string()
@@ -131,8 +147,6 @@ export const Component = z.object({
 });
 export type Component = z.infer<typeof Component>;
 
-/** AI が書ける visual（部品は含めない。AI は見た目を決めない） */
-export const AiVisual = z.union([z.object({ diagram: Diagram }), z.object({ code: Code }), z.object({ image: Image }), Icons, z.object({ chart: Chart })]);
 export const Visual = z.union([
   z.object({ diagram: Diagram }),
   z.object({ code: Code }),
@@ -145,7 +159,7 @@ export const Visual = z.union([
 // ---- 段階表示（§6.3） ----
 export const StepTarget = z
   .string()
-  .regex(/^(node:[^\s]+|edge:[^\s]+->[^\s]+|group:[^\s]+|callout:\d+|bullet:\d+(\.\d+)?|annot:\d+|line:\d+)$/);
+  .regex(/^(recall|node:[^\s]+|edge:[^\s]+->[^\s]+|group:[^\s]+|callout:\d+|bullet:\d+(\.\d+)?|annot:\d+|line:\d+)$/);
 export const Step = z.object({
   reveal: z.array(StepTarget).optional(),
   hide: z.array(StepTarget).optional(),
@@ -163,6 +177,20 @@ const Common = {
   steps: z.array(Step).optional(),
 };
 
+/**
+ * 説明済みの図の再掲（§18）。前のスライドの図を、縮小・簡略化して出す。
+ * 元の図を直せば再掲も変わる。ほかに図・コードなどがあれば左に小さく、なければ中央に置く
+ */
+export const Recall = z.object({
+  /** 図のあるスライドの id */
+  from: z.string(),
+  /** 残すノード（省略時はすべて） */
+  keep: z.array(z.string()).optional(),
+  /** 今話しているノード。ほかは薄くする */
+  focus: z.array(z.string()).optional(),
+});
+export type Recall = z.infer<typeof Recall>;
+
 export const TitleBody = z.object({ ...Common, type: z.literal("title") });
 export const ProfileBody = z.object({ ...Common, type: z.literal("profile"), topic: z.string().optional() });
 export const AgendaBody = z.object({ ...Common, type: z.literal("agenda"), current: z.number().int().min(0) });
@@ -179,6 +207,7 @@ export const ContentBody = z.object({
   lead: z.string().optional(),
   bullets: z.array(BulletItem).optional(),
   visual: Visual.optional(),
+  recall: Recall.optional(),
 });
 export const DiagramBody = z.object({
   ...Common,
@@ -187,6 +216,7 @@ export const DiagramBody = z.object({
   lead: z.string().optional(),
   bullets: z.array(BulletItem).optional(),
   diagram: Diagram,
+  recall: Recall.optional(),
 });
 export const CodeBody = z.object({
   ...Common,
@@ -195,6 +225,7 @@ export const CodeBody = z.object({
   lead: z.string().optional(),
   bullets: z.array(BulletItem).optional(),
   code: Code,
+  recall: Recall.optional(),
 });
 export const ScreenshotBody = z.object({
   ...Common,
@@ -215,6 +246,7 @@ export const SummaryBody = z.object({
   type: z.literal("summary"),
   title: z.string().default("まとめ"),
   bullets: z.array(BulletItem).min(1),
+  recall: Recall.optional(),
 });
 export const PromoBody = z.object({
   ...Common,
@@ -277,6 +309,8 @@ export const Deck = z.object({
     /** プロフィールファイル（deck.yaml からの相対パス）。省略時は ~/.config/mzslide/profile.yaml */
     profile: z.string().optional(),
   }),
+  /** 記号の辞書（§18） */
+  symbols: z.array(ConceptSymbol).optional(),
   slides: z.array(Slide),
 });
 export type Deck = z.infer<typeof Deck>;

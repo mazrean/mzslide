@@ -10,6 +10,7 @@ import { estimateWidth } from "../layout/measure.js";
 import { textLine } from "../layout/text.js";
 import { code as CT, color, diagram as T, type ColorName } from "../layout/tokens.js";
 import type { Diagram } from "../schema/deck.js";
+import { symbolIdOf } from "../symbols/index.js";
 
 type Rect = { x: number; y: number; w: number; h: number };
 type Placed = { id: string; rect: Rect; row: number; col: number };
@@ -122,11 +123,22 @@ async function place(d: Diagram): Promise<Placed[]> {
     children: d.nodes.map((n) => ({ id: n.id, width: size.get(n.id)!.w, height: size.get(n.id)!.h })),
     edges: d.edges.filter((e) => size.has(e.from) && size.has(e.to)).map((e, i) => ({ id: `e${i}`, sources: [e.from], targets: [e.to] })),
   });
-  return (g.children ?? []).map((c: ElkNode) => {
+  const rects = (g.children ?? []).map((c: ElkNode) => {
     const s = size.get(c.id)!;
-    const rect = { x: c.x ?? 0, y: c.y ?? 0, w: c.width ?? s.w, h: c.height ?? s.h };
-    return { id: c.id, rect, row: Math.round(rect.y / (T.nodeH + T.layerSpacing)), col: Math.round(rect.x / (cellW + T.nodeSpacing)) };
+    return { id: c.id, rect: { x: c.x ?? 0, y: c.y ?? 0, w: c.width ?? s.w, h: c.height ?? s.h } };
   });
+  // 中心がほぼ揃っているノードを、同じ行・同じ列とみなす（ノードの大きさはアイコンだけだと小さく、割り算では決められない）
+  const row = lanes(rects.map((r) => center(r.rect).y));
+  const col = lanes(rects.map((r) => center(r.rect).x));
+  return rects.map((r, i) => ({ ...r, row: row[i]!, col: col[i]! }));
+}
+
+/** 近い値をまとめて、小さい順の番号にする */
+function lanes(vs: number[]): number[] {
+  const sorted = [...vs].sort((a, b) => a - b);
+  let n = 0;
+  const lane = new Map(sorted.map((v, i) => [v, i > 0 && v - sorted[i - 1]! > T.laneTolerance ? ++n : n]));
+  return vs.map((v) => lane.get(v)!);
 }
 
 /** style に、ノードごとの色の指定（textColor・borderColor・fillColor）を重ねる */
@@ -327,9 +339,10 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
       const size = T.icon.plainSize * scale;
       const src = icons(n.icon!, color[n.iconColor ?? T.labelColor]);
       if (!src) missingIcons.push(n.icon!);
-      elements.push(iconEl(`${idPrefix}_ni_${n.id}`, src, { x: r.x + r.w / 2 - size / 2, y: r.y, w: size, h: size }, `node:${n.id}`));
+      elements.push(iconEl(`${idPrefix}_ni_${n.id}`, src, { x: r.x + r.w / 2 - size / 2, y: r.y, w: size, h: size }, `node:${n.id}`, n.icon));
       if (n.label) {
-        const ls = T.icon.plainLabelSize * scale;
+        // 記号のノードは、図を縮めてもラベルを小さくしない（記号のない図の見た目は変えない）
+        const ls = T.icon.plainLabelSize * (symbolIdOf(n.icon) !== undefined ? Math.max(scale, 1) : scale);
         elements.push(
           textLine(`${idPrefix}_nl_${n.id}`, n.label, { size: ls, color: st.textColor }, { x: r.x - ls * T.labelBoxSlack, cy: r.y + size + T.icon.plainLabelGap * scale + (ls * T.lineBoxRatio) / 2, w: r.w + ls * T.labelBoxSlack * 2, lineBox: ls * T.lineBoxRatio }, "center", `node:${n.id}`),
         );
@@ -357,7 +370,7 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
       const x0 = r.x + (r.w - (is + gap + lw)) / 2;
       const src = icons(n.icon, color[n.iconColor ?? st.textColor]);
       if (!src) missingIcons.push(n.icon);
-      elements.push(iconEl(`${idPrefix}_ni_${n.id}`, src, { x: x0, y: r.y + (r.h - is) / 2, w: is, h: is }, `node:${n.id}`));
+      elements.push(iconEl(`${idPrefix}_ni_${n.id}`, src, { x: x0, y: r.y + (r.h - is) / 2, w: is, h: is }, `node:${n.id}`, n.icon));
       textBox = { x: x0 + is + gap, w: lw };
     }
     if (n.label || !n.icon) {
@@ -407,8 +420,9 @@ export async function layoutDiagram(d: Diagram, area: Rect, idPrefix: string, ic
   return { elements, scale, labelSize, bounds, missingIcons };
 }
 
-function iconEl(id: string, src: string | undefined, box: Rect, target: string): Element {
-  if (src) return { kind: "image", id, target, src, ...box };
+function iconEl(id: string, src: string | undefined, box: Rect, target: string, icon?: string): Element {
+  const symbol = symbolIdOf(icon);
+  if (src) return { kind: "image", id, target, src, ...box, ...(symbol ? { symbol } : {}) };
   // 素材集にない: 灰色の枠（lint L060 で知らせる）
   return { kind: "shape", id, target, shape: "rect", ...box, stroke: { color: color[T.missingIcon.color], width: T.missingIcon.width, dashed: true } };
 }

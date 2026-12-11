@@ -52,6 +52,10 @@ GUI を使う前に `pnpm build:web` で画面をビルドする（開発中は 
 - GUI のチャットでも「実際に測って図にして」のように頼める
 - コマンドの許可は Claude Code の auto mode と同じ。サンドボックスはない
 
+## 記号と図の再掲
+
+`generate` は最初に、トークの特殊な単語ごとに記号（アイコン・図形・色の組み合わせ）を決め、deck.yaml の `symbols` に書く。その語がスライドや図に出ると、同じ記号が自動で付く。説明済みの図は `recall` で縮小して使い回す。気に入らない記号は `symbols` を直せば、全スライドに効く（仕様は [docs/SPEC.md](docs/SPEC.md) §18）。
+
 ## アイコン
 
 図のノードの `icon` には Iconify の ID（例: `mdi:server`）を書く。使う前に素材集（`~/.config/mzslide/icons/`）に取り込む。

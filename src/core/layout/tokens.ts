@@ -136,6 +136,8 @@ export const profile = {
 export const diagram = {
   labelSize: 18,
   minLabelSize: 12,
+  /** 段階表示で薄くしたアイコンの不透明度（文字・線はグレーにする） */
+  dimOpacity: 0.3,
   nodeH: 29.1,
   nodePadX: 8,
   /** pptx の値（76200 EMU / 38100 EMU）。元画像の実測とも一致 */
@@ -153,6 +155,8 @@ export const diagram = {
   labelBoxSlack: 4,
   nodeSpacing: 77,
   layerSpacing: 33.4,
+  /** 自動配置で、中心のずれがこれ以下なら同じ行・列とみなす（pt） */
+  laneTolerance: 8,
   /** 角丸の半径（短辺に対する比） */
   roundRatio: 0.16,
   group: { pad: 10, labelInset: 4, stroke: 1.5, labelColor: "gray" as ColorName },
@@ -183,6 +187,12 @@ export const diagram = {
   /** ラベルの行ボックス（文字サイズ比） */
   lineBoxRatio: 1.4,
 } as const;
+
+/** 文章の中の記号（SPEC §18）。大きさ・間隔・下げ幅は文字サイズ比。fit は、付けてよい幅（箱の幅比。見積もりの誤差の余裕） */
+export const symbol = { inlineSize: 0.95, inlineGap: 0.18, inlineLead: 0.06, inlineDrop: 0.12, fit: 1 } as const;
+
+/** 図の再掲（SPEC §18）。主役があれば左の sideRatio、なければ中央の soloRatio の幅に置く */
+export const recall = { sideRatio: 0.28, gap: 20, soloRatio: 0.7, minH: 40, divider: { color: "gray" as ColorName, width: 0.75 } } as const;
 
 /** 横棒グラフ。行の高さは領域を本数で割り、maxRow で頭打ち */
 export const chart = {
@@ -265,6 +275,12 @@ export const motion = {
    * maskWidth: 線を隠すマスクの太さ（線幅の倍数。折れ目も覆えるように）
    */
   draw: { duration: 380, delay: 90, easing: "cubic-bezier(.6,0,.2,1)", headAt: 0.75, headDuration: 120, labelAt: 0.6, maskWidth: 4 },
+  /** 記号: 別のスライドへ移ったとき、新しい記号はこう出る */
+  symbol: { duration: 340, delay: 160, from: 0.6, easing: "cubic-bezier(.34,1.56,.64,1)" },
+  /** 強調したもの: 一度だけ脈打つ */
+  pulse: { duration: 520, delay: 120, scale: 1.12 },
+  /** 引いた線・強調した線の上を、粒が 1 回流れる（向きを示す）。r は粒の半径（線幅の倍数） */
+  packet: { duration: 620, r: 2.6 },
   /** 同じコマで複数の対象が出るときの時間差（上限あり） */
   stagger: { step: 70, max: 350 },
   /** 部品（Web Component）に mz-play で渡す時間。数え上げなど */
@@ -297,6 +313,8 @@ export const tokens = {
   agenda,
   profile,
   diagram,
+  symbol,
+  recall,
   chart,
   code,
   screenshot,

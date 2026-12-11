@@ -9,6 +9,8 @@ export type Run = {
   color: string;
   font: "sans" | "mono";
   size: number;
+  /** 文中の記号（画像のパス）。text は空 */
+  icon?: string;
 };
 
 export type Paragraph = {
@@ -18,7 +20,13 @@ export type Paragraph = {
   lineHeight: number;
 };
 
-export type TextEl = Box & {
+/** 発表モードの動きの手がかり。静止した見た目には関わらない */
+export type MotionHint = {
+  /** このコマで強調されている（めくったときに脈打つ） */
+  pulse?: boolean;
+};
+
+export type TextEl = Box & MotionHint & {
   kind: "text";
   id: string;
   /** 段階表示の対象（node:x, edge:a->b, bullet:0 など） */
@@ -29,7 +37,7 @@ export type TextEl = Box & {
   singleLine?: boolean;
 };
 
-export type ShapeEl = Box & {
+export type ShapeEl = Box & MotionHint & {
   kind: "shape";
   id: string;
   target?: string;
@@ -38,7 +46,7 @@ export type ShapeEl = Box & {
   stroke?: { color: string; width: number; dashed?: boolean };
 };
 
-export type LineEl = {
+export type LineEl = MotionHint & {
   kind: "line";
   id: string;
   target?: string;
@@ -50,12 +58,16 @@ export type LineEl = {
   arrowEnd?: boolean;
 };
 
-export type ImageEl = Box & {
+export type ImageEl = Box & MotionHint & {
   kind: "image";
   id: string;
   target?: string;
   /** ローカルファイルの絶対パス、または data: URL */
   src: string;
+  /** 記号（§18）の id。スライドをまたいで同じ記号をつなぐ */
+  symbol?: string;
+  /** 段階表示の dim など（省略時 1） */
+  opacity?: number;
 };
 
 /** ユーザーが用意する部品（Web Component）。中身は部品が描く。レイアウトは箱だけを決める */
@@ -97,6 +109,8 @@ export type DeckIR = {
   width: number;
   height: number;
   slides: SlideIR[];
+  /** 記号（§18）の id → 画像。部品に CSS 変数（--mz-sym-<id>）で渡す */
+  symbols?: Record<string, string>;
 };
 
 export function flatten(els: Element[]): Exclude<Element, GroupEl>[] {

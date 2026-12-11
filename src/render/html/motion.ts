@@ -12,6 +12,10 @@ export type MotionAttrs = {
   key: string;
   /** 段階表示の対象（data-t）。グループの子は親の対象を継ぐ */
   target?: string;
+  /** 記号（SPEC §18）の id（data-sym） */
+  symbol?: string;
+  /** このコマで強調されている（data-hl） */
+  pulse?: boolean;
 };
 
 const textOf = (e: Element) => (e.kind === "text" ? e.paragraphs.map((p) => p.runs.map((r) => r.text).join("")).join("\n") : "");
@@ -47,7 +51,10 @@ export function motionAttrs(s: SlideIR): Map<string, MotionAttrs> {
       // - 箇条書き: 別のスライドの n 番目は別の話。印は形が同じなので、対応させると印だけが飛ぶ
       // - グラフ: 別のスライドの n 本目は別の値
       if (/^chart_/.test(local) || /^(callout|annot|bullet):/.test(target ?? "")) key = `${s.slideId}:${local}`;
-      out.set(e.id, { key: uniq(key), ...(target ? { target } : {}) });
+      // 記号: どのスライドでも同じ概念なら同じもの（ノードの ID が違っても動いてつながる）
+      const symbol = e.kind === "image" ? e.symbol : undefined;
+      if (symbol) key = `sym:${symbol}`;
+      out.set(e.id, { key: uniq(key), ...(target ? { target } : {}), ...(symbol ? { symbol } : {}), ...("pulse" in e && e.pulse ? { pulse: true } : {}) });
     }
   };
   walk(s.elements);

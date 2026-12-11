@@ -77,3 +77,12 @@
 - [x] `--source`（generate・gui）、`mzslide research`、`research.md`、横棒グラフ（SPEC §11.7）
 - [x] 確認: mzslide 自身を題材に、調査 → 実験（各 20 回の計測）→ 構成図と横棒グラフの生成（lint・3 秒テスト 2/2）。チャットで Bash が動き、`.env` は Read・Grep とも読めない
 - [ ] GUI から `--source` を選ぶ・調べ直す（今は起動時の引数と CLI）
+
+## 記号・図の再掲・積極的な動きと部品（2026-12-11）
+
+- [x] 記号の辞書（`symbols`）、図・文章への自動の記号、`recall`、L090〜L094（SPEC §18）
+- [x] 動き: 線の上の粒、強調の脈動、記号のはずみ、スライドをまたぐ図の組み立て・記号の対応
+- [x] AI: 見せ方の計画、`define_symbols`、`write_component`、プロンプトの書き直し
+- [x] 確認: 変更前の 3 つの fixture の PNG がバイト一致。`verify-motion` が 4 つとも一致
+- [ ] ユーザーが実際の原稿で、記号の量・動きの強さを確かめる（トークン `symbol`・`recall`・`motion`）
+- [ ] GUI から辞書を編集する（今は deck.yaml に書く）

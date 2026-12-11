@@ -40,10 +40,10 @@ describe("部品（Web Component）", () => {
   it("名前はハイフン入り、props に style・on* は使えない", () => {
     for (const c of [{ name: "counter" }, { name: "../a-b" }, { name: "a-b", props: { onclick: "x" } }, { name: "a-b", props: { style: "x" } }]) expect(() => deckOf(c)).toThrow();
   });
-  it("AI は部品を書けない", () => {
+  it("AI は content の部品を使える（component 型は使えない）", () => {
     const component = { name: "mz-counter" };
     expect(AiSlideBody.safeParse({ type: "component", component }).success).toBe(false);
-    expect(AiSlideBody.safeParse({ type: "content", title: "t", visual: { component } }).success).toBe(false);
+    expect(AiSlideBody.safeParse({ type: "content", title: "t", visual: { component } }).success).toBe(true);
     expect(AiSlideBody.safeParse({ type: "content", title: "t" }).success).toBe(true);
   });
 });

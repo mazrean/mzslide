@@ -3,8 +3,9 @@
 import { findMatch } from "../code/layout.js";
 import { zenkakuLength } from "../layout/measure.js";
 import { outlineIndex, type Outline } from "../outline/parse.js";
-import type { BulletItem, Deck, Slide } from "../schema/deck.js";
+import type { BulletItem, ConceptSymbol, Deck, Slide } from "../schema/deck.js";
 import { countEmphasis, parseInline, plainText } from "../schema/inline.js";
+import { diagramOf, findTerms, recallSource, symbolIdOf, withSymbols } from "../symbols/index.js";
 import { limits as L } from "./limits.js";
 
 export type Severity = "error" | "warn";
@@ -43,7 +44,15 @@ export const severities: Record<string, Severity> = {
   L061: "error",
   L070: "warn",
   L080: "error",
+  L090: "error",
+  L091: "error",
+  L092: "warn",
+  L093: "warn",
+  L094: "warn",
 };
+
+/** 見せ方を良くするための警告（§18）。生成では、残っていれば 1 回だけ作り直させる */
+export const visualRules = new Set(["L092", "L093", "L094"]);
 
 export type LintOptions = {
   /** あれば L050 / L051 を調べる */
@@ -66,7 +75,10 @@ export function applyOverrides(deck: Deck, ds: Diagnostic[]): Diagnostic[] {
 
 export function lintDeck(deck: Deck, opts: LintOptions = {}): Diagnostic[] {
   const out: Diagnostic[] = [];
-  deck.slides.forEach((s, i) => out.push(...lintSlide(s, `slides[${i}]`, opts)));
+  deck.slides.forEach((s, i) => {
+    out.push(...lintSlide(s, `slides[${i}]`, opts));
+    out.push(...lintVisual(deck, s, `slides[${i}]`));
+  });
   if (opts.outline) out.push(...lintOutlineRefs(deck, opts.outline));
   return applyOverrides(deck, out);
 }
@@ -204,6 +216,7 @@ function countLines(bs: BulletItem[]): number {
 function stepTargetError(s: Slide, t: string): string | undefined {
   const [kind, rest] = [t.slice(0, t.indexOf(":")), t.slice(t.indexOf(":") + 1)];
   const dg = s.type === "diagram" ? s.diagram : s.type === "content" && s.visual && "diagram" in s.visual ? s.visual.diagram : undefined;
+  if (t === "recall") return "recall" in s && s.recall ? undefined : "再掲（recall）がないのに、段階表示の対象になっている";
   switch (kind) {
     case "node":
       return dg?.nodes.some((n) => n.id === rest) ? undefined : `段階表示の対象 ${t} がない`;
@@ -235,12 +248,49 @@ function stepTargetError(s: Slide, t: string): string | undefined {
   return `段階表示の対象 ${t} の種類が分からない`;
 }
 
-function iconsOf(s: Slide, p: string): [string, string][] {
+/** スライドで使うアイコン（記号 sym:<id> は symbols のときだけ） */
+function iconsOf(s: Slide, p: string, symbols = false): [string, string][] {
   const out: [string, string][] = [];
   const dg = s.type === "diagram" ? s.diagram : s.type === "content" && s.visual && "diagram" in s.visual ? s.visual.diagram : undefined;
   const dp = s.type === "diagram" ? `${p}.diagram` : `${p}.visual.diagram`;
   dg?.nodes.forEach((n, i) => n.icon && out.push([`${dp}.nodes[${i}].icon`, n.icon]));
   if (s.type === "content" && s.visual && "icons" in s.visual) s.visual.icons.forEach((ic, i) => out.push([`${p}.visual.icons[${i}].icon`, ic.icon]));
+  return out.filter(([, icon]) => (symbolIdOf(icon) !== undefined) === symbols);
+}
+
+// ---- 記号・再掲・図の見せ方（L090〜L094、§18） ----
+
+/** 記号を付けなくてよい英単語（文をつなぐ語・単位） */
+const plainWords = new Set(["or", "and", "vs", "the", "to", "of", "in", "on", "by", "for", "with", "not", "ms", "kb", "mb", "gb", "pt", "px", "ok", "ng", "yes", "no", "qa"]);
+
+/** 辞書の語・コードを除いて残る英単語（固有名詞・専門用語とみなす） */
+function uncoveredWords(text: string, symbols: ConceptSymbol[]): string[] {
+  let t = plainText(text.replace(/`[^`]*`/g, " "));
+  for (const h of findTerms(t, symbols).reverse()) t = `${t.slice(0, h.start)} ${t.slice(h.end)}`;
+  return (t.match(/[A-Za-z][A-Za-z0-9.+#/_-]*[A-Za-z0-9+#]/g) ?? []).filter((w) => !plainWords.has(w.toLowerCase()));
+}
+
+function lintVisual(deck: Deck, s: Slide, p: string): Diagnostic[] {
+  const out: Diagnostic[] = [];
+  const d = (rule: string, path: string, msg: string, hint: string) => out.push(diag(rule, s.id, path, msg, hint));
+  const symbols = deck.symbols ?? [];
+  for (const [path, icon] of iconsOf(s, p, true)) {
+    const id = symbolIdOf(icon);
+    if (id !== undefined && !symbols.some((x) => x.id === id)) d("L090", path, `記号 ${icon} が辞書にない`, "define_symbols で辞書に足すか、辞書にある id を使う");
+  }
+  const rc = recallSource(deck, s);
+  if (rc && "error" in rc) d("L091", `${p}.recall`, rc.error, "前にある、図のあるスライドの id と、その図のノードの id を指定する");
+
+  // ここから下は、辞書のある Deck だけ（手書きの Deck には言わない）
+  if (!symbols.length || s.locked || ["title", "profile", "agenda", "promo"].includes(s.type)) return out;
+  const dg = diagramOf(s);
+  const words = new Set(textFields(s, p).flatMap((f) => uncoveredWords(f.text, symbols)));
+  const nodes = dg ? withSymbols(dg, symbols).nodes.filter((n) => n.style !== "code") : [];
+  for (const n of nodes) if (!n.icon) words.add(plainText(n.label ?? n.id));
+  if (words.size) d("L092", p, `記号のない語: ${[...words].join("、")}`, "特殊な単語なら define_symbols で記号を決める（同じ概念の別の書き方は、その記号の aliases に入れる）。説明文のようなノードは、概念の名前に短くする");
+  if (nodes.length >= L.diagram.colored && nodes.every((n) => ["box-gray", "plain"].includes(n.style) && !n.borderColor && !n.fillColor && !n.iconColor && symbolIdOf(n.icon) === undefined))
+    d("L093", p, "図が色分けされていない", "役割ごとに色を分ける（記号の色、ノードの style、グループの color）");
+  if (dg && dg.nodes.length >= L.diagram.stepped && (s.steps?.length ?? 0) < 2) d("L094", `${p}.steps`, `図のノードが ${dg.nodes.length} 個あるのに、一度に全部出る`, "話す順に steps の reveal で出す（線と行き先のノードを一緒に）。最後に注目する所を highlight する");
   return out;
 }
 

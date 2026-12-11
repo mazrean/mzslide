@@ -3,12 +3,14 @@
 import { z } from "zod";
 import { formatDiagnostic } from "../check/index.js";
 import type { Diagnostic } from "../core/lint/index.js";
-import { CodeBody, AiVisual, ContentBody, DiagramBody, InverseBody, ScreenshotBody, SectionBody, SummaryBody } from "../core/schema/deck.js";
+import { CodeBody, ConceptSymbol, ContentBody, DiagramBody, InverseBody, ScreenshotBody, SectionBody, SummaryBody } from "../core/schema/deck.js";
+import { builtinComponentNames } from "../core/layout/index.js";
+import { writeComponent } from "./components.js";
 import { ensureIcon, iconsInDeck, searchIcons } from "../icons/store.js";
 import type { DeckSession } from "./session.js";
 
 /** AI が書けるスライド（タイトル・自己紹介・目次・告知は自動で作るので含めない） */
-export const AiSlideBody = z.discriminatedUnion("type", [InverseBody, ContentBody.extend({ visual: AiVisual.optional() }), DiagramBody, CodeBody, ScreenshotBody, SummaryBody, SectionBody]);
+export const AiSlideBody = z.discriminatedUnion("type", [InverseBody, ContentBody, DiagramBody, CodeBody, ScreenshotBody, SummaryBody, SectionBody]);
 
 export type ToolOutput = { text: string; images?: Buffer[]; isError?: boolean };
 
@@ -127,6 +129,35 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
       },
     }),
     def({
+      name: "define_symbols",
+      description:
+        "記号の辞書に足す（特殊な単語 1 つに記号 1 つ）。term・aliases の語がスライドに出ると自動で記号が付き、図では icon: \"sym:<id>\" で使える。icons は search_icons で見つけた id（2 つ目は右下に小さく重なる）。shape は地の図形。決まった記号は変えられない（aliases は足せる）",
+      input: { symbols: z.array(ConceptSymbol).min(1).max(40) },
+      run: async ({ symbols }) => {
+        const out: string[] = [];
+        for (const s of symbols) {
+          try {
+            for (const id of s.icons) await ensureIcon(id, { countUse: true, ...(scope.fetchImpl ? { fetchImpl: scope.fetchImpl } : {}) });
+            out.push(...session.addSymbols([s]));
+          } catch (e) {
+            out.push(`${s.id}: ${(e as Error).message}`);
+          }
+        }
+        if (scope.autosave) await session.save();
+        return { text: out.join("\n") };
+      },
+    }),
+    def({
+      name: "write_component",
+      description:
+        "このスライド専用の部品（Web Component）を書く。content の visual に { component: { name, props } } で置く。通信・保存・外部の読み込みはできない。書き方はシステムプロンプトの「部品」",
+      input: { name: z.string(), code: z.string() },
+      run: async ({ name, code }) => {
+        await writeComponent(session.loaded.dir, name, code, builtinComponentNames());
+        return { text: `部品 ${name} を保存した。visual: { component: { name: "${name}", props: {…} } } で使い、render_slide で確かめる` };
+      },
+    }),
+    def({
       name: "search_icons",
       description:
         "アイコンを英語のキーワードで探す（例: [\"server\", \"database\"]）。素材集（よく使うもの）→ Iconify の順。返った id を図のノードの icon や visual.icons に書く。許可したライセンスのものだけ返る",
@@ -155,6 +186,13 @@ export function deckTools(session: DeckSession, scope: ToolScope = {}): ToolDef[
 
 export function lintText(ds: Diagnostic[]): string {
   return ds.length ? `lint:\n${ds.map(formatDiagnostic).join("\n")}` : "lint: 問題なし";
+}
+
+/** 記号の辞書（AI への指示に書く形） */
+export function symbolLines(session: DeckSession): string {
+  const list = session.deck.symbols ?? [];
+  if (!list.length) return "（まだない）";
+  return list.map((s) => `- sym:${s.id} — ${[s.term, ...s.aliases].join(" / ")}（${s.color}${s.shape ? `、${s.shape}` : ""}${s.icons.length ? `、${s.icons.join(" + ")}` : ""}）`).join("\n");
 }
 
 export function outlineText(session: DeckSession): string {
