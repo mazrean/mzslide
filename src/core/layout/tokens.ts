@@ -142,23 +142,21 @@ export const profile = {
 } as const;
 
 /**
- * 連絡先（X）の QR の札。自己紹介以外の全スライドの右下に置く。
+ * 連絡先（X）の QR の札。内容を伝えるスライドの右下に置く。
  * 紺の札 1 枚に、QR（白地、真ん中にロゴ）とアカウント名（下の帯）を収めて、ひとまとまりに見せる
  */
 export const qr = {
   /** w は札の幅（スライドの約 11%）。pad は札の端から QR まで、border は紺の縁、band は帯の高さ、size はアカウント名の文字 */
-  card: { x: 632, y: 303, w: 78, pad: 8, radius: 8, border: 1.5, band: 16, size: 11 },
+  card: { x: 605, y: 303, w: 78, pad: 8, radius: 8, border: 1.5, band: 16, size: 11 },
   fill: "white" as ColorName,
   color: "navy" as ColorName,
   handleColor: "white" as ColorName,
-  /** 紺のスライドで、札の輪郭を見せる線 */
-  outline: { color: "white" as ColorName, width: 1 },
   /** 真ん中のロゴ（X のアプリのアイコンと同じ、濃い四角に白い X）: 白地・四角・ロゴの大きさ（QR の幅に対する比） */
   logo: { bg: 0.24, tile: 0.22, size: 0.145, radiusRatio: 0.22 },
-  /** 帯のロゴ: 大きさと、アカウント名との間隔（文字サイズ比） */
-  bandLogo: { size: 0.9, gap: 0.25 },
   /** 帯の左右の余白（札の端から）。アカウント名が長ければ、収まる大きさまで縮める */
   bandPadX: 4,
+  /** 札のある Deck のページ番号。札の右、スライドの右端に付ける */
+  pageNumberX: canvas.w - pageNumber.box.w,
   /** 札と本文などとの間隔 */
   gap: 6,
   /** PNG にするときの、QR のセル 1 つの大きさ（px） */

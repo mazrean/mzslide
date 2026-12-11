@@ -31,8 +31,12 @@ const at = (ss: SlideIR[], id: string) => ss.find((s) => s.slideId === id)!;
 const c = T.qr.card;
 
 describe("連絡先の QR", () => {
-  it("自己紹介以外の全コマの右下に出る。自己紹介では少し大きいが、アバターのほうが目立つ", () => {
+  it("内容を伝えるスライドだけ、右下に出る。自己紹介では少し大きいが、アバターのほうが目立つ", () => {
     for (const s of slides) {
+      if (["title", "agenda", "section", "inverse"].includes(s.type!)) {
+        expect(find(s, "qr")).toBeUndefined();
+        continue;
+      }
       const q = find(s, "qr")!;
       if (s.type === "profile") {
         expect(q.w).toBeGreaterThan(c.w);
@@ -47,7 +51,7 @@ describe("連絡先の QR", () => {
   });
   it("ほかの要素は QR のカードに重ならない", () => {
     for (const s of slides) {
-      if (s.type === "profile") continue;
+      if (s.type === "profile" || !find(s, "qr")) continue;
       for (const e of flatten(s.elements)) {
         if (e.kind === "line" || /_(qr\w*|handle)$/.test(e.id)) continue;
         // 1 行の文字は、箱ではなく見積もった幅で見る（箱は右端まである）
@@ -58,13 +62,14 @@ describe("連絡先の QR", () => {
       }
     }
   });
-  it("ページ番号は札の左へずれる", () => {
+  it("ページ番号は札の右", () => {
     const n = find(at(slides, "short"), "pn")!;
-    expect(n.x + n.w).toBeLessThan(c.x);
+    expect(n.x).toBeGreaterThan(c.x + c.w);
+    expect(n.x + n.w).toBeLessThanOrEqual(T.canvas.w);
     expect(find(at(plain, "short"), "pn")!.x).toBe(T.pageNumber.box.x);
   });
   it("自己紹介からほかのスライドへ、QR が動いてつながる", () => {
-    const keys = new Set(slides.map((s) => motionAttrs(s).get(`${s.slideId}_qr`)!.key));
+    const keys = new Set(slides.filter((s) => find(s, "qr")).map((s) => motionAttrs(s).get(`${s.slideId}_qr`)!.key));
     expect(keys.size).toBe(1);
   });
 });
