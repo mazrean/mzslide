@@ -1,7 +1,7 @@
 // アイコンの取得・保存・描画用 PNG（SPEC §10）。
 // - 検索: ローカルの素材集を先に（usedCount の多い順）、次に Iconify（許可したライセンスのみ）
 // - 使うアイコンは素材集（~/.config/mzslide/icons/）に SVG で取り込む。レイアウトはネットワークを使わず、素材集だけを見る
-// - 描画・書き出し用に、色ごとの PNG（resvg、256px）を作ってキャッシュする
+// - 描画用に、色ごとの PNG（resvg、256px）を作ってキャッシュする
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";

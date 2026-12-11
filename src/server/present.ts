@@ -19,7 +19,9 @@ body{background:#000;overflow:hidden;color:#eee;font-family:system-ui,sans-serif
 .frame>.slide{position:absolute;left:0;top:0;transform-origin:0 0}
 body.audience .frame.cur{position:absolute}
 body.audience.idle{cursor:none}
-body.black .frame.cur>.slide{visibility:hidden}
+body.audience.black .frame.cur>.slide{visibility:hidden}
+#p-black{display:none;color:#f66}
+body.black #p-black{display:inline}
 #presenter{display:none;height:100%;box-sizing:border-box;padding:16px;gap:16px;grid-template-columns:3fr 2fr;grid-template-rows:auto 1fr auto}
 body.presenter #presenter{display:grid}
 #presenter .label{font-size:13px;color:#999;margin:0 0 6px}
@@ -93,7 +95,7 @@ if (presenter) {
   root.innerHTML = '<div id="p-cur"><p class="label">今のスライド</p></div>' +
     '<div id="p-side"><p class="label">次</p><div id="p-next"></div><p class="label" style="margin-top:16px">ノート</p><div id="p-notes"></div></div>' +
     '<div id="p-bar"><button data-go="-1">← 前</button><button data-go="1">次 →</button><span id="p-count"></span><span class="spacer"></span>' +
-    '<span id="p-timer" title="クリックでリセット">00:00</span><span id="p-clock"></span></div>';
+    '<span id="p-black">暗転中</span><span id="p-timer" title="クリックでリセット">00:00</span><span id="p-clock"></span></div>';
   document.body.appendChild(root);
   root.querySelector("#p-cur").appendChild(cur);
   next = frame("next");
@@ -105,8 +107,10 @@ if (presenter) {
   endMsg.id = "p-end";
   endMsg.textContent = "（終わり）";
   for (const b of root.querySelectorAll("[data-go]")) b.addEventListener("click", () => go(i + Number(b.dataset.go)));
-  let t0 = Date.now();
-  timer.addEventListener("click", () => { t0 = Date.now(); tick(); });
+  // 経過時間は窓ごとに保つ（Deck の変更で読み直しても 0 に戻さない）
+  let t0 = Number(sessionStorage.getItem("mzslide:t0")) || Date.now();
+  sessionStorage.setItem("mzslide:t0", String(t0));
+  timer.addEventListener("click", () => { t0 = Date.now(); sessionStorage.setItem("mzslide:t0", String(t0)); tick(); });
   const pad = (n) => String(n).padStart(2, "0");
   const tick = () => {
     const s = Math.floor((Date.now() - t0) / 1000);
@@ -155,7 +159,7 @@ const go = (n, broadcast = true) => {
 if (ch) ch.onmessage = (e) => {
   if (e.data?.type === "go") go(e.data.i, false);
   if (e.data?.type === "hello") ch.postMessage({ type: "go", i });
-  if (e.data?.type === "black" && !presenter) document.body.classList.toggle("black", e.data.on);
+  if (e.data?.type === "black") document.body.classList.toggle("black", e.data.on);
 };
 
 const toggleBlack = () => {

@@ -51,7 +51,7 @@ export type Overflow = { slide: string; id: string; width: number; need: number;
 
 export type RenderResult = { files: string[]; overflows: Overflow[] };
 
-/** 画像を保存せずに、はみ出しだけを調べる（書き出しの前の関門、lint の L020） */
+/** 画像を保存せずに、はみ出しだけを調べる（lint の L020） */
 export async function detectOverflows(ir: DeckIR): Promise<Overflow[]> {
   const dir = await mkdtemp(path.join(os.tmpdir(), "mzslide-"));
   try {
