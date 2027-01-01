@@ -35,7 +35,10 @@ pnpm mzslide gui <dir>                      # GUI。ヘッダの「発表」で�
 pnpm tsx scripts/compare.ts <deckDir> --diff  # 元資料とプレビューの比較画像 → out/compare/
 pnpm tsx scripts/verify-motion.ts fixtures/motion fixtures/godebug  # 発表モードの動き: 動き終わり＝各コマ（--mid で途中の画面 → out/motion/）
 pnpm fetch:reference [name]                 # 元スライド画像を SpeakerDeck から取得
-# 未実装（M2 以降）: pnpm dev / pnpm test:visual / mzslide review / generate
+pnpm mzslide generate <dir>                 # AI でスライドを生成（talk.md → deck.yaml）
+pnpm mzslide review <dir>                   # 3 秒テスト（結果は evals/。--write で deck.yaml にも）
+pnpm dev [deckDir]                          # GUI の開発（サーバ 5174 + Vite の開発サーバ 5173）
+# 未実装: pnpm test:visual
 ```
 
 ## 作業の進め方
