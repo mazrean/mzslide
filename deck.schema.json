@@ -1387,6 +1387,22 @@
         {
           "type": "object",
           "properties": {
+            "images": {
+              "minItems": 1,
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema34"
+              }
+            }
+          },
+          "required": [
+            "images"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
             "icons": {
               "minItems": 1,
               "type": "array",

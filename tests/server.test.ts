@@ -118,8 +118,29 @@ describe("サーバ", () => {
     await all();
     expect(drawn).toEqual([a!.id, b!.id, a!.id]);
   });
+  it("画像の保存: assets/ に置き、相対パスで返す。同じ中身は同じファイル、名前がぶつかれば番号を付ける", async () => {
+    const png = (n: number) => {
+      const b = Buffer.alloc(32);
+      b.writeUInt32BE(0x89504e47, 0);
+      b.writeUInt32BE(n, 16);
+      b.writeUInt32BE(n, 20);
+      return b.toString("base64");
+    };
+    const up = async (name: string, data: string) => send("POST", "/api/images", { name, data });
+    expect(await (await up("スクショ 1.png", png(10))).json()).toEqual({ src: "assets/スクショ-1.png" });
+    expect(await (await up("スクショ 1.png", png(10))).json()).toEqual({ src: "assets/スクショ-1.png" });
+    expect(await (await up("スクショ 1.PNG", png(20))).json()).toEqual({ src: "assets/スクショ-1-2.png" });
+    // 拡張子は中身で決める
+    expect(await (await up("x.png", Buffer.from('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"/>').toString("base64"))).json()).toEqual({ src: "assets/x.svg" });
+    expect(await (await up("../../evil.png", png(30))).json()).toEqual({ src: "assets/evil.png" });
+    expect((await up("a.txt", Buffer.from("hello").toString("base64"))).status).toBe(400);
+    expect(await readFile(path.join(dir, "assets", "スクショ-1-2.png"), "base64")).toBe(png(20));
+    // GUI のサムネイルは Deck からの相対パスで取れる
+    expect((await app.request(`/api/asset?p=${encodeURIComponent("assets/x.svg")}`, { headers: H })).headers.get("content-security-policy")).toContain("default-src 'none'");
+  });
   it("画像は Deck・プロフィールの下だけ", async () => {
     expect((await app.request(`/api/asset?p=${encodeURIComponent("/etc/passwd")}`, { headers: H })).status).toBe(404);
+    expect((await app.request(`/api/asset?p=${encodeURIComponent("../../../../etc/passwd")}`, { headers: H })).status).toBe(404);
     expect((await app.request(`/api/asset?p=${encodeURIComponent(path.join(dir, "talk.md"))}`, { headers: H })).status).toBe(200);
   });
 });

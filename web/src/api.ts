@@ -87,6 +87,8 @@ export const api = {
   importIcon: (b: { name: string; license: string; source?: string; memo?: string; keywords?: string[]; recolor?: boolean; replace?: boolean; data?: string; url?: string; slideId?: string; elementId?: string }) =>
     call<DeckView & { id: string }>("POST", "/api/icons/import", b),
   fetchDeckIcons: () => call<DeckView & { errors: { id: string; error: string }[] }>("POST", "/api/icons/fetch-deck"),
+  /** 画像を Deck の assets/ に保存する（data は base64）。返る src をスライドに書く */
+  uploadImage: (name: string, data: string) => call<{ src: string }>("POST", "/api/images", { name, data }),
   review: (slideId: string) => call<DeckView>("POST", `/api/slides/${slideId}/review`),
 };
 
@@ -130,6 +132,9 @@ export function slideLabel(s: Slide): string {
       return s.title;
   }
 }
+
+/** Deck の画像の URL（src は Deck からの相対パスでもよい） */
+export const assetUrl = (src: string) => (src.startsWith("data:") ? src : `/api/asset?p=${encodeURIComponent(src)}`);
 
 /** アイコンのサムネイル URL。素材集のものはサーバから、Iconify のものは Iconify から */
 export const iconThumb = (id: string, source: "local" | "iconify" = id.startsWith("local:") ? "local" : "iconify") =>
