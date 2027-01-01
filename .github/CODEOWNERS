@@ -1,0 +1,8 @@
+/.github/ @mazrean
+
+# 検査の中身を決めるファイル
+/package.json @mazrean
+/pnpm-workspace.yaml @mazrean
+/tsconfig*.json @mazrean
+/web/tsconfig.json @mazrean
+/vitest.config.ts @mazrean
