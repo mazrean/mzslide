@@ -6,3 +6,4 @@
 /tsconfig*.json @mazrean
 /web/tsconfig.json @mazrean
 /vitest.config.ts @mazrean
+/web/vite.config.ts @mazrean
